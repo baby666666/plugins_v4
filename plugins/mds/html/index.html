@@ -107,6 +107,9 @@
         }
         
         @media (max-width: 600px) {
+            #app .line_edit { box-sizing: border-box; width: 100%; gap: 12px; padding-right: 6px; }
+            #app .line_edit .input_tit { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; text-align: left; }
+            #app .line_edit .switch { flex: 0 0 40px; width: 40px; min-width: 40px; }
             #app .input-field { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; }
             #app .input-field .input-box { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; }
             #app .input-field .btn { margin: 0; min-height: 34px; width: auto; text-align: center; }

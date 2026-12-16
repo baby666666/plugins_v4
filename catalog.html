@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iKuai 4.0.318 · 插件下载</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1a2d41;background:#f4f7fb;font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:930px;margin:auto;padding:40px 18px}
+header,nav,.source,article,.downloads,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.source,article{justify-content:space-between}
+b{font-weight:650}a{color:#075ab4;text-decoration:none}a:hover{text-decoration:underline}
+header>b{font-size:14px;color:#205588}nav a{font-size:13px}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:26px 0 4px}
+p{margin:6px 0 12px}p,small,#count{color:#52677a}
+.source,section{background:white;border:1px solid #dce5ef;border-radius:12px;box-shadow:0 2px 4px #294c7710}
+.source{padding:12px 16px}code{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:#203e60;min-width:0}
+button,input,select{font:inherit;border:1px solid #cfdae7;background:white;border-radius:8px;padding:8px 12px;color:inherit;min-width:0}
+button{background:#095eae;color:white;border-color:transparent;cursor:pointer;font-size:14px}
+.filters{margin:28px 0 12px;gap:8px}input{flex:1}#count{font-size:14px}
+article{padding:16px 18px;gap:14px 20px}article+article{border-top:1px solid #e4ebf2}article[hidden]{display:none}
+.info{flex:1;min-width:260px;overflow-wrap:anywhere}.title{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.title b{font-size:16px}.title small{font-size:13px}.note{color:#52677a;font-size:13px;margin:4px 0 0}
+.downloads{gap:8px;font-size:13px}.downloads a{border-radius:8px;padding:7px 11px;background:#edf5fe;font-weight:600}
+#empty{padding:24px;text-align:center}footer{padding:18px 0;font-size:13px;color:#52677a}
+@media(max-width:610px){main{padding:20px 12px}article{padding:14px}.source{gap:8px}code{flex-basis:100%}.info{flex-basis:100%;min-width:0}.filters{margin-top:18px}#count{flex-basis:100%}input{width:45%}}
+</style></head>
+<body><main>
+<header><b>iKuai · 4.0.318</b><nav><a href="plugins.json">软件源索引</a><a href="SHA256SUMS">SHA-256</a><a href="https://github.com/baby666666/plugins_v4">仓库与测试记录</a></nav></header>
+<h1>插件下载</h1>
+<p>在「插件管理 → 控制面板 → 软件源管理」中添加下方地址，启用后返回插件市场刷新。</p>
+<div class="source"><code id="url">https://baby666666.github.io/plugins_v4</code><button type="button" id="copy">复制源地址</button></div>
+<p><small>离线安装请下载对应的 IPK。实际安装测试覆盖 x86_64 的 10001、10002。升级前请备份配置和持久化数据。</small></p>
+<div class="filters"><input id="q" type="search" aria-label="搜索插件" placeholder="搜索插件名称"><select aria-label="架构" id="cpu"><option value="">全部架构</option><option>x86_64</option><option>arm64</option><option>mipsle</option></select><span aria-live="polite" id="count"></span></div>
+<section>
+<!--PACKAGES-->
+<p hidden id="empty">没有匹配的插件</p>
+</section>
+<footer>第三方插件源 · 构建 <!--STAMP--> · ARM64 和 MIPSLE 仅做静态检查。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),rows=[...document.querySelectorAll('article')];
+function filter(){
+  const term=$('q').value.toLowerCase().trim(),cpu=$('cpu').value;
+  let n=0;
+  for(const r of rows){
+    const links=[...r.querySelectorAll('a')];
+    links.forEach(a=>a.hidden=!!cpu && !['all',cpu].includes(a.dataset.cpu));
+    r.hidden=!r.querySelector('.title').textContent.toLowerCase().includes(term)||links.every(a=>a.hidden);
+    if(!r.hidden)n++;
+  }
+  $('count').textContent=n+' 款插件';
+  $('empty').hidden=n!==0;
+}
+$('q').oninput=$('cpu').onchange=filter;filter();
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('url').textContent);$('copy').textContent='已复制'}
+  catch{const r=document.createRange();r.selectNodeContents($('url'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='请复制选中文本'}
+};
+</script></body></html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build deterministic gzip/tar IPKs for the iKuai 4.0.318 plugin manager."""
 from __future__ import annotations
-import argparse, datetime, gzip, hashlib, io, json, os, re, shutil, tarfile, tempfile
+import argparse, datetime, gzip, html, hashlib, io, json, os, re, shutil, tarfile, tempfile
 from pathlib import Path
 from contextlib import contextmanager
 
@@ -55,9 +55,29 @@ def archive(path,stamp):
             tar.addfile(info,io.BytesIO(data))
         yield add
 
-def package(root,row,arch,ipk,stamp):
+def filename(row,arch):
     suffix='' if arch=='all' else '-'+arch
-    p=ipk/f"plugin-{row['name']}{suffix}-v{row['version']}-Build{row['build']}.ipk"
+    return f"plugin-{row['name']}{suffix}-v{row['version']}-Build{row['build']}.ipk"
+
+def catalog(out,rows,build_id):
+    template=Path(__file__).with_name("catalog.html").read_text()
+    articles=[]
+    for _, row in rows:
+        links=[]
+        for arch in row["compatibility"]:
+            path="ipk/"+filename(row,arch)
+            label="通用" if arch=="all" else arch
+            links.append(f'<a download data-cpu="{arch}" href="{path}">{label} ↓</a>')
+        alias=html.escape(row['alias'])
+        note=html.escape(row['releasenotes'])
+        articles.append(f'<article><div class="info"><div class="title"><b>{alias}</b>'
+                        f'<small>{row["name"]} · v{row["version"]}</small></div>'
+                        f'<p class="note">{note}</p></div><div class="downloads">{"".join(links)}</div></article>')
+    page=template.replace("<!--STAMP-->",build_id).replace("<!--PACKAGES-->",'\n'.join(articles))
+    (out/'index.html').write_text(page)
+
+def package(root,row,arch,ipk,stamp):
+    p=ipk/filename(row,arch)
     meta=json.loads((root/'metadata.json').read_text())
     public={k:row[k] for k in ('name','alias','manufacturer','version','type','description','releasenotes','upgradetype')}
     with archive(p,stamp) as add:
@@ -107,9 +127,10 @@ def build(src,out,build_id,arch):
     with archive(out/'img.tar.gz',stamp) as add:
         for root,row in rows:add(row['name']+'.png',root/'logo.png')
     (out/'plugins.json').write_text(json.dumps([r for _,r in rows],ensure_ascii=False,indent=2)+'\n')
+    catalog(out,rows,build_id)
     parts=sorted(f for f in out.rglob('*') if f.is_file())
     (out/'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out)}\n' for f in parts))
-    print(f'{len(rows)} plugins, {len(parts)-2} IPKs, {sum(p.stat().st_size for p in parts)} bytes')
+    print(f'{len(rows)} plugins, {len(parts)-3} IPKs, {sum(p.stat().st_size for p in parts)} bytes')
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -121,7 +142,7 @@ def main():
     source=args.source.resolve()
     output=args.output.absolute()
     if output.is_symlink() or output.resolve() in (source,*source.parents) or source in output.resolve().parents:raise ValueError('Source and output overlap')
-    if output.exists() and any(p.name not in {'ipk','plugins.json','img.tar.gz','SHA256SUMS'} for p in output.iterdir()):raise ValueError('Use a separate output directory')
+    if output.exists() and any(p.name not in {'ipk','plugins.json','img.tar.gz','SHA256SUMS','index.html'} for p in output.iterdir()):raise ValueError('Use a separate output directory')
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
         work=Path(work)
