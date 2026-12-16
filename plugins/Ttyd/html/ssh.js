@@ -64,7 +64,7 @@
     const s=session;session=null;
     area.replaceChildren();
     read.hidden=false;
-    $('sshOpen').textContent='本机 Shell';
+    $('sshOpen').textContent='主机登录';
     if(s){
       s.closing=true;
       s.ro?.disconnect();
@@ -74,7 +74,7 @@
   function ended(s,msg){
     if(s===session) {
       session=null;revision++;read.hidden=false;
-      $('sshOpen').textContent='本机 Shell';info(msg);
+      $('sshOpen').textContent='主机登录';info(msg);
     }
     dispose(s);
   }
@@ -112,9 +112,10 @@
   }
   async function openLocalSSH(){
     if(session){closeLocalSSH();return}
+    if(!$('guestArea').hidden)return;
     const current=++revision;
     if(!window.isSecureContext){
-      info('登录本机 Shell 需要受信任的 HTTPS 管理地址。当前仍可使用只读查询，无需开启远程 SSH。');
+      info('登录主机登录 需要受信任的 HTTPS 管理地址。当前仍可使用只读查询，无需开启远程 SSH。');
       return;
     }
     area.textContent='正在打开本机终端…';

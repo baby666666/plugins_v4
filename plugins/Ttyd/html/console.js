@@ -35,7 +35,7 @@
     $('notice').dataset.error = String(error);
   }
   function paint() {
-    $('status').textContent = !known ? (busy ? '连接中' : '未连接') : active ? '运行中' : '已停止';
+    $('status').textContent = !known ? (busy ? '连接中' : '未连接') : active ? '路由端运行中' : '路由端已停止';
     $('status').dataset.state = !known && !busy ? 'error' : active ? 'ready' : 'idle';
     toggle.textContent = active ? '停止' : '启动';
     toggle.dataset.active = String(active);
@@ -43,6 +43,7 @@
     refresh.disabled = busy;
     $('run').disabled = busy;
     $('clear').disabled = syncing;
+    $('guestOpen').disabled = syncing && known;
     $('sshOpen').disabled = !known || syncing || (!active && busy);
     $('watch').disabled = !active || !known;
     $('watch').textContent = watching ? '暂停' : '跟踪';
@@ -180,7 +181,7 @@
           input.value = '';
           clearScreen(true);
         }
-        if (!output.childElementCount) print('Ttyd','点击“本机 Shell”登录系统，或点击“启动”查看实时概览。\n可输入 help 查看支持的命令。');
+        if (!output.childElementCount) print('Ttyd','点击“独立 Linux”直接操作临时系统，无需密码。\n点击“启动”查看路由器，主机登录需要系统账号。\n可输入 help 查看支持的命令。');
       }
     } catch (_) {
       known = false;
@@ -267,6 +268,10 @@
   $('copy').onclick = () => copy();
   $('down').onclick = goDown;
   output.addEventListener('scroll', () => { $('down').hidden = nearBottom(); }, {passive:true});
+  $('guestOpen').onclick = () => {
+    stopWatch();
+    window.showOfflineLinux?.();
+  };
   $('sshOpen').onclick = () => {
     stopWatch();
     if (typeof window.openLocalSSH==='function') {

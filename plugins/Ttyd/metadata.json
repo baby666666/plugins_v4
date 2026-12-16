@@ -2,10 +2,10 @@
     "name": "Ttyd",
     "alias": "Ttyd终端",
     "manufacturer": "Naixi",
-    "version": "1.1.12",
+    "version": "1.1.13",
     "type": "external",
-    "description": "直接在管理页用路由器本地系统账号登录交互式 Shell，无须启用远程 SSH。保留免系统登录的只读查询。",
-    "releasenotes": "新增本机 Shell。采用标准 Linux 登录，遵循账号原有权限和默认 Shell。无需开启远程维护，不新增 TCP 监听端口。使用受信任的 HTTPS 管理页面。",
+    "description": "在插件页一键打开独立 Linux，无需系统密码。管理页仍可查看真实路由状态。",
+    "releasenotes": "独立 Linux 在浏览器中离线运行，可执行 Shell 脚本，文件仅在本次会话中保留。主机登录仍需系统账号，无需开启远程 SSH。",
     "_upstream_manufacturer": "iKuai",
     "_repack_date": "2026-12-16",
     "arch": [

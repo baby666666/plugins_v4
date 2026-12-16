@@ -6,7 +6,7 @@
 
 |插件|原插件版本 → 当前|程序版本或来源|本次处理和使用限制|
 |---|---|---|---|
-|[Ttyd](../plugins/Ttyd)|1.1.9 → 1.1.12|[ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7) 与 [BusyBox 1.37.0-r31](../plugins/Ttyd/source/)|使用系统账号登录本机交互式 Shell。远程 SSH 可关闭，原有权限和默认 Shell 由系统决定。旧版请手动覆盖。[复测明细](ttyd-4.0.318.json)|
+|[Ttyd](../plugins/Ttyd)|1.1.9 → 1.1.13|[ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7) 与 [v86](../plugins/Ttyd/source/v86/)|浏览器内的 Linux 可直接打开，不连接宿主系统。临时文件随结束或离开页面清空。主机登录需系统账号和受信任的 HTTPS，远程 SSH 可关闭。[复测明细](ttyd-4.0.318.json)|
 |[adguard](../plugins/adguard)|2.0.2 → 2.0.3|更新至 [AdGuardHome v1.0.2](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.2)|沿用自定义配置。首次使用请设置独立管理密码，未测实际 DNS 流量。|
 |[alist](../plugins/alist)|2.0.0 → 2.0.1|更新至 [alist v3.69.0](https://github.com/AlistGo/alist/releases/tag/v3.69.0)|三架构使用 musl 包。首次启动后设置密码。已有密码不重置。|
 |[clash](../plugins/clash)|2.1.1 → 2.1.2|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|

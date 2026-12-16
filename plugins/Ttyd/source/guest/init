@@ -1,0 +1,40 @@
+#!/bin/sh
+# Runs as PID 1 inside the disposable, offline i386 guest. No host mount.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+if [ -e /etc/guest-alpine ]; then
+    /bin/busybox --install -s /bin
+fi
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+ln -sf /proc/self/fd /dev/fd
+ln -sf /proc/self/fd/0 /dev/stdin
+ln -sf /proc/self/fd/1 /dev/stdout
+ln -sf /proc/self/fd/2 /dev/stderr
+# Linux passes unknown key=value boot options without dots to PID 1.
+# Accept decimal dimensions only. Defaults are safe for a normal serial TTY.
+case "$ttycols" in [1-9][0-9]|[1-9][0-9][0-9]) ;; *) ttycols=80 ;; esac
+case "$ttyrows" in [1-9]|[1-9][0-9]|[1-9][0-9][0-9]) ;; *) ttyrows=24 ;; esac
+stty sane rows "$ttyrows" cols "$ttycols"
+unset ttyrows ttycols
+export TERM=xterm-256color
+export LANG=C.UTF-8
+hostname linux
+chown 1000:1000 /dev/ttyS0 /work /home/guest
+chmod 600 /dev/ttyS0
+cd /work || exit 1
+printf '\nOffline Linux  |  /work  |  RAM only\n\n'
+export PS1='linux:\w$ '
+setsid -c su -s /bin/sh guest -c 'exec /bin/sh -i'
+# The terminating controlling session may hang up PID 1's serial descriptors.
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+stty sane
+printf '\n[OFFLINE_LINUX_EXIT]\n'
+sleep 1
+poweroff -f
+while :; do sleep 3600; done
+

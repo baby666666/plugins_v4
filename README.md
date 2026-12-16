@@ -36,7 +36,7 @@ https://baby666666.github.io/plugins_v4
 - 新增 Docker 安装助手。原有 29 款中，17 款更换了主要程序，12 款保留现有程序、使用固件组件或由脚本提供功能。插件包版本与上游程序版本独立。VNT、VNTS 采用互通的 1.x 分支。
 - 前 30 款插件在两个版本的隔离虚拟机上均已检查安装、插件列表、管理页、只读状态、390 像素初始布局和卸载。没有覆盖实体设备、外部账号、真实业务流量或旧配置迁移。请先备份配置和持久化数据。ARM64、MIPSLE 仅做静态检查。
 - Docker 需要普通存储分区，不能和系统原生 Docker 同时使用。AList 首次启动后请设置密码。FRPS、NPS、VNTS 新装需自行配置。
-- [Ttyd 1.1.12](plugins/Ttyd/) 提供本机 Shell。远程 SSH 可以保持关闭。请使用受信任的 HTTPS 管理页和已有的 Linux 系统账号。[下载单独 IPK](https://baby666666.github.io/plugins_v4/ipk/plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk) 可手动覆盖旧版。
+- [Ttyd 1.1.13](plugins/Ttyd/) 点「独立 Linux」可在浏览器运行临时脚本，无需输入系统密码。点「启动」可查看路由器状态。主机登录仍需路由器系统账号。[下载 IPK](https://baby666666.github.io/plugins_v4/ipk/plugin-Ttyd-x86_64-v1.1.13-Build202612161430.ipk)，支持手动覆盖 1.1.12。
 - 扩展 API 仅走已登录的原生管理接口。Clash 保留定制 ShellCrash，取消未认证终端和改写系统账号的功能。
 
 ## 构建与发布

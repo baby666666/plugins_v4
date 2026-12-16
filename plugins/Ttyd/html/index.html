@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Ttyd 终端</title>
   <link rel="stylesheet" href="vendor/xterm.css">
-  <link rel="stylesheet" href="console.css?v=1112">
+  <link rel="stylesheet" href="console.css?v=1113b">
   <script src="../../static/js/plugin.js"></script>
 </head>
 <body>
@@ -18,11 +18,31 @@
       <h1>Ttyd 终端</h1><span id="status" role="status">连接中</span>
     </div>
     <div class="tt-actions">
-      <button type="button" id="sshOpen" disabled>本机 Shell</button>
+      <button type="button" id="guestOpen">独立 Linux</button>
+      <button type="button" id="sshOpen" disabled>主机登录</button>
       <button type="button" id="refresh">刷新</button>
       <button type="button" id="toggle" disabled>启动</button>
     </div>
   </header>
+  <section id="guestArea" aria-label="独立 Linux 终端" hidden>
+    <div class="guestToolbar">
+      <strong>独立 Linux</strong>
+      <button id="guestSwitch" type="button">返回路由</button>
+      <button id="guestClose" type="button">结束</button>
+    </div>
+    <div id="guestInfo">
+      <span id="guestStatus" role="status"></span>
+      <span>浏览器内运行 · 不连接路由器系统</span>
+    </div>
+    <div id="guestConfirm" hidden>
+      结束后临时文件将清空。
+      <button id="guestCancel" type="button">取消</button>
+      <button id="guestEnd" type="button">确认结束</button>
+    </div>
+    <div id="guestScreen"></div>
+    <div id="guestKeys" aria-label="终端快捷键"></div>
+    <div class="guestNote">返回路由可保留会话。结束、刷新或离开插件页会清空文件。</div>
+  </section>
   <div id="sshArea"></div>
   <section id="readConsole" aria-label="路由器只读终端">
     <nav class="tt-keys" aria-label="快捷命令">
@@ -51,13 +71,14 @@
         <button type="submit" id="run">执行</button>
       </form>
     </div>
-    <footer class="tt-foot"><span id="hint">此处仅查询。执行 Shell 命令请点上方「本机 Shell」。</span><span id="notice" role="status"></span></footer>
+    <footer class="tt-foot"><span id="hint">无需系统账号可用「独立 Linux」。这里仅查询路由器。</span><span id="notice" role="status"></span></footer>
   </section>
 </main>
-<script src="console.js?v=1112"></script>
+<script src="console.js?v=1113b"></script>
 <script src="vendor/nacl-fast.min.js"></script>
 <script src="vendor/xterm.js"></script>
 <script src="vendor/addon-fit.js"></script>
-<script src="ssh.js?v=1112"></script>
+<script src="ssh.js?v=1113b"></script>
+<script src="guest.js?v=1113b"></script>
 </body>
 </html>

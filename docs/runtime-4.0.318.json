@@ -9,16 +9,16 @@
     "Per-package, read-only version probes where indicated. Versions of included or system tools can differ from the plugin release.",
     "Native offline-mirror tests use a temporary source listening inside each guest on loopback only.",
     "Docker and Docker Compose tested with a dedicated guest ext4 work disk and a minimal offline container. Verified native application market detection and navigation. See docker-4.0.318.json for the delivery path of each test IPK.",
-    "Ttyd 1.1.12 was retested with remote SSH disabled. Each guest used a disposable unprivileged system account for local console login, shell operations and exit. The accounts were removed.",
-    "This release retests docker and dockerentry. The remaining 28 x86_64 IPKs keep their previous results after a byte-for-byte digest check."
+    "Ttyd 1.1.13 tested with remote SSH disabled. The new Linux shell runs only inside the browser. See ttyd-4.0.318.json for the fresh and upgrade runs. Host login not exercised in this run.",
+    "The 30-package runtime batch retains 29 previous results after IPK digest verification. Its native_market records cover the earlier 30-item mirror. The 31st package is documented separately in lanroute-4.0.318.json."
   ],
   "limits": [
-    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or general migration from old plugin state tested. Ttyd replacement from a running 1.1.11 was tested separately.",
+    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or general migration from old plugin state tested. Ttyd replacement from a running 1.1.12 was tested separately.",
     "Initial layout measurements cover selected screens only. Additional widths and actions for Docker are described separately.",
     "No external application downloads, public registry pulls, production router login or non-x86_64 runtime tests."
   ],
-  "plugins_json_sha256": "ee97fe923240dc3f6876a7dc7c817b050f557a56d3ae843ecd33013a4a67e0a8",
-  "img_tar_gz_sha256": "b0993a334fd33df293a4ff0d8bce27d2ffb118350659a5b1eeb7dc67c5077ad2",
+  "plugins_json_sha256": "49ba87ef32580b489141dfa4a9ab107d80d4469e8004c7365f638864827a6ca9",
+  "img_tar_gz_sha256": "5e10993a34edac40f5df6e99369170f02045f0ca933db8d693b99f9678392247",
   "expected_per_id": 30,
   "targets": {
     "10001": {
@@ -49,10 +49,10 @@
       "plugins": [
         {
           "name": "Ttyd",
-          "version": "1.1.12",
+          "version": "1.1.13",
           "build": "202612161430",
-          "sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35",
-          "filename": "plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk",
+          "sha256": "5701e8a028f1517388eadbed3e606d25c364d8eeb354eb2ab1ba09b7dfe0f768",
+          "filename": "plugin-Ttyd-x86_64-v1.1.13-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -729,10 +729,10 @@
       "plugins": [
         {
           "name": "Ttyd",
-          "version": "1.1.12",
+          "version": "1.1.13",
           "build": "202612161430",
-          "sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35",
-          "filename": "plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk",
+          "sha256": "5701e8a028f1517388eadbed3e606d25c364d8eeb354eb2ab1ba09b7dfe0f768",
+          "filename": "plugin-Ttyd-x86_64-v1.1.13-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
