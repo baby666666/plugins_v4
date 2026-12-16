@@ -41,13 +41,9 @@
     const b=document.createElement('button'); b.type='button'; b.textContent=label;b.onclick=click;
     return b;
   }
-  function info(msg,settings) {
+  function info(msg) {
     const box=document.createElement('div'); box.className='ssh-info';
     const item=document.createElement('span');item.textContent=msg;box.append(item);
-    if(settings) {
-      const a=document.createElement('a'); a.href='/#/loginManagementRemote';a.target='_top';
-      a.textContent='查看远程访问设置';box.append(a);
-    }
     box.append(button('关闭',()=>closeLocalSSH()));
     area.replaceChildren(box);
   }
@@ -68,7 +64,7 @@
     const s=session;session=null;
     area.replaceChildren();
     read.hidden=false;
-    $('sshOpen').textContent='SSH 登录';
+    $('sshOpen').textContent='本机 Shell';
     if(s){
       s.closing=true;
       s.ro?.disconnect();
@@ -78,7 +74,7 @@
   function ended(s,msg){
     if(s===session) {
       session=null;revision++;read.hidden=false;
-      $('sshOpen').textContent='SSH 登录';info(msg,false);
+      $('sshOpen').textContent='本机 Shell';info(msg);
     }
     dispose(s);
   }
@@ -102,9 +98,9 @@
       if(!plain||!plain.length)throw Error();
       if(s.closing && plain[0]===1){dispose(s);return}
       if(plain.length>1&&!s.closing){s.term.write(plain.slice(1));wait=20}
-      if(plain[0]===1){ended(s,'SSH 已断开。可重新登录。');return}
+      if(plain[0]===1){ended(s,'本次终端会话已结束。');return}
     } catch (_) {
-      ended(s,'本机 SSH 连接中断，请核对系统服务与登录权限。');return;
+      ended(s,'本机终端已断开，请重新登录。');return;
     } finally { s.busy=false }
     if(!s.ended) s.timer=setTimeout(()=>wake(s),s.closing||s.pending.length||s.resize?0:wait);
   }
@@ -117,23 +113,23 @@
   async function openLocalSSH(){
     if(session){closeLocalSSH();return}
     const current=++revision;
-    area.textContent='正在读取本机 SSH 状态…';
+    if(!window.isSecureContext){
+      info('登录本机 Shell 需要受信任的 HTTPS 管理地址。当前仍可使用只读查询，无需开启远程 SSH。');
+      return;
+    }
+    area.textContent='正在打开本机终端…';
     try{
       const d=await rpc({TYPE:'status'});
       if(revision!==current)return;
-      if(Number(d.status)!==1){info('请先启动 Ttyd。');return}
-      if(Number(d.interactive)!==1) {
-        info('路由器原生 SSH 未开启。下方命令可以直接查看系统。远程维护可能允许外部访问，插件不会开启它。',true);return;
-      }
-      if(!window.isSecureContext){
-        info('请使用受信任的 HTTPS 地址登录路由管理页，再打开内嵌 SSH。下方只读命令仍可使用。',false);
-        return;
+      if(Number(d.status)!==1){info('终端未运行，请重新启动。');return}
+      if(Number(d.interactive)!==1){
+        info('系统登录组件不可用，请重新安装 Ttyd。');return;
       }
       if(!window.nacl||!window.Terminal||!window.FitAddon)throw Error();
       read.hidden=true;
       const header=document.createElement('div'),screen=document.createElement('div'),keys=document.createElement('div');
       header.className='ssh-tools';keys.className='ssh-keys';screen.id='sshScreen';
-      const label=document.createElement('span');label.textContent='正在连接本机 SSH…';label.setAttribute('role','status');
+      const label=document.createElement('span');label.textContent='正在连接本机终端…';label.setAttribute('role','status');
       header.append(label,button('断开',closeLocalSSH));
       area.replaceChildren(header,screen,keys);
       $('sshOpen').textContent='返回查询';
@@ -147,18 +143,18 @@
       if(reply.length!==49 ||reply[0]!==1)throw Error();
       s.id=reply.slice(1,17);s.shared=nacl.box.before(reply.slice(17),s.key.secretKey);
       s.key.secretKey.fill(0);
-      label.textContent='本机 SSH · '+d.port+' · 使用系统 SSH 账号登录';
+      label.textContent='系统账号登录 · 密码输入不回显';
       term.onData(data=>send(s,data));
       term.onResize(()=>{s.resize=true;wake(s)});
       if(window.ResizeObserver){s.ro=new ResizeObserver(()=>{if(!s.ended)fit.fit()});s.ro.observe(screen)}
-      for(const [title,key] of [['Esc','\x1b'],['Tab','\t'],['Ctrl+C','\x03'],['↑','\x1b[A'],['↓','\x1b[B'],['←','\x1b[D'],['→','\x1b[C'],['回车','\r']]){
+      for(const [title,key] of [['Esc','\x1b'],['Tab','\t'],['Ctrl+C','\x03'],['Ctrl+D','\x04'],['Ctrl+L','\x0c'],['↑','\x1b[A'],['↓','\x1b[B'],['←','\x1b[D'],['→','\x1b[C'],['回车','\r']]){
         keys.append(button(title,()=>{send(s,key);term.focus()}));
       }
       term.focus();wake(s);
     }catch(_){
       if(revision!==current)return;
       closeLocalSSH();
-      info('无法打开本机 SSH。请检查插件状态和系统 SSH 设置。',true);
+      info('无法打开本机终端。请刷新管理页并检查插件运行状态。');
     }
   }
   Object.assign(window,{openLocalSSH,closeLocalSSH});

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Ttyd 终端</title>
   <link rel="stylesheet" href="vendor/xterm.css">
-  <link rel="stylesheet" href="console.css">
+  <link rel="stylesheet" href="console.css?v=1112">
   <script src="../../static/js/plugin.js"></script>
 </head>
 <body>
@@ -18,7 +18,7 @@
       <h1>Ttyd 终端</h1><span id="status" role="status">连接中</span>
     </div>
     <div class="tt-actions">
-      <button type="button" id="sshOpen" disabled>SSH 登录</button>
+      <button type="button" id="sshOpen" disabled>本机 Shell</button>
       <button type="button" id="refresh">刷新</button>
       <button type="button" id="toggle" disabled>启动</button>
     </div>
@@ -51,13 +51,13 @@
         <button type="submit" id="run">执行</button>
       </form>
     </div>
-    <footer class="tt-foot"><span id="hint">只读查询，请勿输入密码。输入 help 查看命令。</span><span id="notice" role="status"></span></footer>
+    <footer class="tt-foot"><span id="hint">此处仅查询。执行 Shell 命令请点上方「本机 Shell」。</span><span id="notice" role="status"></span></footer>
   </section>
 </main>
-<script src="console.js"></script>
+<script src="console.js?v=1112"></script>
 <script src="vendor/nacl-fast.min.js"></script>
 <script src="vendor/xterm.js"></script>
 <script src="vendor/addon-fit.js"></script>
-<script src="ssh.js"></script>
+<script src="ssh.js?v=1112"></script>
 </body>
 </html>

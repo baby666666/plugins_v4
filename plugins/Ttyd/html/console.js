@@ -43,7 +43,7 @@
     refresh.disabled = busy;
     $('run').disabled = busy;
     $('clear').disabled = syncing;
-    $('sshOpen').disabled = !active || !known || syncing;
+    $('sshOpen').disabled = !known || syncing || (!active && busy);
     $('watch').disabled = !active || !known;
     $('watch').textContent = watching ? '暂停' : '跟踪';
     $('watch').setAttribute('aria-pressed', String(watching));
@@ -157,7 +157,7 @@
       if (id === sequence) { busy = false; paint(); enqueue(); }
     }
   }
-  async function sync(action = 'show') {
+  async function sync(action = 'show', openShell = false) {
     if (busy) return;
     stopWatch();
     const previouslyActive = active;
@@ -180,7 +180,7 @@
           input.value = '';
           clearScreen(true);
         }
-        if (!output.childElementCount) print('Ttyd','终端已停止。点击“启动”查看路由器概览。\n可输入 help 查看支持的命令。');
+        if (!output.childElementCount) print('Ttyd','点击“本机 Shell”登录系统，或点击“启动”查看实时概览。\n可输入 help 查看支持的命令。');
       }
     } catch (_) {
       known = false;
@@ -190,7 +190,8 @@
       syncing = busy = false;
       paint();
     }
-    if (active) inspect(action==='Ttyd_start' ? 'overview' : last);
+    if (active && openShell) await window.openLocalSSH();
+    else if (active && !$('readConsole').hidden) inspect(action==='Ttyd_start' ? 'overview' : last);
   }
   function clearScreen(force = false) {
     if (syncing && !force) return;
@@ -268,8 +269,11 @@
   output.addEventListener('scroll', () => { $('down').hidden = nearBottom(); }, {passive:true});
   $('sshOpen').onclick = () => {
     stopWatch();
-    if (typeof window.openLocalSSH==='function') window.openLocalSSH();
-    else notice('SSH 登录组件暂不可用。',true);
+    if (typeof window.openLocalSSH==='function') {
+      if (!active && window.isSecureContext) sync('Ttyd_start',true);
+      else window.openLocalSSH();
+    }
+    else notice('本机终端组件暂不可用，请刷新后重试。',true);
   };
   toggle.onclick = () => sync(active?'Ttyd_stop':'Ttyd_start');
   refresh.onclick = () => sync();

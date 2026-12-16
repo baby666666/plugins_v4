@@ -19,7 +19,8 @@ https://baby666666.github.io/plugins_v4
 - 17 款更换了主要程序，另外 12 款保留现有程序、使用固件组件或由脚本提供功能。插件包版本与上游程序版本独立。VNT、VNTS 采用互通的 1.x 分支。
 - 两版均已在隔离虚拟机上检查安装、插件列表、管理页、只读状态、390 像素初始布局和卸载。没有覆盖实体设备、外部账号、真实业务流量或旧配置迁移。请先备份配置和持久化数据。ARM64、MIPSLE 仅做静态检查。
 - Docker 需手动离线安装并分配独立磁盘，不可和系统原生 Docker 同时使用。AList 首次启动后请设置密码。FRPS、NPS、VNTS 新装需自行配置。
-- [Ttyd 1.1.11](plugins/Ttyd/) 可直接查看实时系统信息。内嵌 SSH 需使用受信任的 HTTPS 页面和已有的原生 SSH 服务。旧版市场未显示更新时，请[下载 IPK](https://baby666666.github.io/plugins_v4/ipk/plugin-Ttyd-x86_64-v1.1.11-Build202612161430.ipk) 手动覆盖。扩展 API 仅走已登录的原生管理接口。Clash 保留定制 ShellCrash，取消未认证终端和改写系统账号的功能。
+- [Ttyd 1.1.12](plugins/Ttyd/) 提供本机 Shell。远程 SSH 可以保持关闭。请使用受信任的 HTTPS 管理页和已有的 Linux 系统账号。[下载单独 IPK](https://baby666666.github.io/plugins_v4/ipk/plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk) 可手动覆盖旧版。
+- 扩展 API 仅走已登录的原生管理接口。Clash 保留定制 ShellCrash，取消未认证终端和改写系统账号的功能。
 
 ## 构建与发布
 

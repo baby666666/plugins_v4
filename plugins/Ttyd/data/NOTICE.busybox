@@ -1,0 +1,8 @@
+The unmodified bin/busybox.static binary from Alpine Linux x86_64
+busybox-static 1.37.0-r31 is distributed under GPL-2.0-only.
+See COPYING.busybox. Source, package build files and patch set:
+https://github.com/baby666666/plugins_v4/tree/main/plugins/Ttyd/source
+Original package:
+https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/busybox-static-1.37.0-r31.apk
+Binary SHA-256:
+861096954daffbc5ddf1014378eaed564f3a6b734d068f1bc92bbb9eb7ffbed9

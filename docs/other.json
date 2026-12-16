@@ -1,19 +1,25 @@
 {
   "Ttyd": {
-    "package": "1.1.11",
+    "package": "1.1.12",
     "previous_package": "1.1.9",
     "core_changed": true,
-    "core": "ttyd 1.7.7",
+    "core": "ttyd 1.7.7 + BusyBox 1.37.0-r31 (Alpine x86_64)",
     "reference": "https://github.com/tsl0922/ttyd/releases/tag/1.7.7",
-    "notes": "管理页直接查看只读命令。内嵌登录通过设备 dbclient 访问已启用的本机 SSH，使用受信任的 HTTPS 页面和原生 SSH 认证。",
+    "notes": "本机登录经过标准 Linux login 认证，远程 SSH 可保持关闭。原有只读面板及已开启的系统 SSH 登录选项保留。",
     "files": {
+      "plugins/Ttyd/data/busybox.static": "861096954daffbc5ddf1014378eaed564f3a6b734d068f1bc92bbb9eb7ffbed9",
       "plugins/Ttyd/data/terminal": "5d218bf35f0a9a71a531c1c503ca67c4bc6d0279220cd19251fcab6b39f688f7",
       "plugins/Ttyd/data/ttyd": "8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55",
+      "plugins/Ttyd/html/console.css": "25dd30edbfa419917c68d8d272193c6d5674170d65ec8a6c40ccabff5d392842",
+      "plugins/Ttyd/html/console.js": "3605e9e84da90d284513b4fc97b5638637c3e865776ba706cfe715bca8f1356c",
+      "plugins/Ttyd/html/ssh.js": "b2d9ebf98c818bd5d09f6beafb17641423a4a41bae8b039a1eb8b146b0bbf4e4",
+      "plugins/Ttyd/html/vendor/addon-fit.js": "ba3ea256ce0620a0992a197d6c9baea64823fc93d8da07a9e366ca9943c18527",
       "plugins/Ttyd/html/vendor/nacl-fast.min.js": "3ec535c004aeeb225785d8e93fb33bf99f52e399bd7dfc01969b5629baea5131",
+      "plugins/Ttyd/html/vendor/xterm.css": "854a7c0fb70e8b1a083c16797ab827299fb18744f5ad34f227b48337e33293c6",
       "plugins/Ttyd/html/vendor/xterm.js": "14903579ff54664cd72f8e8699e6961a6272c21863ec1c3b118cdc8af5d4a972",
-      "plugins/Ttyd/install.sh": "45ad02f882e7e5409e374c2286b43269178f463bbc18d94fe47f1c189b0ea469",
-      "plugins/Ttyd/script/Ttyd.sh": "3120dbba366c5519cd865e4f9454b63ac7b5ba6cb5feaca95ed3eea3ebf8fd50",
-      "plugins/Ttyd/script/login.sh": "b77657e5b4fe71268c70e3c0e0a46fdab9f486812d051ea846ef82c076773230",
+      "plugins/Ttyd/install.sh": "a854e0633856655a852db29e232d0abf4cbafb7b6d231ed0993976e82f8e54b4",
+      "plugins/Ttyd/script/Ttyd.sh": "7bb1dfea7519db1a54dfe66f97b18b9511291b753fc93c2e3f55714747e194a8",
+      "plugins/Ttyd/script/login.sh": "85c53d65c110300d0f4c06588a755c51f6811c270dfcfd2044ee07c8d4616802",
       "plugins/Ttyd/uninstall.sh": "79e79b4ad812857798b6f7e0ad70ccde56ff517e69a6d9e8fbc1b7dd560fbd10"
     }
   },

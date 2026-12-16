@@ -13,6 +13,10 @@ tt_alive() {
     [ "$(readlink "/proc/$tt_id/exe")" = "$tt_bin" ] &&
     tr '\000' '\n' < "/proc/$tt_id/cmdline" | grep -Fxq "$tt_sock"
 }
+tt_local_ready() {
+    [ -x "$tt_dir/login.sh" ] && [ -x "$tt_dir/../data/terminal" ] &&
+        { [ -x /bin/login ] || [ -x "$tt_dir/../data/busybox.static" ]; }
+}
 tt_native_port() {
     local port
     [ -x /usr/bin/dbclient ] && [ -f /etc/mnt/ikuai/config.db ] || return 1
@@ -52,12 +56,13 @@ show() { Show __json_result__; }
 __show_status() {
     local status=0 interactive=0 port=0
     tt_alive && status=1
-    if port=$(tt_native_port); then interactive=1; else port=0; fi
+    tt_local_ready && interactive=1
+    port=$(tt_native_port) || port=0
     json_append __json_result__ status:int
     json_append __json_result__ interactive:int
     json_append __json_result__ port:int
 }
-# Only fixed, read-only system commands. No raw command line from the web UI.
+# The status panel uses only fixed, read-only system commands.
 tt_read() {
     case "$1" in
         overview)
@@ -102,13 +107,13 @@ __show_inspect() {
 
 
 # RPC frames are binary records encoded as hex. Only the fixed local backend
-# is reachable. Refuse even a new tab when native remote maintenance is off.
+# is reachable. The terminal authenticates independently using console login.
 __show_terminal() {
     local frame='' ok=0
     case "$packet" in
         ''|*[!0-9a-f]*) ;;
         *)
-            if [ "${#packet}" -le 3200 ] && tt_alive && tt_native_port >/dev/null; then
+            if [ "${#packet}" -le 3200 ] && tt_alive && tt_local_ready; then
                 frame=$(printf '%s' "$packet" | "$tt_dir/../data/terminal" 2>/dev/null)
                 if [ -n "$frame" ]; then ok=1; fi
             fi

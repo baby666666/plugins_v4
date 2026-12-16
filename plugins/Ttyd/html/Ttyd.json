@@ -2,10 +2,10 @@
     "name": "Ttyd",
     "alias": "Ttyd终端",
     "manufacturer": "Naixi",
-    "version": "1.1.11",
+    "version": "1.1.12",
     "type": "external",
-    "description": "在插件内查看实时系统、进程和网络状态。已启用原生 SSH 时，可在页面单独登录路由控制台。",
-    "releasenotes": "新增交互式只读命令、跟踪和内嵌 SSH。只连接本机原生 SSH，不新增网络监听端口，不修改系统账号。",
+    "description": "直接在管理页用路由器本地系统账号登录交互式 Shell，无须启用远程 SSH。保留免系统登录的只读查询。",
+    "releasenotes": "新增本机 Shell。采用标准 Linux 登录，遵循账号原有权限和默认 Shell。无需开启远程维护，不新增 TCP 监听端口。使用受信任的 HTTPS 管理页面。",
     "compatibility": [
         "x86_64"
     ],

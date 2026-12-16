@@ -8,14 +8,15 @@
     "Uninstall and verify plugin removal from registry and page.",
     "Per-package, read-only version probes where indicated. Versions of included or system tools can differ from the plugin release.",
     "Native offline-mirror tests use a temporary source listening inside each guest on loopback only.",
-    "Docker tested idle on a temporary guest-only ext4 loop volume. Native save, start, Docker info (overlay2 with zero containers and zero images), stop and unmount. No registry requests or container workloads."
+    "Docker tested idle on a temporary guest-only ext4 loop volume. Native save, start, Docker info (overlay2 with zero containers and zero images), stop and unmount. No registry requests or container workloads.",
+    "Ttyd 1.1.12 was retested with remote SSH disabled. Each guest used a disposable unprivileged system account for local console login, shell operations and exit. The accounts were removed. The other 28 x86_64 packages retain earlier results, with matching digests."
   ],
   "limits": [
-    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or general migration from old plugin state tested. Ttyd 1.1.10 replacement was checked separately.",
+    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or general migration from old plugin state tested. Ttyd replacement from a running 1.1.11 was tested separately.",
     "Initial layout measurements do not cover other widths, interactive dialogs or live data views.",
     "No containers or images started. No login to a production router or SSH account. No non-x86_64 architectures tested."
   ],
-  "plugins_json_sha256": "080b703d41bfcd22c81eb15de742ea1d31328b05271a97eaf2736d9fe45f8fa9",
+  "plugins_json_sha256": "ece5f2295375adc18105c8377aed6acf063cdaf1fb9bb7a9af54d7df682f150b",
   "img_tar_gz_sha256": "367f4c2228db659e271f15ae193848b23437d73955a998ae2db99bc9f149168a",
   "expected_per_id": 29,
   "targets": {
@@ -23,13 +24,17 @@
       "firmware_sha256": "86a80fa8efcbe2015314e25e5693130eebfc70ff1a7cd22ca6a34e92d27a99cc",
       "image_sha256": "b5c2b01041ff52dd072ef9a7f24b3a18b5d5815066268f23d8054f88db0217aa",
       "native_market": {
-        "passed": true,
+        "expected": 29,
         "count": 29,
         "icons": 29,
-        "syslog_installed": true,
-        "syslog_uninstalled": true,
+        "Ttyd_installed": true,
+        "Ttyd_uninstalled": true,
         "restored": true,
-        "sample_ipk_sha256": "5c786a4018e6a4d71df79c2b39317155785cafbf13540cdfe4dd8005742255eb"
+        "passed": true,
+        "catalog_matched": true,
+        "logos_matched": true,
+        "Ttyd_ipk_sha256_match": true,
+        "sample_ipk_sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35"
       },
       "passed_count": 29,
       "cli_checked_count": 12,
@@ -37,10 +42,10 @@
       "plugins": [
         {
           "name": "Ttyd",
-          "version": "1.1.11",
+          "version": "1.1.12",
           "build": "202612161430",
-          "sha256": "b8d6733b3ba25125b718875f6b293a5ec015888db0688d28193482764386de41",
-          "filename": "plugin-Ttyd-x86_64-v1.1.11-Build202612161430.ipk",
+          "sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35",
+          "filename": "plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -677,13 +682,17 @@
       "firmware_sha256": "af985c4886625ed7846c5a84b26908dfe9f336ebfc06bf6d75a9a379485ab2a6",
       "image_sha256": "ef51b18b4c8ef44028e58e479aedf392555ecae4c72e3fb165bbed6405df30dd",
       "native_market": {
-        "passed": true,
+        "expected": 29,
         "count": 29,
         "icons": 29,
-        "syslog_installed": true,
-        "syslog_uninstalled": true,
+        "Ttyd_installed": true,
+        "Ttyd_uninstalled": true,
         "restored": true,
-        "sample_ipk_sha256": "5c786a4018e6a4d71df79c2b39317155785cafbf13540cdfe4dd8005742255eb"
+        "passed": true,
+        "catalog_matched": true,
+        "logos_matched": true,
+        "Ttyd_ipk_sha256_match": true,
+        "sample_ipk_sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35"
       },
       "passed_count": 29,
       "cli_checked_count": 12,
@@ -691,10 +700,10 @@
       "plugins": [
         {
           "name": "Ttyd",
-          "version": "1.1.11",
+          "version": "1.1.12",
           "build": "202612161430",
-          "sha256": "b8d6733b3ba25125b718875f6b293a5ec015888db0688d28193482764386de41",
-          "filename": "plugin-Ttyd-x86_64-v1.1.11-Build202612161430.ipk",
+          "sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35",
+          "filename": "plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
