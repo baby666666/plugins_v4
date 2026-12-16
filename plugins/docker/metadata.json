@@ -1,0 +1,42 @@
+{
+    "name": "docker",
+    "alias": "Docker容器",
+    "manufacturer": "iKuai",
+    "version": "1.1.23",
+    "type": "external",
+    "onlyOfflineInstall": "true",
+    "description": "在有独立工作磁盘的路由器上管理 Docker 容器、镜像与网络。仅限离线安装，不能与系统 Docker 同时安装。",
+    "scripts": [
+        "docker_server",
+        "docker_container",
+        "docker_image",
+        "docker_network"
+    ],
+    "arch": [
+        "arm64",
+        "x86_64"
+    ],
+    "bin": {
+        "arm64": {
+            "bins/arm64/containerd": "bin/containerd",
+            "bins/arm64/containerd-shim-runc-v2": "bin/containerd-shim-runc-v2",
+            "bins/arm64/ctr": "bin/ctr",
+            "bins/arm64/docker": "bin/docker",
+            "bins/arm64/docker-init": "bin/docker-init",
+            "bins/arm64/docker-proxy": "bin/docker-proxy",
+            "bins/arm64/dockerd": "bin/dockerd",
+            "bins/arm64/runc": "bin/runc"
+        },
+        "x86_64": {
+            "bins/x86_64/containerd": "bin/containerd",
+            "bins/x86_64/containerd-shim-runc-v2": "bin/containerd-shim-runc-v2",
+            "bins/x86_64/ctr": "bin/ctr",
+            "bins/x86_64/docker": "bin/docker",
+            "bins/x86_64/docker-init": "bin/docker-init",
+            "bins/x86_64/docker-proxy": "bin/docker-proxy",
+            "bins/x86_64/dockerd": "bin/dockerd",
+            "bins/x86_64/runc": "bin/runc"
+        }
+    },
+    "releasenotes": "更新 Docker Engine 至 29.10.2，适配新运行时和管理接口。只管理插件自身进程和链接，遇到同名系统组件拒绝安装。请先备份原有镜像、容器数据及配置。"
+}

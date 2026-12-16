@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ttyd 终端</title><link rel="stylesheet" href="../../static/css/plugin.css">
+<script src="../../static/js/plugin.js"></script>
+<style>
+body{margin:0;padding:16px;color:#273449;font:14px/1.65 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto}header,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #e7ecf2;padding-bottom:10px}
+h1{font-size:16px;margin:0}p{overflow-wrap:anywhere;margin:12px 0}
+small{color:#536273}button{font:inherit;border:1px solid #d5dbe5;border-radius:6px;background:white;color:#24558c;padding:6px 16px;min-height:36px}
+button:disabled{opacity:.55}#toggle{color:white;background:#1475c7;border-color:#1475c7}
+</style></head><body>
+<main>
+<header><h1>Ttyd 终端</h1><small>1.7.7</small></header>
+<p id="status" role="status">正在读取状态…</p>
+<p id="mode"></p>
+<section><button type="button" disabled id="toggle">启动</button><button type="button" id="refresh">刷新</button></section>
+<p><small>仅监听路由器本机回环地址，端口 2222。不会添加系统账号或开放外网访问。</small></p>
+</main>
+<script>
+const statusEl=document.getElementById('status'), modeEl=document.getElementById('mode');
+const toggle=document.getElementById('toggle'), refresh=document.getElementById('refresh');
+let active=false;
+function fail(){statusEl.textContent='操作未完成，请刷新后重试。';refresh.disabled=false;toggle.disabled=true}
+function request(action){
+  refresh.disabled=toggle.disabled=true;
+  AjaxPost('/Action/call',{func_name:'plugin_Ttyd',action,param:action==='show'?{TYPE:'status'}:{}},r=>{
+    if(!r || r.Result%10000!==0) return fail();
+    if(action!=='show') return request('show');
+    const data=r.Data||{};
+    active=Number(data.status)===1;
+    statusEl.textContent=active?'已启动':'已停止';
+    modeEl.textContent=Number(data.interactive)===1?'交互登录由路由器系统验证。':'本固件缺少系统登录程序，仅支持只读运行时间和负载查看。';
+    toggle.textContent=active?'停止':'启动';
+    refresh.disabled=toggle.disabled=false;
+  },fail);
+}
+toggle.onclick=()=>request(active?'Ttyd_stop':'Ttyd_start');
+refresh.onclick=()=>request('show');
+request('show');
+</script></body></html>

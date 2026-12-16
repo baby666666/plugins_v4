@@ -1,0 +1,12 @@
+{
+    "name": "pppoe_scan",
+    "alias": "PPPoE Scan",
+    "manufacturer": "iKuai",
+    "version": "1.0.1",
+    "type": "external",
+    "description": "扫描 PPPoE 服务器",
+    "releasenotes": "4.0.318 插件管理页及打包适配。保留原功能版本。",
+    "arch": [
+        "x86_64"
+    ]
+}

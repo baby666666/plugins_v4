@@ -1,0 +1,12 @@
+{
+    "name": "vremote",
+    "alias": "VRemote服务",
+    "manufacturer": "iKuai",
+    "version": "1.2.6",
+    "type": "external",
+    "description": "VRemote服务配合相应的移动端App，可实现对路由器远程管理及网络共享等功能。",
+    "releasenotes": "4.0.318 插件管理页及打包适配。全新安装不再默认打开代理。",
+    "arch": [
+        "all"
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "name": "extapi",
+    "alias": "扩展API",
+    "manufacturer": "",
+    "version": "1.0.2",
+    "type": "external",
+    "description": "通过 4.0.318 已登录的插件管理接口维护 SOCKS5 节点和规则，需配合 SOCKS5 插件使用。",
+    "arch": [
+        "all"
+    ],
+    "releasenotes": "4.0.318 插件管理页及打包适配。保留插件管理接口，禁用修改系统登录校验链的旧接入方式。"
+}

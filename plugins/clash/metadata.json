@@ -1,0 +1,26 @@
+{
+    "name": "clash",
+    "alias": "Clash",
+    "manufacturer": "iKuai",
+    "version": "2.1.2",
+    "type": "external",
+    "upgradetype": "reinstall",
+    "description": "ShellClash <br>Github地址：<a>https://github.com/juewuy/ShellCrash</a>",
+    "releasenotes": "更新 Mihomo 至 v1.19.35，保留爱快定制 ShellCrash 1.9.2beta3。移除系统账户改写和未鉴权的独立终端，仅保留普通局域网代理模式。重装前请备份配置。",
+    "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+    ],
+    "bin": {
+        "arm64": {
+            "bins/CrashCore-arm64.tar.gz": "bin/CrashCore.tar.gz"
+        },
+        "mipsle": {
+            "bins/CrashCore-mipsle.tar.gz": "bin/CrashCore.tar.gz"
+        },
+        "x86_64": {
+            "bins/CrashCore-x86_64.tar.gz": "bin/CrashCore.tar.gz"
+        }
+    }
+}

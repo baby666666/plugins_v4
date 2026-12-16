@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../../static/js/vue.js"></script>
+    <script src="../../static/js/plugin.js"></script>
+    <script src="../../static/js/element.js"></script>
+    <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+    <link rel="stylesheet" href="../../static/css/element.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <style>
+        .status-started {
+            color: green;
+        }
+        .status-stopped {
+            color: red;
+        }
+        .status-unknown {
+            color: gray;
+        }
+        .status-value {
+            color: green;
+        }
+        .input-field {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .input-label {
+            display: inline-block;
+            width: 80px;
+        }
+        .input-box {
+            width: 250px;
+            padding: 6px;
+            border: 1px solid blue;
+            border-radius: 4px;
+            height: 34px;
+            margin-right: 10px;
+        }
+        .submit-button {
+            height: 34px;
+            padding: 6px 12px;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div>
+            <!-- 空行 -->
+            <div style="height: 20px;"></div>
+            <div class="status">
+                服务状态：<span :class="statusClass">{{ statusMessage }}</span>
+            </div>
+            <div style="height: 20px;"></div>
+            <div class="status">程序版本：<span class="status-value">{{ version }}</span></div>
+            <div class="status">服务端口：<span class="status-value">{{ server_port }}</span></div>
+            <div class="status" v-if="configured && admin_port">
+                面板端口：<span class="status-value">{{ admin_port }}</span>
+                <a v-if="statusMessage==='已启动'" :href="LocalUrlmb + admin_port" target="_blank" rel="noopener noreferrer">访问面板</a>
+            </div>
+            <p v-if="!configured">首次启动前请先上传自己的配置文件。没有预置管理账户。</p>
+            <p v-else>已配置。上传新文件将覆盖原配置，下次启动时生效。</p>
+            <button @click="frps_start" :disabled="!configured && statusMessage!=='已启动'" class="btn btn_green btn_confirm margin-l-10" type="button">
+               {{ statusclick }}
+            </button>
+            <button @click="frps_status" class="btn btn_blue btn_confirm" type="button">刷新</button>
+        </div>
+        <div style="height: 20px;"></div>
+        <div>
+            <input type="file" id="fileUpload" accept=".ini,.toml,.yaml,.yml,.json" aria-label="选择配置文件" style="max-width:100%">
+            <button @click="uploadFile" class="btn btn_green btn_confirm margin-l-10" type="button">上传配置</button>
+            <p>请使用小于 512 KiB 的文件，并自行保存备份。</p>
+            <a href="https://gofrp.org/zh-cn/" target="_blank" rel="noopener noreferrer">frp 官方文档</a>
+        </div>
+    </div>
+    <script type="module">
+        var app = new Vue({
+            el:'#app',
+            data:{
+                statusMessage:'正在读取',statusclick:'启动',statusClass:'status-unknown',
+                server_port:'未获取',version:'未获取',configured:false,
+                LocalUrlmb:'http://'+window.location.hostname+':',admin_port:''
+            },
+            mounted(){this.frps_status()},
+            methods:{
+                frps_start(){
+                    if(!this.configured && this.statusMessage!=='已启动')return;
+                    AjaxPost('/Action/call',{func_name:'plugin_frps',action:'frps_start',param:{}},res=>{
+                        if(!res||res.Result%10000)alert('操作未成功，请检查配置文件。');
+                        setTimeout(()=>this.frps_status(),700);
+                    });
+                },
+                uploadFile() {
+                var fileInput = document.getElementById('fileUpload');
+                var file = fileInput.files[0];
+
+                if (!file) {
+                    alert('请先选择一个文件');
+                    return;
+                }
+
+                if (!file.size || file.size >= 524288) {alert('文件为空或超出大小限制。');return}
+                if (this.configured && !confirm('确认覆盖原有配置文件？')) return;
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/Action/upload', true);
+                xhr.onload = function () {
+                    if (xhr.status == 200) {
+
+                        app.frps_config();
+                    } else {
+                        alert('上传失败');
+                    }
+                };
+                xhr.send(formData);
+            },
+			frps_config() {
+                var payload = {
+                    func_name: 'plugin_frps',
+                    action: 'config',
+                    param: {}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        alert('配置已保存，下次启动时生效。');
+                    } else {
+                        alert('frps 配置失败');
+                    }
+					 this.frps_status();
+                });
+            },
+                frps_status() {
+                    var payload = {
+                        func_name: 'plugin_frps',
+                        action: 'show',
+                        param: {
+                            TYPE: 'status,config'
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 == 0 && response.Data) {
+                            const data = response.Data;
+
+                            if (data.status == 1) {
+                                this.statusMessage = "已启动";
+                                this.statusClass = "status-started";
+								this.statusclick = "停止";
+                            } else {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "启动";
+                            }
+							
+							  if (data.status == 2) {
+                                this.statusMessage = "安装中";
+                                this.statusClass = "status-started";
+                            }
+							
+							if (data.status == 3) {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "安装";
+                            }
+
+                            this.configured = Number(data.configured)===1;
+                            this.server_port = data.server_port || '未获取';
+                            this.version = data.version || '未获取';
+                            this.admin_port = /^[0-9]{1,5}$/.test(data.admin_port)?data.admin_port:'';
+                        } else {
+                            
+                            this.statusMessage = "状态未知";
+                            this.statusClass = "status-unknown";
+                        }
+                    });
+                },
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+    "name": "Ttyd",
+    "alias": "Ttyd终端",
+    "manufacturer": "Naixi",
+    "version": "1.1.10",
+    "type": "external",
+    "description": "Ttyd 本机终端，使用系统登录。在无 login 的 4.0.318 固件上仅提供只读状态。",
+    "releasenotes": "升级 ttyd 1.7.7，修正 4.0.318 管理页，终端仅监听回环地址。不再创建账号或使用固定口令。",
+    "_upstream_manufacturer": "iKuai",
+    "_repack_date": "2026-12-16",
+    "arch": [
+        "x86_64"
+    ],
+    "include": [
+        "data",
+        "uninstall.sh",
+        "version"
+    ]
+}

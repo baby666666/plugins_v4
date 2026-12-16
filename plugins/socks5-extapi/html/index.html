@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../static/css/plugin.css">
+<script src="../../static/js/plugin.js"></script>
+<title>扩展 API</title>
+<style>
+body{padding:16px;margin:0;color:#253445;font:14px/1.7 system-ui,sans-serif}main{max-width:680px;margin:auto}h1{font-size:17px}h2{font-size:15px;margin-top:24px}
+button{padding:7px 14px;border-radius:6px;border:1px solid #ccd6e3;background:white;font:inherit;color:#135db4}
+code{overflow-wrap:anywhere}li{padding:4px}section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-block:1px solid #eee}
+</style></head><body>
+<main><h1>扩展 API</h1>
+<section><span id="state" role="status">正在读取配置…</span><button id="toggle" disabled>启用</button></section>
+<p>请先安装 SK5 分流。此版本通过路由器的原生管理接口处理请求，沿用系统身份验证与权限检查。旧版独立令牌入口不再使用。</p>
+<h2>插件操作</h2>
+<p>功能名为 <code>plugin_extapi</code>，支持以下操作。</p>
+<ul><li>读取状态 <code>show</code>，参数 <code>TYPE=data</code></li>
+<li>管理节点 <code>addSK5Node</code> 和 <code>delSK5Node</code></li>
+<li>管理规则 <code>addSK5Rule</code> 和 <code>delSK5Rule</code></li></ul>
+</main><script>
+const button=document.getElementById("toggle"),message=document.getElementById("state");
+let enabled=false;
+function fail(){message.textContent='读取或保存失败，请刷新重试。';button.disabled=true;}
+function call(action,param){
+ button.disabled=true;
+ AjaxPost('/Action/call',{func_name:'plugin_extapi',action,param},r=>{
+  if(!r||r.Result%10000!==0)return fail();
+  if(action!=='show')return refresh();
+  enabled=Number((r.Data||{}).extapi)===1;
+  button.textContent=enabled?'停用':'启用';
+  button.disabled=false;message.textContent=enabled?'已启用':'已停用';
+ },fail)
+}
+function refresh(){call('show',{TYPE:'data'})}
+button.onclick=()=>call('set_extapi',{extapi:!enabled});refresh();
+</script></body></html>

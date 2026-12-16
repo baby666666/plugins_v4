@@ -1,0 +1,25 @@
+{
+    "name": "npc",
+    "alias": "NPC客户端",
+    "manufacturer": "iKuai",
+    "version": "1.2.1",
+    "type": "external",
+    "description": "NPS 客户端，支持与自有 NPS 服务端配对。",
+    "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+    ],
+    "bin": {
+        "arm64": {
+            "bins/npc-arm64": "bin/npc"
+        },
+        "mipsle": {
+            "bins/npc-mipsle": "bin/npc"
+        },
+        "x86_64": {
+            "bins/npc-x86_64": "bin/npc"
+        }
+    },
+    "releasenotes": "更新至 yisier/nps 0.26.41，与 NPS 服务端使用同一发行版。"
+}
