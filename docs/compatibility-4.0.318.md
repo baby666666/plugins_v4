@@ -2,7 +2,7 @@
 
 基线为 [baby666666/plugins 的 5f53c32](https://github.com/baby666666/plugins/commit/5f53c32c5a3404d0e35cae6fdf97619b19afa6b6)。本次独立构建于 2026-12-16。仓库保留原有插件标识以便管理器识别。插件版本与上游程序版本分别列出。
 
-29 款中有 17 款更换了主要程序，12 款保留原程序、沿用设备组件或使用脚本。仅对可核验且适配现有接口的程序升级。其他固件的[内置插件索引](https://github.com/iKuaiPatch/plugin_reverse/blob/main/plugins/plugins.json)包含不同架构和接口的同名组件，未作为本外部软件源的升级包。
+新增 Docker 安装助手，现有 30 款。原 29 款中有 17 款更换了主要程序，12 款保留原程序、沿用设备组件或使用脚本。仅对可核验且适配现有接口的程序升级。其他固件的[内置插件索引](https://github.com/iKuaiPatch/plugin_reverse/blob/main/plugins/plugins.json)包含不同架构和接口的同名组件，未作为本外部软件源的升级包。
 
 |插件|原插件版本 → 当前|程序版本或来源|本次处理和使用限制|
 |---|---|---|---|
@@ -11,7 +11,8 @@
 |[alist](../plugins/alist)|2.0.0 → 2.0.1|更新至 [alist v3.69.0](https://github.com/AlistGo/alist/releases/tag/v3.69.0)|三架构使用 musl 包。首次启动后设置密码。已有密码不重置。|
 |[clash](../plugins/clash)|2.1.1 → 2.1.2|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|
 |[ddnstod](../plugins/ddnsgo)|2.0.0 → 2.0.1|更新至 [DDNSTO 4.2.9](https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz)|目录名为 ddnsgo。保留原独立 WebDAV 辅助程序，修正安装路径。未绑定账号。|
-|[docker](../plugins/docker)|1.1.22 → 1.1.23|更新至 [Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/)|请手动下载 IPK 离线安装，需独立磁盘。不能与原生 Docker 共用。详见下文。|
+|[docker](../plugins/docker)|1.1.22 → 1.1.24|[Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/) 和 [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1)|支持应用市场检查和本地安装。需要普通存储分区，不能与原生 Docker 共用。|
+|[dockerentry](../plugins/dockerentry)|新增 1.0.0|本仓库提供，文件校验使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 x86_64 的 4.0.318 双版菜单修订版，安装一次后刷新管理页。|
 |[frpc](../plugins/frpc)|1.2.0 → 1.2.1|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|保留 INI 兼容模式。更新前请备份配置。|
 |[frps](../plugins/frps)|1.2.0 → 1.2.1|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|新装需上传自己的配置。取消通用管理口令和回显，启停保留已有配置。|
 |[gecoos](../plugins/gecoos)|2.0.1 → 2.0.2|集客 AC V2.2 · 202509121818|未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。|
@@ -40,13 +41,15 @@
 
 在带插件管理的 4.0.318 x86_64 隔离虚拟机上分别测试 10001 和 10002。每款包都通过了原生上传安装、已安装列表、IPK 摘要、管理页加载、只读状态请求、卸载和移除检查。390 像素下检查初始页面宽度，未穷举所有弹窗或操作。12 款额外检查了程序版本或运行环境。
 
-原生市场测试使用虚拟机回环地址的临时镜像。两版均核对了 29 个条目和 29 个图标，另从该源安装并卸载 syslog。公开地址下载校验独立完成。没有向真实路由器写入配置。
+原生插件市场测试使用虚拟机回环地址的临时镜像。两版均核对了 30 个条目和 30 个图标，并通过插件市场安装 Docker 安装助手和 Docker 容器，核对两份安装包的摘要后卸载并还原软件源。公开地址下载单独校验。没有向真实路由器写入配置。
 
-未验证实体设备、ARM64 或 MIPSLE 运行、真实业务流量、外部账号、全部服务启停、旧配置迁移和长期稳定性。请先备份。第三方程序各自遵循上游许可。
+未验证实体设备、ARM64 或 MIPSLE 运行、真实业务流量、外部账号、全部服务启停、已有业务数据迁移和长期稳定性。请先备份。第三方程序各自遵循上游许可。
 
 ## Docker
 
-两版都通过了 Docker Engine 29.10.2 的离线安装、版本及配置校验、选择临时独立 ext4 工作盘、空载启动、原生状态、docker info、停止、卸载工作盘和移除插件。10001 使用回环地址测试非空镜像源配置，10002 使用默认空配置。存储驱动为 overlay2，检查时镜像和容器均为 0。未拉取镜像、运行容器或测试宿主网络。已有原生 Docker 或正在使用的同名系统组件时，插件会拒绝接管。
+在两版隔离环境中通过正常的管理接口安装和启动 Docker。使用临时 ext4 工作盘，Docker 与 Compose 各自运行本地测试容器，并核对固定输出。原生应用市场在服务启用后可打开本地安装文件选择框。保留原生应用的下载、签名、登录和权限检查。未在外网上拉取镜像或安装第三方商店应用。
+
+安装助手在管理浏览器中下载指定版本 IPK，按包内清单核对字节数和 SHA-256，确认本地环境后才调用管理器安装。已有系统 Docker 时不接管。10002 测试了在停用服务后，通过原生手动安装入口将 Docker 插件从 1.1.23 升级到 1.1.24。新的工作盘没有原盘的网络信息，若存在同名网桥，请先停用服务，切回原盘或在允许中断网络时重启路由器。助手识别不到当前管理页面版本时，会保留原页面并显示提示。参见[使用说明](../plugins/dockerentry/)和[验证记录](docker-4.0.318.json)。
 
 ## 复核材料
 

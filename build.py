@@ -93,6 +93,17 @@ def package(root,row,arch,ipk,stamp):
         include('html')
         add('html/logo.png',root/'logo.png')
         add('html/metadata.json',json.dumps(public,ensure_ascii=False).encode())
+        if row['name']=='dockerentry':
+            # Bind this helper to the one matching, locally built engine package.
+            candidates=list(ipk.glob(f"plugin-docker-{arch}-v*-Build{row['build']}.ipk"))
+            if len(candidates)!=1: raise ValueError("Build docker before dockerentry")
+            engine=candidates[0]
+            version=engine.name.split('-v')[1].split('-Build')[0]
+            with engine.open('rb') as stream:
+                engine_sum=hashlib.file_digest(stream,'sha256').hexdigest()
+            package_info=dict(file=engine.name, version=version, bytes=engine.stat().st_size,
+                              sha256=engine_sum)
+            add('html/docker-package.json',json.dumps(package_info).encode())
         include('script')
         include('install.sh')
         if (root/'bin').is_dir():include('bin')

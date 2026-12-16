@@ -4,41 +4,48 @@
   "environment": "isolated QEMU guest",
   "scope": [
     "Native IPK upload, installation, package digest and plugin list verification.",
-    "Native management iframe rendering in Chromium, read-only plugin status request, 390px initial viewport check.",
+    "Chromium in the plugin management iframe or a standalone plugin page. Read-only status and 390px viewport checks.",
     "Uninstall and verify plugin removal from registry and page.",
     "Per-package, read-only version probes where indicated. Versions of included or system tools can differ from the plugin release.",
     "Native offline-mirror tests use a temporary source listening inside each guest on loopback only.",
-    "Docker tested idle on a temporary guest-only ext4 loop volume. Native save, start, Docker info (overlay2 with zero containers and zero images), stop and unmount. No registry requests or container workloads.",
-    "Ttyd 1.1.12 was retested with remote SSH disabled. Each guest used a disposable unprivileged system account for local console login, shell operations and exit. The accounts were removed. The other 28 x86_64 packages retain earlier results, with matching digests."
+    "Docker and Docker Compose tested with a dedicated guest ext4 work disk and a minimal offline container. Verified native application market detection and navigation. See docker-4.0.318.json for the delivery path of each test IPK.",
+    "Ttyd 1.1.12 was retested with remote SSH disabled. Each guest used a disposable unprivileged system account for local console login, shell operations and exit. The accounts were removed.",
+    "This release retests docker and dockerentry. The remaining 28 x86_64 IPKs keep their previous results after a byte-for-byte digest check."
   ],
   "limits": [
     "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or general migration from old plugin state tested. Ttyd replacement from a running 1.1.11 was tested separately.",
-    "Initial layout measurements do not cover other widths, interactive dialogs or live data views.",
-    "No containers or images started. No login to a production router or SSH account. No non-x86_64 architectures tested."
+    "Initial layout measurements cover selected screens only. Additional widths and actions for Docker are described separately.",
+    "No external application downloads, public registry pulls, production router login or non-x86_64 runtime tests."
   ],
-  "plugins_json_sha256": "ece5f2295375adc18105c8377aed6acf063cdaf1fb9bb7a9af54d7df682f150b",
-  "img_tar_gz_sha256": "367f4c2228db659e271f15ae193848b23437d73955a998ae2db99bc9f149168a",
-  "expected_per_id": 29,
+  "plugins_json_sha256": "ee97fe923240dc3f6876a7dc7c817b050f557a56d3ae843ecd33013a4a67e0a8",
+  "img_tar_gz_sha256": "b0993a334fd33df293a4ff0d8bce27d2ffb118350659a5b1eeb7dc67c5077ad2",
+  "expected_per_id": 30,
   "targets": {
     "10001": {
       "firmware_sha256": "86a80fa8efcbe2015314e25e5693130eebfc70ff1a7cd22ca6a34e92d27a99cc",
       "image_sha256": "b5c2b01041ff52dd072ef9a7f24b3a18b5d5815066268f23d8054f88db0217aa",
       "native_market": {
-        "expected": 29,
-        "count": 29,
-        "icons": 29,
-        "Ttyd_installed": true,
-        "Ttyd_uninstalled": true,
-        "restored": true,
+        "expected": 30,
+        "count": 30,
+        "icons": 30,
+        "installed": [
+          "dockerentry",
+          "docker"
+        ],
+        "uninstalled": [
+          "docker",
+          "dockerentry"
+        ],
         "passed": true,
-        "catalog_matched": true,
-        "logos_matched": true,
-        "Ttyd_ipk_sha256_match": true,
-        "sample_ipk_sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35"
+        "restored": true,
+        "package_sha256": {
+          "dockerentry": "0e870aeecf288281437d27f013812d3378db71ee3286cd36a2224689ee2b00c4",
+          "docker": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185"
+        }
       },
-      "passed_count": 29,
+      "passed_count": 30,
       "cli_checked_count": 12,
-      "fit_390px_count": 29,
+      "fit_390px_count": 30,
       "plugins": [
         {
           "name": "Ttyd",
@@ -152,10 +159,67 @@
         },
         {
           "name": "docker",
-          "version": "1.1.23",
+          "version": "1.1.24",
           "build": "202612161430",
-          "sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
-          "filename": "plugin-docker-x86_64-v1.1.23-Build202612161430.ipk",
+          "sha256": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185",
+          "filename": "plugin-docker-x86_64-v1.1.24-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true
+          },
+          "fit_390px": true,
+          "report": "docker-4.0.318.json",
+          "cli": {
+            "version": "29.10.2",
+            "dockerd_status": true,
+            "validate_config": true,
+            "docker_path": true
+          },
+          "workdisk_test": {
+            "passed": true,
+            "disk": "ext4",
+            "selectable": true,
+            "enabled": true,
+            "disk_saved": true,
+            "started": true,
+            "info": true,
+            "overlay2_empty": true,
+            "dedicated_disk": true,
+            "native_status": true,
+            "stopped_and_unmounted": true,
+            "native_stopped": true
+          }
+        },
+        {
+          "name": "dockerentry",
+          "version": "1.0.0",
+          "build": "202612161430",
+          "sha256": "0e870aeecf288281437d27f013812d3378db71ee3286cd36a2224689ee2b00c4",
+          "filename": "plugin-dockerentry-x86_64-v1.0.0-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_html_match": true
+          },
+          "fit_390px": true,
+          "report": "docker-4.0.318.json"
+        },
+        {
+          "name": "extapi",
+          "version": "1.0.2",
+          "build": "202612161430",
+          "sha256": "409baf29fdb76e14922146a8b5e03ef129633ded810f2bef556f848968858e42",
+          "filename": "plugin-extapi-v1.0.2-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -168,28 +232,7 @@
             "management_page_removed": true
           },
           "fit_390px": true,
-          "cli": {
-            "exit_status": 0,
-            "version": "29.10.2",
-            "dockerd_status": true,
-            "validate_config": true,
-            "docker_path": true
-          },
-          "idle_docker_test": {
-            "disk": "ext4",
-            "selectable": true,
-            "enabled": true,
-            "disk_saved": true,
-            "info": true,
-            "overlay2_empty": true,
-            "dedicated_disk": true,
-            "native_status": true,
-            "native_stopped": true,
-            "stopped_and_unmounted": true,
-            "passed": true,
-            "mirror_setting": "loopback test URL",
-            "loopback_mirror_saved": true
-          }
+          "cli": null
         },
         {
           "name": "frpc",
@@ -450,26 +493,6 @@
           "build": "202612161430",
           "sha256": "50b7e96e3c274dc7409800412b5b3d7123ee82aa4ebcd7974c4db4adb5809316",
           "filename": "plugin-socks5-x86_64-v4.2.2-Build202612161430.ipk",
-          "checks": {
-            "upload": true,
-            "install": true,
-            "list": true,
-            "ipk_sha256_match": true,
-            "management_html_match": true,
-            "management_page": true,
-            "readonly_status": true,
-            "uninstall": true,
-            "management_page_removed": true
-          },
-          "fit_390px": true,
-          "cli": null
-        },
-        {
-          "name": "extapi",
-          "version": "1.0.2",
-          "build": "202612161430",
-          "sha256": "409baf29fdb76e14922146a8b5e03ef129633ded810f2bef556f848968858e42",
-          "filename": "plugin-extapi-v1.0.2-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -682,21 +705,27 @@
       "firmware_sha256": "af985c4886625ed7846c5a84b26908dfe9f336ebfc06bf6d75a9a379485ab2a6",
       "image_sha256": "ef51b18b4c8ef44028e58e479aedf392555ecae4c72e3fb165bbed6405df30dd",
       "native_market": {
-        "expected": 29,
-        "count": 29,
-        "icons": 29,
-        "Ttyd_installed": true,
-        "Ttyd_uninstalled": true,
-        "restored": true,
+        "expected": 30,
+        "count": 30,
+        "icons": 30,
+        "installed": [
+          "dockerentry",
+          "docker"
+        ],
+        "uninstalled": [
+          "docker",
+          "dockerentry"
+        ],
         "passed": true,
-        "catalog_matched": true,
-        "logos_matched": true,
-        "Ttyd_ipk_sha256_match": true,
-        "sample_ipk_sha256": "0b44efa51af1c26b55eae2b64e5bbc262b7eae543a7a326146eadb7238d35c35"
+        "restored": true,
+        "package_sha256": {
+          "dockerentry": "0e870aeecf288281437d27f013812d3378db71ee3286cd36a2224689ee2b00c4",
+          "docker": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185"
+        }
       },
-      "passed_count": 29,
+      "passed_count": 30,
       "cli_checked_count": 12,
-      "fit_390px_count": 29,
+      "fit_390px_count": 30,
       "plugins": [
         {
           "name": "Ttyd",
@@ -810,10 +839,67 @@
         },
         {
           "name": "docker",
-          "version": "1.1.23",
+          "version": "1.1.24",
           "build": "202612161430",
-          "sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
-          "filename": "plugin-docker-x86_64-v1.1.23-Build202612161430.ipk",
+          "sha256": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185",
+          "filename": "plugin-docker-x86_64-v1.1.24-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true
+          },
+          "fit_390px": true,
+          "report": "docker-4.0.318.json",
+          "cli": {
+            "version": "29.10.2",
+            "dockerd_status": true,
+            "validate_config": true,
+            "docker_path": true
+          },
+          "workdisk_test": {
+            "passed": true,
+            "disk": "ext4",
+            "selectable": true,
+            "enabled": true,
+            "disk_saved": true,
+            "started": true,
+            "info": true,
+            "overlay2_empty": true,
+            "dedicated_disk": true,
+            "native_status": true,
+            "stopped_and_unmounted": true,
+            "native_stopped": true
+          }
+        },
+        {
+          "name": "dockerentry",
+          "version": "1.0.0",
+          "build": "202612161430",
+          "sha256": "0e870aeecf288281437d27f013812d3378db71ee3286cd36a2224689ee2b00c4",
+          "filename": "plugin-dockerentry-x86_64-v1.0.0-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_html_match": true
+          },
+          "fit_390px": true,
+          "report": "docker-4.0.318.json"
+        },
+        {
+          "name": "extapi",
+          "version": "1.0.2",
+          "build": "202612161430",
+          "sha256": "409baf29fdb76e14922146a8b5e03ef129633ded810f2bef556f848968858e42",
+          "filename": "plugin-extapi-v1.0.2-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -826,27 +912,7 @@
             "management_page_removed": true
           },
           "fit_390px": true,
-          "cli": {
-            "exit_status": 0,
-            "version": "29.10.2",
-            "dockerd_status": true,
-            "validate_config": true,
-            "docker_path": true
-          },
-          "idle_docker_test": {
-            "disk": "ext4",
-            "selectable": true,
-            "enabled": true,
-            "disk_saved": true,
-            "info": true,
-            "overlay2_empty": true,
-            "dedicated_disk": true,
-            "native_status": true,
-            "native_stopped": true,
-            "stopped_and_unmounted": true,
-            "passed": true,
-            "mirror_setting": "default empty setting"
-          }
+          "cli": null
         },
         {
           "name": "frpc",
@@ -1122,26 +1188,6 @@
           "cli": null
         },
         {
-          "name": "extapi",
-          "version": "1.0.2",
-          "build": "202612161430",
-          "sha256": "409baf29fdb76e14922146a8b5e03ef129633ded810f2bef556f848968858e42",
-          "filename": "plugin-extapi-v1.0.2-Build202612161430.ipk",
-          "checks": {
-            "upload": true,
-            "install": true,
-            "list": true,
-            "ipk_sha256_match": true,
-            "management_html_match": true,
-            "management_page": true,
-            "readonly_status": true,
-            "uninstall": true,
-            "management_page_removed": true
-          },
-          "fit_390px": true,
-          "cli": null
-        },
-        {
           "name": "syslog",
           "version": "1.0.2",
           "build": "202612161430",
@@ -1337,5 +1383,6 @@
     }
   },
   "complete": true,
-  "ttyd_report": "ttyd-4.0.318.json"
+  "ttyd_report": "ttyd-4.0.318.json",
+  "docker_report": "docker-4.0.318.json"
 }

@@ -294,18 +294,19 @@
     {
       "plugin": "docker",
       "name": "docker",
-      "package": "1.1.23",
-      "release_notes": "更新 Docker Engine 至 29.10.2，适配新运行时和管理接口。只管理插件自身进程和链接，遇到同名系统组件拒绝安装。请先备份原有镜像、容器数据及配置。",
+      "package": "1.1.24",
+      "release_notes": "基于 Docker Engine 29.10.2，集成 Docker Compose v5.8.1。支持 4.0.318 的应用市场检查、插件市场安装和手动安装。请在升级前停止容器服务并备份数据。",
       "arch": [
         "arm64",
         "x86_64"
       ],
       "compatibility": {
-        "native_file_preserved": true,
-        "foreign_symlink_preserved": true,
-        "idempotent_10_links": true,
-        "uninstall_skips_replaced_file": true,
-        "response_formats": "10 disk and payload variants, 5 invalid responses, one existing disk configuration"
+        "bash_syntax": true,
+        "verified_engine_and_compose_binaries": 16,
+        "native_directory_and_broken_link_blocked": true,
+        "idempotent_v1_1_23_upgrade": true,
+        "uninstall_does_not_remove_new_owner": true,
+        "read_only_container_config_cases": 6
       },
       "core": "Docker Engine",
       "version": "29.10.2",
@@ -326,9 +327,8 @@
           "version": "29.10.2"
         }
       ],
-      "check": "Official .tgz.sha256 for each architecture, static Linux ELF, byte-for-byte archive extraction",
+      "check": "Docker Engine .tgz.sha256, Compose GitHub Release SHA-256 and official .sha256 files, static ELF architecture and installed-content hashes.",
       "built_files": {
-        "bins/x86_64/ctr": "f3a46043f5566385f3bc204a56ec80cdb8c12409bfe588c3aeade8cb0f190260",
         "bins/x86_64/containerd": "3bf7fd6ee70c9c9e8ee62c7c7cdf2ccfff76178b29c70c36bd8ac71ceece838d",
         "bins/x86_64/runc": "dcf4e78143eef5f4d68bcdea5ac0e34002d2469a2c952936ead0e5cade541f37",
         "bins/x86_64/dockerd": "3e33385cb4709f2c4aae5e7b200c76199ed011667a7022b36afcd89f9f3c9562",
@@ -336,19 +336,44 @@
         "bins/x86_64/containerd-shim-runc-v2": "f2d80f1cd67701f7050f726d9b7b5fe6b7c52f654f24ed1087c87627c25a152b",
         "bins/x86_64/docker": "ba6d228b6ef3e1d9e2c57c489d499c8679a32079578cf411a1da70c100d38968",
         "bins/x86_64/docker-init": "292e0f7e295413c8e42cdc4aaab3759e2759ccc8ebfc14772e66ba73f26460d6",
-        "bins/arm64/ctr": "4ef2fa6e76a04f2fdf2b778c46cedb7427512aa5e4546effbd1fbdcfc5b04e87",
         "bins/arm64/runc": "56681ff948a9e1d53036c9fc8006b4ac35b7720e5efe5c3e409ad04186dcdb65",
         "bins/arm64/containerd-shim-runc-v2": "1cf56c32543804724aef67471dd319a578b0e3003c385c629a4b8bc35194d40d",
         "bins/arm64/docker-proxy": "6d15126e598e32f6a2e123f1702346c237b221677fb7da0ba31a6ef588708ce8",
         "bins/arm64/docker-init": "bbe9f3affc87360e9f2514a891f8729e917972efd00e35d47dd40ad6e1693b5e",
         "bins/arm64/containerd": "c0e1f01b74187dd3e057955ae2aaf3673afb532e5efdb8b51bcb38d31d8b3383",
         "bins/arm64/dockerd": "7df094a7554a7428cd98f12e16044fb1dd8d5731531b07c7d67a2c70a19f6fce",
-        "bins/arm64/docker": "e7cd77e9ab8d2d0c02251799b48c5e6c2bfd0fd2c8e44c762e96dd265b91e43c"
+        "bins/arm64/docker": "e7cd77e9ab8d2d0c02251799b48c5e6c2bfd0fd2c8e44c762e96dd265b91e43c",
+        "bins/arm64/docker-compose": "e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce",
+        "bins/x86_64/docker-compose": "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
       },
-      "notes": "Offline installation only. Requires dedicated storage. Does not replace native Docker files. API v1.44, overlay2. No container workloads, existing data migration or ARM runtime tested.",
+      "notes": "Deploys a shared engine under /tmp/ikpkg/container-bin with docker-compose and the Compose CLI plugin. The optional standalone ctr client is omitted. Supports plugin market or manual installation. Requires ordinary storage and no conflicting native Docker. ARM64 has static validation only. See runtime report for x86_64 checks.",
       "syntax": {
-        "bash": 5,
+        "bash": 6,
         "inline_js": 1
+      },
+      "compose": {
+        "version": "v5.8.1",
+        "source": "https://github.com/docker/compose/releases/tag/v5.8.1",
+        "archives": [
+          {
+            "arch": "arm64",
+            "url": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64",
+            "sha256": "e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce",
+            "size": 31400799,
+            "version": "v5.8.1",
+            "date": "2026-11-27T13:24:04Z",
+            "sha256_file": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64.sha256"
+          },
+          {
+            "arch": "x86_64",
+            "url": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64",
+            "sha256": "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359",
+            "size": 33692701,
+            "version": "v5.8.1",
+            "date": "2026-11-27T13:24:04Z",
+            "sha256_file": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64.sha256"
+          }
+        ]
       }
     },
     {
@@ -630,20 +655,20 @@
       {
         "plugin": "docker",
         "arch": "arm64",
-        "package": "plugin-docker-arm64-v1.1.23-Build202612161430.ipk",
-        "bytes": 70832422,
-        "sha256": "3398d6b5c02d4e90b4954c5ffa265348800392f3da6b0493e21ccc2a47a2d07b",
-        "members": 32,
-        "matching_sources": 29
+        "package": "plugin-docker-arm64-v1.1.24-Build202612161430.ipk",
+        "bytes": 73420088,
+        "sha256": "0b28371eeb4d860f9c89e188e95aa7ac6700c112d8704f163dce06bdd34c9aec",
+        "members": 33,
+        "matching_sources": 30
       },
       {
         "plugin": "docker",
         "arch": "x86_64",
-        "package": "plugin-docker-x86_64-v1.1.23-Build202612161430.ipk",
-        "bytes": 78799780,
-        "sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
-        "members": 32,
-        "matching_sources": 29
+        "package": "plugin-docker-x86_64-v1.1.24-Build202612161430.ipk",
+        "bytes": 81683973,
+        "sha256": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185",
+        "members": 33,
+        "matching_sources": 30
       },
       {
         "plugin": "lucky",

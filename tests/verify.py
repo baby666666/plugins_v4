@@ -40,7 +40,7 @@ def verify(out, arch=None):
                     or arch in m["arch"] or "all" in m["arch"]}
     check(len(rows) == len(catalog) and set(catalog) == source_names, "Missing or duplicate plugin")
     if arch in (None, "x86_64"):
-        check(len(rows) == 29, "The 4.0.318 x64 catalog must include all 29 plugins")
+        check(len(rows) == 30, "The 4.0.318 x64 catalog must include all 30 plugins")
     with tarfile.open(out / "img.tar.gz", "r:gz") as t:
         icons = validate_files(t)
         check(set(icons) == {n + ".png" for n in catalog}, "Missing icons")
@@ -75,6 +75,16 @@ def verify(out, arch=None):
                     check(internal[field] == row[field] == meta[field], rel + " " + field)
                 check(b"ikuai-v4-frame" in read("html/index.html"), rel)
                 check(images[name + ".png"] == read("html/logo.png"), rel)
+                if name == "dockerentry":
+                    version = catalog["docker"]["version"]
+                    engine = f"plugin-docker-{cpu}-v{version}-Build{row['build']}.ipk"
+                    binary = out / "ipk" / engine
+                    check(cpu == "x86_64" and json.loads(read("html/docker-package.json")) ==
+                          dict(file=engine, version=version, bytes=binary.stat().st_size,
+                               sha256=digest(binary)), "Mismatched Docker installer")
+                if name == "docker":
+                    check({"bin/dockerd", "bin/containerd", "bin/docker-compose", "bin/docker",
+                           "script/storage_guard.sh"} <= members.keys(), "Incomplete Docker runtime")
                 for k, member in members.items():
                     data = tar.extractfile(member).read(20)
                     if data[:4] == b"\x7fELF":

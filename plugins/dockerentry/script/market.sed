@@ -1,0 +1,5 @@
+s@onOk:()=>{u("/docker")}@onOk:()=>{window.location.assign("/plugins/dockerentry/index.html?from=market")}@g
+s@okText:s(`\${Sa}\.toInstall`)@okText:"去插件安装"@g
+s@okText:s(`\${Sa}\.toStart`)@okText:"打开 Docker"@g
+s@tabBarExtraContent:P?h\.jsx(Ne,@tabBarExtraContent:h.jsxs("div",{className:"ikDockerTools",children:[h.jsx("style",{children:".ikDockerTools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:stretch}.ikDockerTools .ant-btn{width:100%;height:100%;min-height:32px}\@media(max-width:760px){.ant-tabs-extra-content:has(>.ikDockerTools){width:100%}.ikDockerTools{width:100%}}"}),h.jsx("a",{href:"/plugins/dockerentry/index.html?from=market",style:{display:"inline-flex",justifyContent:"center",alignItems:"center",minHeight:32,padding:"0 11px",fontSize:13,color:"var(--ant-color-primary,#1677d2)",border:"1px solid #acd2f5",borderRadius:6,whiteSpace:"nowrap",textDecoration:"none"},children:"Docker 插件"}),P?h.jsx(Ne,@g
+s@customCancel:()=>ae({isRefresh:!0,isLoading:!1})}):null})}),H&&@customCancel:()=>ae({isRefresh:!0,isLoading:!1})}):null]})})}),H\&\&@g

@@ -4,7 +4,30 @@
         <script src="js/docter.js"></script>
         <link rel="stylesheet" href="css/docker.css" type="text/css">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1">
         <style>
+        #app .service-bar, #app .service-state, #app .service-actions {
+            display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+        }
+        #app .service-bar { justify-content:space-between; padding:10px 12px; font-size:14px; }
+        #app .service-state .checkbox_power { flex:none; margin:0; }
+        #app .service-state .checkbox_power:focus-within { outline:2px solid #3e8cd4; }
+        #app .service-actions { margin-left:auto; justify-content:flex-end; }
+        #app .service-actions button {
+            min-height:34px; padding:4px 12px; margin:0; background:#fff; border:1px solid #ccd8e4;
+            font-size:13px; border-radius:5px; cursor:pointer; line-height:1.4; white-space:nowrap;
+        }
+        #app .service-actions .market-return { color:#1673bd; border-color:#3e8cd4; }
+        #app .service-actions button:disabled { cursor:wait; opacity:.65; }
+        #app .service-actions button:focus-visible { outline:2px solid #1673bd; outline-offset:2px; }
+        #app .market-message { margin:0 12px 10px; font-size:13px; line-height:1.6; color:#5b6878; }
+        #app .market-message.warning { color:#a2520b; }
+        @media (max-width:560px) {
+            #app .service-bar { padding:10px; }
+            #app .service-actions { width:100%; }
+            #app .service-actions button { flex:1 1 auto; padding:5px 8px; white-space:normal; }
+            #app .market-message { margin:0 10px 10px; }
+        }
         @media (max-width: 767px) {
             #app .jqmWindow { width:94vw; min-width:0; left:3vw; margin-left:0; max-height:90vh; overflow:auto; }
             #app .jqmWindow_box { padding:14px!important; overflow-wrap:anywhere; }
@@ -19,20 +42,30 @@
     <body>
         <div id="app" class="initstyle">
             <div class="box clearfix" v-if="containerstatus">
-                <div class="h10"></div>
-                <span class="fl">{{ Language.Docker_service[LanguageIndex] }}</span>
-                <label class="fl rounded checkbox_power margin-5">
-                    <input type="checkbox" @change="dockerServeStart" value="" v-model="enabled">
+                <div class="service-bar">
+                <div class="service-state">
+                <strong>{{ Language.Docker_service[LanguageIndex] }}</strong>
+                <label class="rounded checkbox_power">
+                    <input type="checkbox" @change="dockerServeStart" :aria-label="Language.Docker_service[LanguageIndex]" :disabled="marketChecking" value="" v-model="enabled">
                     <div class="switch">
                         <p class="ons">ON</p>
                         <span class="rounded"><em></em></span>
                         <p class="offs">OFF</p>
                     </div>
                 </label>
-                <span class="fl colorG margin-l-10" v-if="serverstatus">{{ Language.Service_normal[LanguageIndex] }}</span>
-                <span class="fl colorR margin-l-10" v-if="!serverstatus">{{ Language.Service_notstarted[LanguageIndex] }}</span>
-                <a style="cursor: pointer;text-decoration: none;" class="fl margin-l-10"  @click="ServeSettings">{{ Language.Service_settings[LanguageIndex] }}</a>
-                <div class="h10"></div>
+                <span class="colorG" v-if="serverstatus">{{ Language.Service_normal[LanguageIndex] }}</span>
+                <span v-else>{{ Language.Service_notstarted[LanguageIndex] }}</span>
+                </div>
+                <div class="service-actions">
+                    <button type="button" @click="ServeSettings" :disabled="marketChecking">{{ Language.Service_settings[LanguageIndex] }}</button>
+                    <button type="button" class="market-return" @click="returnToMarket" :disabled="marketChecking">
+                        {{ (marketChecking ? Language.Market_checking : Language.Market_return)[LanguageIndex] }}
+                    </button>
+                </div>
+                </div>
+                <p v-if="marketHint || !serverstatus" role="status" aria-live="polite" class="market-message" :class="{warning:marketHint}">
+                    {{ marketHint || Language.Market_setup[LanguageIndex] }}
+                </p>
                 <div v-if="serverstatus">
                     <div class="clearfix">
                         <div class="menu seitchHF_radio">
@@ -1188,6 +1221,8 @@
                 dockeserve:{enabled:'no', workdisk:'', mirrors:''},
                 enabled: 0,
                 serverstatus:false,
+                marketChecking:false,
+                marketHint:'',
                 dockerStatus:'dockerlist',
                 containerstatus:true,
                 PartitionmanagementList:[],
@@ -1437,6 +1472,51 @@
                 this.bindYunUrl = window.location.origin + "/#/system-setting/service-account";
             },
             methods:{
+                async returnToMarket() {
+                    if (this.marketChecking) return;
+                    this.marketChecking = true;
+                    this.marketHint = '';
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 8000);
+                    try {
+                        const check = async (func_name, TYPE) => {
+                            const response = await fetch('/Action/call', {
+                                method:'POST', signal:controller.signal, redirect:'error',
+                                headers:{'Content-Type':'application/json'},
+                                body:JSON.stringify({func_name,action:'show',param:{TYPE}})
+                            });
+                            if (!response.ok) throw new Error();
+                            const {Result, Data} = normalizeDockerResponse(await response.json());
+                            if (Result % 10000 !== 0) throw new Error();
+                            return Data;
+                        };
+                        const runtime = await check('docker_server','runtime');
+                        // 4.0.318 uses this spelling in the native marketplace API.
+                        const market = await check('appmarket','containterd_status');
+                        const ready = v => v === 1 || v === '1';
+                        if (!ready(runtime.compose_ready)) {
+                            this.marketHint = this.Language.Market_compose[this.LanguageIndex];
+                            return;
+                        }
+                        if (ready(runtime.engine_ready) && !ready(runtime.network_ready)) {
+                            this.marketHint = this.Language.Market_network[this.LanguageIndex];
+                            return;
+                        }
+                        if (!ready(runtime.market_ready) || !ready(runtime.engine_ready) || !ready(runtime.storage_ready) ||
+                            !ready(market.is_installed) || !ready(market.is_running)) {
+                            this.marketHint = this.Language.Market_not_ready[this.LanguageIndex];
+                            return;
+                        }
+                        // The dashboard can host this page in two nested frames.
+                        if (window.top.location.origin !== location.origin) throw new Error();
+                        window.top.location.assign('/#/applicationMarket');
+                    } catch (_) {
+                        this.marketHint = this.Language.Market_failed[this.LanguageIndex];
+                    } finally {
+                        clearTimeout(timeout);
+                        this.marketChecking = false;
+                    }
+                },
                 showDockerServe() {
                     var payload = {
                         func_name: 'docker_server',
@@ -1468,6 +1548,7 @@
                     })
                 },
                 dockerServeStart() {
+                    this.marketHint = '';
                     if(this.dockeserve.workdisk == ''){
                         this.addmirrorstatus = true;
                         this.enabled = false;
@@ -1755,7 +1836,7 @@
                 },
                 
                 closeDaocker(){
-                    if(this.dockerdetails = 'details'){
+                    if(this.dockerdetails === 'details'){
                         this.showDockerList()
                     }
                     if(this.interfaceaddstatus){
@@ -2801,6 +2882,7 @@
                  * ServeSettings
                 **/
                 ServeSettings(){
+                    this.marketHint = '';
                     this.Mirrosetstatus = true;
                     this.containerstatus = false;
                     this.storagePath = this.dockeserve.workdisk;
@@ -2816,14 +2898,15 @@
                  * common
                 **/
                 postMessage(type){
-                    window.parent.postMessage({
-                        info: type
-                    }, '*')
+                    if (window.parent !== window) {
+                        window.parent.postMessage({info:type}, location.origin);
+                    }
                     if(this.dockerStatus == 'image') {
                         this.showImageManagement();
                     }
                 },
                 handleMessageFromParent (event) {
+                    if (window.parent === window || event.source !== window.parent || event.origin !== location.origin || !event.data) return;
                     var type = event.data.info;
                     if(type == 'docker'){
                         this.closeDaocker();

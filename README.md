@@ -1,6 +1,6 @@
 # iKuai 4.0.318 插件源
 
-提供 29 款外部插件，适用于带插件管理的 **4.0.318 x86_64，ID 10001 和 10002**。由 [baby666666/plugins 的 5f53c32 快照](https://github.com/baby666666/plugins/tree/5f53c32c5a3404d0e35cae6fdf97619b19afa6b6) 独立维护。导入时没有迁入旧历史中的预置证书私钥和固定管理口令。
+提供 30 款外部插件，适用于带插件管理的 **4.0.318 x86_64，ID 10001 和 10002**。由 [baby666666/plugins 的 5f53c32 快照](https://github.com/baby666666/plugins/tree/5f53c32c5a3404d0e35cae6fdf97619b19afa6b6) 独立维护。导入时没有迁入旧历史中的预置证书私钥和固定管理口令。
 
 [下载 IPK](https://baby666666.github.io/plugins_v4/) · [软件源索引](https://baby666666.github.io/plugins_v4/plugins.json) · [SHA-256](https://baby666666.github.io/plugins_v4/SHA256SUMS) · [逐项版本与限制](docs/compatibility-4.0.318.md) · [测试记录](docs/runtime-4.0.318.json)
 
@@ -14,17 +14,28 @@ https://baby666666.github.io/plugins_v4
 
 请填写根地址，插件管理器会自行拼接文件路径。如果旧源与新源出现同名条目，可暂时停用旧源后刷新。手动安装时，请在下载页选择 x86_64 或通用包，进入「插件市场 → 手动安装插件」上传单个 IPK。
 
+## 通过应用市场安装 Docker
+
+本地 Docker 无需绑定爱快云账号。请使用路由器管理员账号操作。以下入口适配 4.0.318 x86_64 的 10001、10002 菜单修订版，已有系统 Docker 时请继续使用原来的管理入口。
+
+1. 在「插件市场」刷新软件源，安装一次 [Docker 安装助手](https://baby666666.github.io/plugins_v4/ipk/plugin-dockerentry-x86_64-v1.0.0-Build202612161430.ipk)，刷新路由器管理页。无需重刷固件。
+2. 回到「扩展服务 → 应用市场」，点击「Docker 插件」或在缺少 Docker 的提示中点「去插件安装」。在助手页选择「安装 Docker」。浏览器会下载并校验安装包。
+3. 点「打开 Docker 插件 → 服务设置」，选择已挂载的普通存储分区并保存，打开 Docker 服务开关。
+4. 服务就绪后点「返回应用市场」，再次选择需要安装的应用。第三方应用、云服务和私有镜像仍遵循各自的授权要求。
+
+下载困难时，可将 [Docker 容器 1.1.24](https://baby666666.github.io/plugins_v4/ipk/plugin-docker-x86_64-v1.1.24-Build202612161430.ipk) 保存到手机或电脑，再在助手中点「选择本地 IPK」。已经安装 1.1.23 的用户请先备份并停止容器及 Docker 服务，再更新。详见[助手说明](plugins/dockerentry/)。
+
 ## 升级前请查看
 
-- 17 款更换了主要程序，另外 12 款保留现有程序、使用固件组件或由脚本提供功能。插件包版本与上游程序版本独立。VNT、VNTS 采用互通的 1.x 分支。
+- 新增 Docker 安装助手。原有 29 款中，17 款更换了主要程序，12 款保留现有程序、使用固件组件或由脚本提供功能。插件包版本与上游程序版本独立。VNT、VNTS 采用互通的 1.x 分支。
 - 两版均已在隔离虚拟机上检查安装、插件列表、管理页、只读状态、390 像素初始布局和卸载。没有覆盖实体设备、外部账号、真实业务流量或旧配置迁移。请先备份配置和持久化数据。ARM64、MIPSLE 仅做静态检查。
-- Docker 需手动离线安装并分配独立磁盘，不可和系统原生 Docker 同时使用。AList 首次启动后请设置密码。FRPS、NPS、VNTS 新装需自行配置。
+- Docker 需要普通存储分区，不能和系统原生 Docker 同时使用。AList 首次启动后请设置密码。FRPS、NPS、VNTS 新装需自行配置。
 - [Ttyd 1.1.12](plugins/Ttyd/) 提供本机 Shell。远程 SSH 可以保持关闭。请使用受信任的 HTTPS 管理页和已有的 Linux 系统账号。[下载单独 IPK](https://baby666666.github.io/plugins_v4/ipk/plugin-Ttyd-x86_64-v1.1.12-Build202612161430.ipk) 可手动覆盖旧版。
 - 扩展 API 仅走已登录的原生管理接口。Clash 保留定制 ShellCrash，取消未认证终端和改写系统账号的功能。
 
 ## 构建与发布
 
-使用 Python 3.11，无第三方 Python 依赖。下列命令构建全量 60 个 IPK，并核对每个包解压后的完整内容。
+使用 Python 3.11，无第三方 Python 依赖。下列命令构建全量 61 个 IPK，并核对每个包解压后的完整内容。
 
 ```sh
 python3.11 build.py plugins build
@@ -37,5 +48,7 @@ python3.11 tests/verify.py build --lock tests/verified-contents.json
 python3.11 build.py plugins build-x64 --arch x86_64
 python3.11 tests/verify.py build-x64 --arch x86_64
 ```
+
+如果已安装 Playwright 和 Chromium，也可以运行 `node tests/dockerentry.cjs build` 离线检查助手的安装、冲突提示、文件校验和手机布局。
 
 输出包含下载页、`plugins.json`、`img.tar.gz`、`ipk/` 和 `SHA256SUMS`。默认批次号固定，便于复核。更新时修改插件元数据和 `build.py` 中的默认构建号，重建全部架构。完成测试后运行 `python3.11 tests/verify.py build --record tests/verified-contents.json`，连同更新后的测试记录提交。主分支的构建工作流会在包内容核验通过后部署到 GitHub Pages。

@@ -1,0 +1,13 @@
+{
+    "name": "dockerentry",
+    "alias": "Docker 安装助手",
+    "manufacturer": "plugins_v4",
+    "version": "1.0.0",
+    "type": "external",
+    "arch": [
+        "x86_64"
+    ],
+    "upgradetype": "upgrade",
+    "description": "为 4.0.318 的应用市场和 Docker 页面添加可卸载的插件入口，可校验和安装本地 Docker。无需爱快云账号。",
+    "releasenotes": "适用于带插件管理的 4.0.318 x86_64 双版菜单修订版。安装一次后刷新管理页生效。卸载助手可恢复原页面，保留 Docker 和容器数据。"
+}

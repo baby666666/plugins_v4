@@ -22,7 +22,7 @@ ffi.cdef [[
 	  struct curl_slist *next;
 	};
 
-    int curl_version();
+    const char *curl_version(void);
     void *curl_easy_init();
     int curl_easy_setopt(void *curl, int option, ...);
 	int curl_easy_getinfo(void *curl, int option, ...);
@@ -36,7 +36,7 @@ ffi.cdef [[
 ]]
 
 local libcurl = ffi.load("libcurl.so.4")
-local int32 = ffi.new("int[1]")
+local response_code = ffi.new("long[1]")
 local uint64 = ffi.new("uint64_t[1]")
 
 CURLINFO_STRING   = 0x100000
@@ -177,11 +177,14 @@ function curl_request(param)
 		print()
 	end
 
-	curl_easy_setopt(curl, CURLOPT_UNIX_SOCKET_PATH, DOCKER_UNIX_PATH)
+	ikL_assert(curl_easy_setopt(curl, CURLOPT_UNIX_SOCKET_PATH, DOCKER_UNIX_PATH) == 0, "Docker UNIX socket not supported")
+	if param.timeout then
+		curl_easy_setopt(curl, CURLOPTTYPE_LONG + 13, param.timeout)
+	end
 	curl_easy_setopt(curl, CURLOPT_URL, http_url)
 	curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, write_head_ptr)
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, param.writefunc or write_data_ptr)
-	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1);
+	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0);
 	if method == "POST" then
 		curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method)
 		curl_easy_setopt(curl, CURLOPT_POST, 1);
@@ -211,7 +214,7 @@ function curl_request(param)
 
 	local res = libcurl.curl_easy_perform(curl)
 	if res == 0 then
-		res = libcurl.curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, int32);
+		res = libcurl.curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, response_code);
 	end
 
 	if res == 7 then
@@ -223,13 +226,69 @@ function curl_request(param)
 	end
 
 	libcurl.curl_easy_cleanup(curl)
-	return int32[0], HEAD_BUFFER, DATA_BUFFER
+	return tonumber(response_code[0]), HEAD_BUFFER, DATA_BUFFER
+end
+
+function check_runtime()
+	local version = libcurl.curl_version()
+	ikL_assert(version ~= nil and type(cjson.decode) == "function" and type(flock) == "table", "Docker runtime unavailable")
+	print(ffi.string(version):match("^[^ ]+"))
+	return true
+end
+
+function engine_ping()
+	local status, _, data = curl_request({uri="http://localhost/_ping", method="GET", timeout=2})
+	return status == 200 and data:match("^OK%s*$") ~= nil
+end
+
+local function table_or_empty(value)
+	if type(value) == "table" then return value end
+	return {}
+end
+
+local function network_url(id)
+	if id and #id > 0 then return ikL_format_url("/networks/%s", url_encode(id)) end
+	return ikL_format_url("/networks?filters=%s", url_encode('{"type":["custom"]}'))
+end
+
+-- Do not claim user-created or pre-existing networks by their name alone.
+-- This label records a newly created bridge, not any authentication material.
+local app_label = "io.plugins-v4.appmarket.created"
+local function creation_id(value)
+    return type(value) == "string" and #value == 36 and value:match("^[0-9a-f%-]+$") ~= nil
+end
+
+function app_network_info()
+    local status, _, data = curl_request({uri=network_url("doc_app_default"), method="GET", timeout=2})
+    if status == 404 then print("absent"); return true end
+    if status ~= 200 then return false end
+    local net = verify_is_json(data)
+    local labels, options = table_or_empty(net.Labels), table_or_empty(net.Options)
+    local cfg = table_or_empty(table_or_empty(net.IPAM).Config)[1]
+    local gateway = table_or_empty(cfg).Gateway
+    if net.Name ~= "doc_app_default" or net.Driver ~= "bridge" or net.Internal ~= true
+        or options["com.docker.network.bridge.name"] ~= "doc_app_default"
+        or labels.comment ~= "App" or not creation_id(labels[app_label])
+        or type(net.Id) ~= "string" or #net.Id ~= 64 or not net.Id:match("^[0-9a-f]+$")
+        or type(gateway) ~= "string" or not gateway:match("^%d+%.%d+%.%d+%.%d+$") then
+        print("unmanaged")
+        return true
+    end
+    local empty = type(net.Containers) == "table" and next(net.Containers) == nil
+    print(net.Id, labels[app_label], gateway, empty and "empty" or "in-use")
+    return true
+end
+
+-- A failed/ambiguous request must never be interpreted as an empty host.
+function no_containers()
+    local status, _, body = curl_request({uri=ikL_format_url("/containers/json?all=1"), method="GET", timeout=2})
+    return status == 200 and body:match("^%s*%[%s*%]%s*$") ~= nil
 end
 
 --Inspect an network
 function network_inspect(param, is_edit)
 	local curl_req_param = {
-		uri = ikL_format_url('/networks/%s?filters={"type":{"custom":true}}', param.id ),
+		uri = network_url(param.id),
 		method = "GET",
 	}
 	local status, head, data = curl_request(curl_req_param)
@@ -246,7 +305,7 @@ end
 
 function network_get_name(param)
 	local curl_req_param = {
-		uri = ikL_format_url('/networks/%s?filters={"type":{"custom":true}}', param.id or ""),
+		uri = network_url(param.id),
 		method = "GET",
 	}
 	local status, head, data = curl_request(curl_req_param)
@@ -270,7 +329,7 @@ end
 
 function network_get_list(param)
 	local curl_req_param = {
-		uri = ikL_format_url('/networks/%s?filters={"type":{"custom":true}}', param.name or ""),
+		uri = network_url(param.name),
 		method = "GET",
 	}
 	local status, head, data = curl_request(curl_req_param)
@@ -282,16 +341,17 @@ function network_get_list(param)
 		json = {json}
 	end
 	for _,t in ipairs(json) do
+		local ipam = table_or_empty(table_or_empty(t.IPAM).Config)
 		local subnet, gateway, subnet6, gateway6
-		if t.IPAM.Config[1] then
-			subnet = t.IPAM.Config[1].Subnet 
-			gateway = t.IPAM.Config[1].Gateway
+		if ipam[1] then
+			subnet = ipam[1].Subnet
+			gateway = ipam[1].Gateway
 		end
-		if t.IPAM.Config[2] then
-			subnet6 = t.IPAM.Config[2].Subnet 
-			gateway6 = t.IPAM.Config[2].Gateway
+		if ipam[2] then
+			subnet6 = ipam[2].Subnet
+			gateway6 = ipam[2].Gateway
 		end
-		print(string.format("id=%s name=%s subnet=%s gateway=%s subnet6=%s gateway6=%s comment=%s", t.Id,t.Name,subnet or "",gateway or "",subnet6 or "",gateway6 or "",t.Labels.comment or ""))
+		print(string.format("id=%s name=%s subnet=%s gateway=%s subnet6=%s gateway6=%s comment=%s", t.Id,t.Name,subnet or "",gateway or "",subnet6 or "",gateway6 or "",table_or_empty(t.Labels).comment or ""))
 
 	end
 
@@ -300,7 +360,7 @@ end
 
 function network_get(param)
 	local curl_req_param = {
-		uri = ikL_format_url('/networks/%s?filters={"type":{"custom":true}}', param.id or ""),
+		uri = network_url(param.id),
 		method = "GET",
 	}
 	local status, head, data = curl_request(curl_req_param)
@@ -312,14 +372,15 @@ function network_get(param)
 		json = {json}
 	end
 	for _,t in ipairs(json) do
+		local ipam = table_or_empty(table_or_empty(t.IPAM).Config)
 		local subnet, gateway, subnet6, gateway6
-		if t.IPAM.Config[1] then
-			subnet = t.IPAM.Config[1].Subnet 
-			gateway = t.IPAM.Config[1].Gateway
+		if ipam[1] then
+			subnet = ipam[1].Subnet
+			gateway = ipam[1].Gateway
 		end
-		if t.IPAM.Config[2] then
-			subnet6 = t.IPAM.Config[2].Subnet 
-			gateway6 = t.IPAM.Config[2].Gateway
+		if ipam[2] then
+			subnet6 = ipam[2].Subnet
+			gateway6 = ipam[2].Gateway
 		end
 		local _t = {
 			id = t.Id,
@@ -328,7 +389,7 @@ function network_get(param)
 			gateway = gateway or "",
 			subnet6 = subnet6 or "",
 			gateway6 = gateway6 or "",
-			comment = t.Labels.comment or "",
+			comment = table_or_empty(t.Labels).comment or "",
 		}
 
 		table.insert(xjson, _t)
@@ -369,8 +430,8 @@ function network_edit(param)
 end
 
 function network_add(param, is_edit)
-	local EnableIPv6 = (param.subnet6 and param.subnet6 ~= "")
-	local ipv6config = EnableIPv6 and {Subnet = param.subnet6 , Gateway = param.gateway6 }
+	local EnableIPv6 = type(param.subnet6) == "string" and param.subnet6 ~= ""
+	local ipv6config = EnableIPv6 and {Subnet = param.subnet6 , Gateway = param.gateway6 } or nil
 	local post_t = {
 		Name = param.name,
 		EnableIPv6 = EnableIPv6,
@@ -389,6 +450,11 @@ function network_add(param, is_edit)
 		},
 		Labels = { comment = param.comment },
 	}
+
+    local run = os.getenv("IKPLUGIN_APP_RUN")
+    if creation_id(run) and not is_edit and param.name == "doc_app_default" and param.comment == "App" then
+        post_t.Labels[app_label] = run
+    end
 
 	local curl_req_param = {
 		uri = ikL_format_url("/networks/create"),
@@ -525,7 +591,7 @@ function images_get(param)
 	local xjson = {}
 	for _,t in ipairs(json) do
 		if type(t.RepoTags) == "table" and t.RepoTags[1] then
-			local name, tag = t.RepoTags[1]:match("([^:]+):([^:]+)")
+			local name, tag = t.RepoTags[1]:match("^(.*):([^:]+)$")
 			local id = t.Id:match(":([^:]+)")
 			if name then
 				local _t = {
@@ -798,7 +864,7 @@ function container_get(param)
 		local interface
 		local netinfo
 		local ipaddr, mac, gateway, ip6addr, ip6gateway
-		for iface,v in pairs(t.NetworkSettings.Networks) do
+		for iface,v in pairs(table_or_empty(table_or_empty(t.NetworkSettings).Networks)) do
 			interface = iface
 			netinfo = v
 			break
@@ -820,7 +886,7 @@ function container_get(param)
 			mac = netinfo.MacAddress
 		end
 
-		if t.Names[1] then
+		if table_or_empty(t.Names)[1] then
 			local memused, memory = container_get_meminfo(t.Id)
 			local _t = {
 				id = t.Id,
@@ -835,11 +901,11 @@ function container_get(param)
 				ip6addr = ip6addr,
 				ip6gateway = ip6gateway,
 				mac = mac or "",
-				auto_start = t.Labels.auto_start or "0",
-				comment = t.Labels.comment or "",
-				mounts = t.Labels.mounts or "",
-				env = t.Labels.env or "",
-				cmd = t.Labels.cmd or "",
+				auto_start = table_or_empty(t.Labels).auto_start or "0",
+				comment = table_or_empty(t.Labels).comment or "",
+				mounts = table_or_empty(t.Labels).mounts or "",
+				env = table_or_empty(t.Labels).env or "",
+				cmd = table_or_empty(t.Labels).cmd or "",
 				cpu_used = cpu_used[t.Id] or "0.00%",
 				memused = memused or 0,
 				memory = memory or 0,
@@ -1153,6 +1219,10 @@ end
 function main()
 	if not arg[1] then os.exit(1) end
 	local FUNCTION = {
+		check_runtime = check_runtime,
+		engine_ping = engine_ping,
+		app_network_info = app_network_info,
+		no_containers = no_containers,
 		network_get = network_get,
 		network_get_list = network_get_list,
 		network_add = network_add,
@@ -1186,7 +1256,7 @@ function main()
 	if func then
 		local param = ikL_parser_arg()
 		local result = (func(param) ~= false)
-		os.exit(result)
+		os.exit(result and 0 or 1)
 	else
 		print("unknown command " .. arg[1])
 		os.exit(1)

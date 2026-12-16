@@ -1,4 +1,5 @@
 #!/bin/bash /etc/ikcommon
+. /tmp/ikpkg/docker/script/storage_guard.sh || exit 1
 
 __check_param()
 {
@@ -11,53 +12,24 @@ __check_param()
 
 __check_srcpath()
 {
-        local ROOT_PATH="/etc/disk_user"
-        local srcpaths="$1"
-        for path_dir in ${srcpaths//,/ }; do
-		local path_dir=${path_dir//:*/}
-
-		if [ "$path_dir" = "/" ]; then
-			echo "$path_dir not found"
-			return 1
-		fi
-
-		local tmp_dir=${path_dir//\.\./}
-		if [ "$tmp_dir" != "$path_dir" ]; then
-			echo "$path_dir not found"
-			return 1
-		fi
-
-		local abs_path="${ROOT_PATH}${path_dir}"
-
-		if [ ! -e "$abs_path" ]; then
-			echo "$path_dir not found"
-			return 1
-		fi
-		local dir_arry=(${path_dir//\// })
-		local hardlink=$(readlink ${ROOT_PATH}/${dir_arry[0]})
-
-		if [ ! -d "$hardlink" ]; then
-			echo "$path_dir not found"
-			return 1
-		fi
-		local i=0
-		for dir_one in ${dir_arry[*]}; do
-			i=$((i+1))
-			[ "$i" = "1" ] && continue
-			hardlink+="/$dir_one"
-		done
-		if [ ! -e "$hardlink" ]; then
-			echo "$path_dir not found"
-			return 1
-		fi
-        done
+    local spec source
+    local -a mounts_list
+    [ -n "$1" ] || return 0
+    IFS=, read -r -a mounts_list <<< "$1"
+    for spec in "${mounts_list[@]}"; do
+        source=${spec%%:*}
+        if [ "$source" = "$spec" ] || [ "$source" = "/" ] || ! __docker_source "/etc/disk_user$source"; then
+            echo "挂载目录必须位于已挂载的普通存储分区中"
+            return 1
+        fi
+    done
 }
 
 add()
 {
 	local id
 	__check_param|| exit 1
-	__check_srcpath $mounts || exit 1
+	__check_srcpath "$mounts" || exit 1
 	if id=$(ikdocker container_add name="$name" image="$image" env="$env" cmd="$cmd" interface="$interface" comment="$comment" mounts="$mounts" auto_start="$auto_start" memory="$memory" ipaddr="$ipaddr" ip6addr="$ip6addr") ;then
 		echo "\"$id\""
 	else
@@ -73,23 +45,19 @@ del()
 
 up()
 {
-	local illegal=0
-	for doconfig in /etc/disk_user/*/Docker/lib/containers/$id/config.v2.json; do
-		Source=$(jq -r '.MountPoints[] | .Source' $doconfig)
-		[ -n "$Source" ] && for path in "$Source"; do { ! readlink "$path" | grep -q "^/etc/disk"; } && illegal=1; done
-	done
-	for doconfig in /etc/disk_user/*/Docker/lib/containers/$id/hostconfig.json; do
-		Privileged=$(jq -r '.Privileged' $doconfig)
-		CapAdd=$(jq -r '.CapAdd' $doconfig)
-		[[ "$Privileged" != "false" || "$CapAdd" != "null" ]] && illegal=1
-	done
-
-	if [ $illegal -eq 1 ]; then
-		ikdocker container_del id="$id"
-		return
-	fi
-
-	ikdocker container_start id="$id"
+    local root disk cid
+    local -a ids
+    disk=$(sqlite3 /etc/mnt/ikuai/docker.db 'SELECT workdisk FROM global WHERE id=1') || return 1
+    root=$(__docker_disk "$disk") || return 1
+    IFS=, read -r -a ids <<< "$id"
+    [ "${#ids[@]}" -gt 0 ] || return 1
+    for cid in "${ids[@]}"; do
+        if [[ ! "$cid" =~ ^[0-9a-f]{64}$ ]] || ! __docker_validate_config "$root/Docker/lib/containers/$cid"; then
+            echo "容器权限或存储挂载校验未通过，已保留原容器"
+            return 1
+        fi
+    done
+    ikdocker container_start id="$id"
 }
 
 down()

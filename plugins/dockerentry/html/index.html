@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Docker 安装助手</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f5f7fa;color:#1b314b;font:14px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:580px;margin:auto;padding:24px 14px 40px}
+header,nav,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{justify-content:space-between;margin-bottom:14px}
+section{background:white;padding:22px;border-radius:14px;border:1px solid #e3eaf1}
+img{border-radius:12px;width:48px;height:48px}
+h1,h2,p{margin:0}
+h1{font-size:19px}h2{font-size:15px}
+p,small{color:#53697f;overflow-wrap:anywhere;font-size:13px}
+a,button,label{color:#116cc0;cursor:pointer;text-decoration:none;font:inherit}
+button{padding:0;background:none;border:0}
+nav>*{padding:4px 0}
+#state{margin:20px 0 16px;border-radius:9px;background:#f1f7ff;padding:13px 15px}
+#state.ok{background:#eefaf6;color:#147b52}
+#state.warn,#notice{background:#fff7e8;color:#8d500a}
+#state p{margin-top:4px;color:inherit}
+progress{display:block;width:100%;margin-top:10px;height:7px;accent-color:#1275d8}
+.actions>*{display:block;flex:1 1 120px;text-align:center;padding:7px 10px;border:1px solid #bed3e8;border-radius:7px}
+.main{background:#1674cf;color:white;border-color:#1674cf}
+.actions>*:hover{filter:brightness(.95)}
+:disabled,[aria-disabled="true"]{opacity:.6;pointer-events:none}
+#notice{padding:10px;margin:10px 0;border-radius:6px}
+footer{padding:15px 2px 0;font-size:13px}
+details{margin-top:17px;border-top:1px solid #e6ebf2;padding-top:13px}
+summary{cursor:pointer;font-size:13px;color:#456079}
+code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px}
+@media(max-width:420px){main{padding:10px 9px 24px}section{padding:16px}h1{font-size:17px}.actions{gap:7px}}
+</style>
+<script defer src="sha256.min.js"></script>
+<script defer src="install.js"></script>
+</head>
+<body>
+<main>
+<nav><a id="back" href="/?dk=market#/applicationMarket" target="_top">‹ 返回应用市场</a><button id="refresh">刷新状态</button></nav>
+<section>
+<header><img alt="" src="logo.png"><div><h1>Docker 容器</h1><small id="version">正在读取安装包信息</small></div></header>
+<div id="state" role="status" aria-live="polite"><h2 id="status">检查 Docker 环境</h2><p id="hint"></p><progress id="bar" max="100" hidden></progress></div>
+<div class="actions">
+<button id="install" class="main" hidden>安装 Docker</button>
+<button id="choose" hidden>选择本地 IPK</button>
+<input id="file" type="file" accept=".ipk,application/octet-stream" hidden>
+<a id="manage" class="main" href="/plugins/docker/index.html" hidden>打开 Docker 插件</a>
+<a id="system" class="main" href="/#/docker" target="_top" hidden>打开系统 Docker</a>
+</div>
+<p id="notice" hidden>当前管理页与适配版本不一致，未添加市场入口。仍可从插件管理打开助手。</p>
+<details id="info" hidden><summary>安装包与校验信息</summary>
+<p>由 plugins_v4 提供。浏览器将校验文件后交给本机插件管理器安装。在线下载失败时可先下载同一文件，再选择本地 IPK。</p>
+<a id="download" rel="noreferrer" target="_blank">下载离线安装包</a>
+<code id="filename"></code><code id="hash"></code>
+</details>
+</section>
+<footer><p>本地 Docker 无需绑定爱快云账号。首次使用请选择已挂载的普通存储分区并启用服务。应用自身的账号和授权要求仍然适用。</p></footer>
+</main>
+</body>
+</html>
