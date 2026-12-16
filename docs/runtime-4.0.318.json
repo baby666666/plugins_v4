@@ -1384,5 +1384,7 @@
   },
   "complete": true,
   "ttyd_report": "ttyd-4.0.318.json",
-  "docker_report": "docker-4.0.318.json"
+  "docker_report": "docker-4.0.318.json",
+  "latest_docker_install_report": "docker-install-4.0.318.json",
+  "docker_scope": "Docker 1.1.24 and helper 1.0.0 are historical measurements. Current Docker 1.1.25 and installer 1.0.1 are verified in the linked report."
 }

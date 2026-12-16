@@ -24,12 +24,14 @@ https://baby666666.github.io/plugins_v4
 
 本地 Docker 无需绑定爱快云账号。请使用路由器管理员账号操作。以下入口适配 4.0.318 x86_64 的 10001、10002 菜单修订版，已有系统 Docker 时请继续使用原来的管理入口。
 
-1. 在「插件市场」刷新软件源，安装一次 [Docker 安装助手](https://baby666666.github.io/plugins_v4/ipk/plugin-dockerentry-x86_64-v1.0.0-Build202612161430.ipk)，刷新路由器管理页。无需重刷固件。
+1. 将 [Docker 安装助手 1.0.1](https://baby666666.github.io/plugins_v4/ipk/plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk) 下载到电脑或手机。在「插件管理 → 插件市场 → 手动安装插件」选择这个小包，覆盖旧助手并刷新管理页。无需重刷固件。
 2. 回到「扩展服务 → 应用市场」，点击「Docker 插件」或在缺少 Docker 的提示中点「去插件安装」。在助手页选择「安装 Docker」。浏览器会下载并校验安装包。
 3. 点「打开 Docker 插件 → 服务设置」，选择已挂载的普通存储分区并保存，打开 Docker 服务开关。
 4. 服务就绪后点「返回应用市场」，再次选择需要安装的应用。第三方应用、云服务和私有镜像仍遵循各自的授权要求。
 
-下载困难时，可将 [Docker 容器 1.1.24](https://baby666666.github.io/plugins_v4/ipk/plugin-docker-x86_64-v1.1.24-Build202612161430.ipk) 保存到手机或电脑，再在助手中点「选择本地 IPK」。已经安装 1.1.23 的用户请先备份并停止容器及 Docker 服务，再更新。详见[助手说明](plugins/dockerentry/)。
+下载困难时，可将 [Docker 容器 1.1.25](https://baby666666.github.io/plugins_v4/ipk/plugin-docker-x86_64-v1.1.25-Build202612161900.ipk) 保存到手机或电脑，再在助手中点「选择本地 IPK」。已经安装 1.1.23 或 1.1.24 的用户请先备份并停止容器及 Docker 服务，再更新。详见[助手说明](plugins/dockerentry/)。
+
+旧版插件市场在慢速安装时可能停在“插件安装中”。请勿重复提交。先在新版助手中刷新状态，确认是否已经安装完成。[查看这次安装测试](docs/docker-install-4.0.318.json)。
 
 ## 升级前请查看
 
@@ -54,6 +56,8 @@ python3.11 tests/verify.py build --lock tests/verified-contents.json
 python3.11 build.py plugins build-x64 --arch x86_64
 python3.11 tests/verify.py build-x64 --arch x86_64
 ```
+
+运行 `python3.11 tests/docker_install.py` 可以用临时目录和模拟组件检查 Docker 安装、损坏包、空间不足和目录冲突。此测试需要 Bash 和 sha256sum。
 
 如果已安装 Playwright 和 Chromium，也可以运行 `node tests/dockerentry.cjs build` 离线检查助手的安装、冲突提示、文件校验和手机布局。
 

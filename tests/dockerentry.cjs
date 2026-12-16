@@ -45,6 +45,8 @@ const managed = { version: current, actions: ['manage'], initial: installed };
 const native = { actions: ['system'], initial: '检测到系统 Docker' };
 const previous = { version: '1.1.23', actions: ['manage'], initial: '请先停用旧版 Docker' };
 const update = { version: '1.1.23', actions: ['install', 'choose', 'manage'], initial: '可更新 Docker v1.1.23' };
+const upgrade = { ...update, version: '1.1.24', initial: '可更新 Docker v1.1.24', installed: 1 };
+const repair = { version: current, actions: update.actions, initial: '可修复 Docker v' + current };
 const unknown = { actions: [], initial: '检查未完成' };
 const online = { op: 'online', downloads: 1 };
 const local = { op: 'local' };
@@ -59,10 +61,40 @@ const cases = [
   ['native service running', { ...native, running: 1, installed: 1 }],
   ['internal Docker package', { ...native, version: '1.1.23', kind: 'internal' }],
   ['duplicate components', { ...native, version: '1.1.23', duplicate: true }],
+  ['existing system plus external record', { ...native, version: '1.1.24', system: 1, engine: 'owned' }],
+  ['conflicting native files', { ...native, engine: 'conflict' }],
+  ['running engine without metadata', { ...native, engine: 'running' }],
+  ['market occupied without owner', { ...native, installed: 1, engine: 'free' }],
+  ['confirmed empty directory', { installed: 1, engine: 'empty' }],
+  ['confirmed plugin links after interruption', { installed: 1, engine: 'owned' }],
+  ['unrecognized ownership', { ...unknown, engine: 'unknown' }],
+  ['unknown capacity estimate', { tmpFree: -1, spaceLabel: '未知' }],
+  ['invalid free space', { ...unknown, tmpFree: -2 }],
+  ['insufficient temporary space', {
+    tmpFree: 1024, initial: '安装空间不足', actions: [], hint: '临时空间', spaceLabel: '1.0 MiB', width: 320
+  }],
+  ['insufficient plugin storage', { cacheFree: 12, initial: '安装空间不足', actions: [], hint: '插件存储' }],
+  ['install still running', { diagnostic: 'installing', initial: '正在安装 Docker', actions: [] }],
+  ['preflight failed', { ...unknown, fail: 'plugin_dockerentry', hint: '安装环境检查' }],
   ['previous version enabled', { ...previous, enabled: 'yes', status: 1 }],
   ['previous version enabled but idle', { ...previous, enabled: 'yes' }],
   ['previous version disabled but running', { ...previous, status: 1 }],
-  ['previous version with active market', { ...previous, installed: 1 }],
+  ['previous version disabled but path occupied', { ...native, version: '1.1.23', engine: 'conflict' }],
+  ['previous version stopped with owned engine', { ...upgrade }],
+  ['previous version stopped with empty directory', { ...upgrade, engine: 'empty' }],
+  ['previous version still enabled', { ...previous, version: '1.1.24', enabled: 'yes' }],
+  ['previous version still active', { ...previous, version: '1.1.24', engine: 'running' }],
+  ['previous version service unknown', { ...unknown, version: '1.1.24', enabled: 'unknown' }],
+  ['previous version requires exact external type', { ...native, version: '1.1.24', kind: '' }],
+  ['previous version upgrade', { ...local, ...upgrade, ...send, end: installed }],
+  ['same version failed Compose', { ...repair, compose: 0, diagnostic: 'compose', hint: 'Compose' }],
+  ['same version needs repair despite previous success', { ...repair, compose: 0 }],
+  ['same version needs repair despite functioning Compose', { ...repair, diagnostic: 'cache' }],
+  ['same version cannot repair while enabled', {
+    ...managed, enabled: 'yes', diagnostic: 'runtime', initial: '请先停用 Docker'
+  }],
+  ['same version repair confirmed', { ...local, ...repair, ...send, compose: 0, diagnostic: 'components', end: installed }],
+  ['previous version with active market', { ...previous, installed: 1, running: 1 }],
   ['previous version update cancelled', { ...update, width: 320, op: 'cancel' }],
   ['current version ready', { ...managed, running: 1, installed: 1, ready: 1, initial: 'Docker 已就绪' }],
   ['dedicated disk needed', { ...managed, hint: '工作盘' }],
@@ -85,13 +117,14 @@ const cases = [
   ['native component error', { ...unknown, fail: 'docker' }],
   ['market status error', { ...unknown, fail: 'appmarket' }],
   ['previous version status error', { ...unknown, version: '1.1.23', fail: 'docker_server' }],
-  ['runtime error', { ...managed, fail: 'docker_server' }],
+  ['runtime error', { ...unknown, version: current, runtimeFail: true }],
   ['malformed installed flag', { ...unknown, installed: '0' }],
   ['unexpected installed flag', { ...unknown, installed: 2 }],
   ['runtime flag is string zero', { ...managed, running: 1, installed: 1, ready: '0' }],
   ['runtime flag is numeric zero', { ...managed, running: 1, installed: 1, ready: 0 }],
   ['unknown older version protected', { ...managed, version: '1.1.22', initial: '已安装 Docker v1.1.22' }],
-  ['HTTP failure', { ...online, download: 'http-error', end: '下载未完成', finalHint: '离线安装包' }],
+  ['HTTP failure', { ...online, download: 'http-error', end: '下载未完成', finalHint: 'HTTP 503' }],
+  ['cancel download', { ...online, download: 'cancel', end: '下载未完成', finalHint: '取消' }],
   ['network failure', { ...online, download: 'abort', end: '下载未完成' }],
   ['download exceeds manifest by one byte', { ...online, download: 'oversized', end: '下载未完成' }],
   ['corrupt download', { ...online, download: 'corrupt', end: '校验未完成', finalHint: 'SHA-256' }],
@@ -100,9 +133,17 @@ const cases = [
   ['native component appears during download', { ...online, change: 'native', end: '检测到系统 Docker' }],
   ['newer version appears during download', { ...online, change: 'newer', end: '已安装 Docker v1.1.99' }],
   ['status unavailable after download', { ...online, change: 'error', end: '检查未完成' }],
-  ['upload failed', { ...local, uploads: 1, uploadFail: true, end: '上传未完成' }],
+  ['upload failed', { ...local, uploads: 1, uploadFail: true, end: '上传未完成', finalHint: '37' }],
+  ['upload rejected by HTTP server', { ...local, uploads: 1, uploadHTTP: 413, end: '上传未完成', finalHint: 'HTTP 413' }],
+  ['invalid upload response', { ...local, uploads: 1, malformedUpload: true, end: '上传未完成' }],
   ['install failed', { ...local, ...send, installFail: true, end: '安装未完成' }],
   ['installed version missing after install', { ...local, ...send, stale: true, end: '安装未完成' }],
+  ['component check after successful reply', { ...local, ...send, after: 'components', end: '安装未完成', finalHint: '组件' }],
+  ['Compose check after successful reply', { ...local, ...send, afterCompose: 0, end: '安装未完成', finalHint: 'Compose' }],
+  ['ownership check after successful reply', { ...local, ...send, afterEngine: 'free', end: '安装未完成' }],
+  ['cache check after successful reply', { ...local, ...send, after: 'cache', end: '安装未完成', finalHint: '插件存储' }],
+  ['failed call but installation confirmed', { ...local, ...send, installHTTP: 504, end: installed }],
+  ['version alone is not proof after timeout', { ...local, ...send, installHTTP: 504, after: 'runtime', end: '安装未完成' }],
   ['online simulation', { ...online, ...send, end: installed }],
   ['confirmed upgrade simulation', { ...local, ...update, ...send, end: installed }],
   ['full package SHA-256 in browser', { ...local, ...send, real: true, end: installed }]
@@ -132,6 +173,7 @@ async function test(browser, options) {
     if (req.url() === download && req.method() === 'GET') {
       counters.downloads++;
       if (c.download === 'abort') return route.abort();
+      if (c.download === 'cancel') return;
       return route.fulfill({
         status: c.download === 'http-error' ? 503 : 200,
         body: c.download === 'oversized' ? Buffer.concat([sample, Buffer.of(0)]) : bytes,
@@ -153,6 +195,8 @@ async function test(browser, options) {
     if (req.method() !== 'POST') return reject();
     if (p === '/Action/upload') {
       counters.uploads++;
+      if (c.uploadHTTP) return route.fulfill({ status: c.uploadHTTP });
+      if (c.malformedUpload) return route.fulfill({ contentType: 'text/plain', body: 'invalid' });
       return c.uploadFail ? json({ code: 37 }) : reply({});
     }
     if (p !== '/Action/call') return reject();
@@ -161,6 +205,7 @@ async function test(browser, options) {
       counters.installs++;
       if (c.installFail) return json({ code: 32 });
       if (!c.stale) version = current;
+      if (c.installHTTP) return route.fulfill({ status: c.installHTTP });
       return reply({});
     }
     if (action !== 'show') return reject();
@@ -169,7 +214,7 @@ async function test(browser, options) {
     switch (func_name + '/' + param.TYPE) {
       case 'plugins/data': {
         const v = change === 'newer' ? '1.1.99' : version;
-        const data = v ? [{ name: 'docker', version: v, type: c.kind || 'external' }] : [];
+        const data = v ? [{ name: 'docker', version: v, type: c.kind ?? 'external' }] : [];
         if (c.duplicate) data.push({ ...data[0] });
         return reply({ data });
       }
@@ -177,11 +222,20 @@ async function test(browser, options) {
         return reply({ docker_status: change === 'native' ? 1 : c.system || 0 });
       case 'appmarket/containterd_status':
         return reply({ is_installed: c.installed ?? 0, is_running: c.running ?? 0 });
+      case 'plugin_dockerentry/preflight':
+        return reply({
+          tmp_free_kb: c.tmpFree ?? 512000, tmp_required_kb: 330000,
+          ipk_free_kb: c.cacheFree ?? 524288, ipk_required_kb: 86000,
+          engine_state: counters.installs ? c.afterEngine ?? 'owned' : c.engine ?? (version ? 'owned' : 'free'),
+          status_code: counters.installs ? c.after ?? 'ready' : c.diagnostic ?? (version === current ? 'ready' : 'none')
+        });
       case 'docker_server/status,data,disks':
         return reply({ status: c.status || 0, data: [{ enabled: c.enabled || 'no' }], disks: [] });
       case 'docker_server/runtime':
+        if (c.runtimeFail) return json({ code: 2 });
         return reply({
-          market_ready: c.ready ?? 0, compose_ready: 1, storage_ready: c.ready ?? 0,
+          market_ready: c.ready ?? 0, compose_ready: counters.installs ? c.afterCompose ?? 1 : c.compose ?? 1,
+          storage_ready: c.ready ?? 0,
           engine_ready: c.engineReady ?? c.ready ?? 0, network_ready: c.networkReady ?? c.ready ?? 0
         });
       default:
@@ -208,8 +262,10 @@ async function test(browser, options) {
     assert.equal(await text('status'), c.initial);
     assert.deepEqual(await actions(), c.actions);
     if (c.hint) assert((await text('hint')).includes(c.hint));
+    if (c.spaceLabel) assert((await text('space')).includes(c.spaceLabel));
     if (c.linked !== undefined) assert(await page.locator('#notice').isVisible());
     if (c.op === 'online' || c.op === 'cancel') await page.locator('#install').click();
+    if (c.download === 'cancel') await page.locator('#cancel').click();
     if (c.op === 'local') {
       await page.locator('#file').setInputFiles(c.real ? engine : {
         name: meta.file, mimeType: 'application/octet-stream', buffer: bytes
@@ -220,7 +276,7 @@ async function test(browser, options) {
     if (c.finalHint) assert((await text('hint')).includes(c.finalHint));
     if (c.uploadFail || c.installFail || c.stale) assert(!(await actions()).includes('install'));
     if (c.download === 'oversized') assert(await page.locator('#choose').isEnabled());
-    assert.equal(dialogs, c.version === '1.1.23' && c.op !== 'none' ? 1 : 0);
+    assert.equal(dialogs, c.version && c.op !== 'none' ? 1 : 0);
     for (const k of Object.keys(counters)) assert.equal(counters[k], c[k] || 0, 'Unexpected ' + k);
     assert.equal(page.url(), entry);
     if (await page.locator('#info').isVisible()) await page.locator('#info summary').click();

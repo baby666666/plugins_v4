@@ -2,7 +2,7 @@
     "name": "docker",
     "alias": "Docker容器",
     "manufacturer": "plugins_v4",
-    "version": "1.1.24",
+    "version": "1.1.25",
     "type": "external",
     "description": "Docker 容器插件，提供容器、镜像、网络和 Compose 工具。需要普通存储分区，不能与系统 Docker 同时安装。",
     "scripts": [
@@ -27,15 +27,17 @@
             "bins/arm64/docker-compose": "bin/docker-compose"
         },
         "x86_64": {
-            "bins/x86_64/containerd": "bin/containerd",
-            "bins/x86_64/containerd-shim-runc-v2": "bin/containerd-shim-runc-v2",
-            "bins/x86_64/docker": "bin/docker",
-            "bins/x86_64/docker-init": "bin/docker-init",
-            "bins/x86_64/docker-proxy": "bin/docker-proxy",
-            "bins/x86_64/dockerd": "bin/dockerd",
-            "bins/x86_64/runc": "bin/runc",
-            "bins/x86_64/docker-compose": "bin/docker-compose"
+            "bins/x86_64/containerd.xz": "bin/containerd.xz",
+            "bins/x86_64/containerd-shim-runc-v2.xz": "bin/containerd-shim-runc-v2.xz",
+            "bins/x86_64/docker.xz": "bin/docker.xz",
+            "bins/x86_64/docker-init.xz": "bin/docker-init.xz",
+            "bins/x86_64/docker-proxy.xz": "bin/docker-proxy.xz",
+            "bins/x86_64/dockerd.xz": "bin/dockerd.xz",
+            "bins/x86_64/runc.xz": "bin/runc.xz",
+            "bins/x86_64/docker-compose.xz": "bin/docker-compose.xz"
         }
     },
-    "releasenotes": "基于 Docker Engine 29.10.2，集成 Docker Compose v5.8.1。支持 4.0.318 的应用市场检查、插件市场安装和手动安装。请在升级前停止容器服务并备份数据。"
+    "releasenotes": "降低 x86_64 安装临时空间占用，校验 8 个组件和安装包，兼容空目录残留。已有插件请先备份、停用服务，再从新版助手安装。",
+    "build": "202612161900",
+    "upgradetype": "upgrade"
 }

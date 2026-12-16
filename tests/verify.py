@@ -4,6 +4,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import lzma
 import re
 import tarfile
 
@@ -46,6 +47,7 @@ def verify(out, arch=None):
         check(set(icons) == {n + ".png" for n in catalog}, "Missing icons")
         images = {n: t.extractfile(m).read() for n, m in icons.items()}
     payloads = {}
+    docker_size = {}
     machines = {"x86_64": (2, 62), "arm64": (2, 183), "mipsle": (1, 8)}
     for row in rows:
         name = row["name"]
@@ -87,9 +89,36 @@ def verify(out, arch=None):
                     check(cpu == "x86_64" and json.loads(read("html/docker-package.json")) ==
                           dict(file=engine, version=version, bytes=binary.stat().st_size,
                                sha256=digest(binary)), "Mismatched Docker installer")
+                    check(read("script/paths.sh") == (source / "docker/script/paths.sh").read_bytes(),
+                          "Different installation and assistant detection rules")
+                    check(read("script/requirements").decode().strip() ==
+                          f"{binary.stat().st_size} {docker_size[cpu]}", "Mismatched installation estimates")
+                    check(("item.version==='" + version + "'").encode() in read("script/store.sed") and
+                          "script/store-restore.sed" in members and "script/store-page" in members,
+                          "Regenerate Docker plugin-market links with make_store.py")
+                    check(members["script/preflight.sh"].mode == 0o755, "Preflight not executable")
                 if name == "docker":
-                    check({"bin/dockerd", "bin/containerd", "bin/docker-compose", "bin/docker",
-                           "script/storage_guard.sh"} <= members.keys(), "Incomplete Docker runtime")
+                    expected_parts = {"docker", "containerd", "dockerd", "docker-compose", "docker-init",
+                                      "docker-proxy", "containerd-shim-runc-v2", "runc"}
+                    check({"script/storage_guard.sh", "script/prepare_engine.sh", "script/paths.sh",
+                           "script/install_guard.sh"} <= members.keys(), "Incomplete Docker installer")
+                    sums = [line.split() for line in read("script/engine.sha256").decode().splitlines()]
+                    sizes = [line.split() for line in read("script/engine.sizes").decode().splitlines()]
+                    check(len(sums) == len(sizes) == 8 and {k for h,k in sums} ==
+                          {"bin/" + n for n in expected_parts}, "Invalid component list")
+                    docker_size[cpu] = 0
+                    for (sha, part), (length, key) in zip(sums, sizes):
+                        check(part == key, "Docker component order")
+                        packed = part + (".xz" if cpu == "x86_64" else "")
+                        data = read(packed)
+                        if packed.endswith(".xz"):
+                            data = lzma.decompress(data, memlimit=32 * 1024 * 1024)
+                        check(data[:4] == b"\x7fELF" and data[5] == 1 and
+                              (data[4],int.from_bytes(data[18:20], "little")) == machines[cpu],
+                              "Wrong Docker architecture " + part)
+                        check(len(data) == int(length) and hashlib.sha256(data).hexdigest() == sha,
+                              "Incomplete Docker component " + part)
+                        docker_size[cpu] += len(data)
                 for k, member in members.items():
                     data = tar.extractfile(member).read(20)
                     if data[:4] == b"\x7fELF":

@@ -294,8 +294,8 @@
     {
       "plugin": "docker",
       "name": "docker",
-      "package": "1.1.24",
-      "release_notes": "基于 Docker Engine 29.10.2，集成 Docker Compose v5.8.1。支持 4.0.318 的应用市场检查、插件市场安装和手动安装。请在升级前停止容器服务并备份数据。",
+      "package": "1.1.25",
+      "release_notes": "降低 x86_64 安装临时空间占用，校验 8 个组件和安装包，兼容空目录残留。已有插件请先备份、停用服务，再从新版助手安装。",
       "arch": [
         "arm64",
         "x86_64"
@@ -303,10 +303,12 @@
       "compatibility": {
         "bash_syntax": true,
         "verified_engine_and_compose_binaries": 16,
-        "native_directory_and_broken_link_blocked": true,
         "idempotent_v1_1_23_upgrade": true,
         "uninstall_does_not_remove_new_owner": true,
-        "read_only_container_config_cases": 6
+        "read_only_container_config_cases": 6,
+        "conflicting_files_protected": true,
+        "empty_directories_supported": true,
+        "install_fixtures": 37
       },
       "core": "Docker Engine",
       "version": "29.10.2",
@@ -346,9 +348,9 @@
         "bins/arm64/docker-compose": "e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce",
         "bins/x86_64/docker-compose": "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
       },
-      "notes": "Deploys a shared engine under /tmp/ikpkg/container-bin with docker-compose and the Compose CLI plugin. The optional standalone ctr client is omitted. Supports plugin market or manual installation. Requires ordinary storage and no conflicting native Docker. ARM64 has static validation only. See runtime report for x86_64 checks.",
+      "notes": "The x86_64 files are individually compressed with XZ. built_files lists original executable digests. The installer validates its cached package, expands one file at a time and checks every SHA-256 before linking. A normal storage partition is needed for the Docker data root. Coexistence with native Docker is not supported. ARM64 has static checks only.",
       "syntax": {
-        "bash": 6,
+        "bash": 9,
         "inline_js": 1
       },
       "compose": {
@@ -374,6 +376,16 @@
             "sha256_file": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64.sha256"
           }
         ]
+      },
+      "packed_files": {
+        "bins/x86_64/containerd.xz": "0c9e36d5a860e3a14b60cbfe92a8f58f6ca24d431b774ff271bbfffd611a534d",
+        "bins/x86_64/runc.xz": "e57c002cce3e0a4d1911a7983a633495fdc01efebfda276c8c123856a826a2bc",
+        "bins/x86_64/dockerd.xz": "414dabbe8d2c869d163f56fcec74a9109f734950cec720c55b971f2ce1a75f1a",
+        "bins/x86_64/docker-proxy.xz": "33c9ae679e166ced0191dd6a8498c97f975532ddea076278499905a253aca36c",
+        "bins/x86_64/containerd-shim-runc-v2.xz": "b0cbbca46bc859bd9213a2c7d13401dbcdf691d860b13f93bb2a46fece46ba72",
+        "bins/x86_64/docker.xz": "39033fd860c3bfce386867b6d2fe06cc974b99bf4ddf9d46aef2f4af920b7798",
+        "bins/x86_64/docker-init.xz": "d0535b28007f162881a13d5ae46f29e811e873aa512339c417eef529d964359c",
+        "bins/x86_64/docker-compose.xz": "07250b767d8df42677c28a879af1f0b186999717f7b35249c6a7b012bc250c98"
       }
     },
     {
@@ -655,20 +667,20 @@
       {
         "plugin": "docker",
         "arch": "arm64",
-        "package": "plugin-docker-arm64-v1.1.24-Build202612161430.ipk",
-        "bytes": 73420088,
-        "sha256": "0b28371eeb4d860f9c89e188e95aa7ac6700c112d8704f163dce06bdd34c9aec",
-        "members": 33,
-        "matching_sources": 30
+        "package": "plugin-docker-arm64-v1.1.25-Build202612161900.ipk",
+        "bytes": 73430758,
+        "sha256": "277ddb78256ce2d98c07a32e2b6951b57d652d9c4c0110fb9adbe20472502ddc",
+        "members": 38,
+        "matching_sources": 33
       },
       {
         "plugin": "docker",
         "arch": "x86_64",
-        "package": "plugin-docker-x86_64-v1.1.24-Build202612161430.ipk",
-        "bytes": 81683973,
-        "sha256": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185",
-        "members": 33,
-        "matching_sources": 30
+        "package": "plugin-docker-x86_64-v1.1.25-Build202612161900.ipk",
+        "bytes": 62763036,
+        "sha256": "61fb0ce8266cb71dae03ca9760782254411eb1f75ec41c7616df670999a28841",
+        "members": 38,
+        "matching_sources": 33
       },
       {
         "plugin": "lucky",

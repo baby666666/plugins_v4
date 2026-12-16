@@ -313,6 +313,17 @@ __show_status()
 }
 
 # Local checks only. The application market performs its own dependency check.
+__market_components_ready()
+{
+    local bin=/tmp/ikpkg/container-bin name
+    [ /usr/sbin/docker -ef "$bin/docker" ] || return 1
+    for name in docker docker-compose docker-init docker-proxy dockerd containerd containerd-shim-runc-v2 runc; do
+        [ -f "$bin/$name" ] && [ -x "$bin/$name" ] &&
+            [ "$bin/$name" -ef "$DOCKERBIN_ENGINE_PATH/$name" ] &&
+            [ "$bin/$name" -ef "$DOCKER_ENGINE_PATH/bin/$name" ] || return 1
+    done
+}
+
 __show_runtime()
 {
     local engine_ready=0 compose_ready=0 storage_ready=0 network_ready=0 market_ready=0
@@ -336,9 +347,7 @@ __show_runtime()
     esac
     if [ "$engine_ready" = 1 ] && __app_network >/dev/null; then network_ready=1; fi
     if [ "$engine_ready$compose_ready$storage_ready$network_ready" = 1111 ] &&
-       [ "$bin" -ef "$DOCKERBIN_ENGINE_PATH" ] &&
-       [ /usr/sbin/docker -ef "$bin/docker" ] && [ -x "$bin/dockerd" ] &&
-       [ -x "$bin/containerd" ] && [ -x "$bin/containerd-shim-runc-v2" ] && [ -x "$bin/runc" ]; then
+       __market_components_ready; then
         market_ready=1
     fi
     json_append __json_result__ engine_ready:int

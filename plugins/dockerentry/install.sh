@@ -1,7 +1,5 @@
 #!/bin/bash
-# The only system UI change is a three-entry import map for the verified 318
-# market and installer modules. Auth, official downloads and dependency checks
-# are left intact. Original modules are read-only and never shadowed in place.
+# Reversible navigation changes for verified 4.0.318 management pages only.
 set -eu
 base=$(cd -P "$(dirname "$0")" && pwd)
 [ "${base##*/}" = dockerentry ] || exit 1
@@ -9,6 +7,7 @@ www=/usr/ikuai/www
 js=$www/static/js
 web=$www/plugins/dockerentry
 part=$base/script
+api=/usr/ikuai/function/plugin_dockerentry
 read -r original modified < "$part/page"
 umask 022
 stage=$(mktemp -d /tmp/dockerentry.XXXXXX) || exit 1
@@ -33,7 +32,7 @@ stage_page() {
     local mode=$1 want=$2
     sed -f "$part/$mode.sed" "$www/index.html" > "$stage/page" || return 1
     valid "$stage/page" "$want" || return 1
-    if [ "$mode" = restore ] && checkgz "$saved" "$want"; then
+    if [[ "$mode" = *restore ]] && checkgz "$saved" "$want"; then
         cp "$saved" "$stage/page.gz" || return 1
     else
         gzip -c "$stage/page" > "$stage/page.gz" || return 1
@@ -49,6 +48,29 @@ publish_page(){
     fi
 }
 saved=/tmp/ikplugin-dockerentry-318/index.html.gz
+# Apply only to the exact plugin market version. Both representations of the
+# page are verified before publishing. A mismatch leaves the page alone.
+store_page() {
+    local www="$www/plugins/02.pgstore" saved="${saved%/*}/pgstore.html.gz"
+    local before after current
+    read -r before after < "$part/store-page" || return 1
+    current=$(sha "$www/index.html")
+    if [ "$1" = restore ] && [ "$current" != "$after" ]; then
+        if grep -q 'dockerentry/index.html?from=pluginmarket' "$www/index.html"; then return 1; fi
+        return 0
+    fi
+    valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
+    [ -d "${saved%/*}" ] && [ ! -L "${saved%/*}" ] && [ -O "${saved%/*}" ] || return 1
+    if [ "$1" = restore ]; then
+        stage_page store-restore "$before" && publish_page || return 1
+        if checkgz "$saved" "$before"; then rm -f "$saved"; fi
+    elif [ "$current" = "$before" ]; then
+        stage_page store "$after" && atomic "$www/index.html.gz" "$saved" && publish_page || return 1
+    elif [ "$current" != "$after" ]; then
+        return 1
+    fi
+    return 0
+}
 ui_install() {
     local current k orig old name fresh
     [ -d "$js" ] && [ -w "$js" ] || return 1
@@ -97,7 +119,9 @@ if [ "${0##*/}" = uninstall.sh ]; then
     . /etc/mnt/plugins/configs/config.sh
     [ -n "${EXT_PLUGIN_INSTALL_DIR:-}" ] && [ ! -L "$EXT_PLUGIN_INSTALL_DIR/dockerentry" ] &&
         [ "$base" = "$(cd -P "$EXT_PLUGIN_INSTALL_DIR/dockerentry" && pwd)" ] || exit 1
+    store_page restore
     ui_remove
+    if [ "$(readlink "$api" || :)" = "$part/preflight.sh" ]; then rm -f "$api"; fi
     if [ "$(readlink "$web" || :)" = "$base/html" ]; then rm -f "$web"; fi
     if [ -n "${EXT_PLUGIN_IPK_DIR:-}" ]; then rm -f "$EXT_PLUGIN_IPK_DIR/dockerentry.ipk"; fi
     rm -rf -- "$base"
@@ -106,10 +130,17 @@ fi
 if [ -e "$web" ] || [ -L "$web" ]; then
     [ "$(readlink "$web" || :)" = "$base/html" ] || exit 1
 fi
+if [ -e "$api" ] || [ -L "$api" ]; then
+    [ "$(readlink "$api" || :)" = "$part/preflight.sh" ] || exit 1
+fi
+[ -s "$part/requirements" ] && [ -f "$part/paths.sh" ] && [ -x "$part/preflight.sh" ] || exit 1
+ln -sfn "$part/preflight.sh" "$api"
 ln -sfn ./install.sh "$base/uninstall.sh"
 ln -sfn "$base/html" "$web"
 if ui_install; then
-    printf '%s\n' '{"linked":true}' > "$base/html/entry-state.json"
+    store=false
+    if store_page install; then store=true; fi
+    printf '{"linked":true,"store":%s}\n' "$store" > "$base/html/entry-state.json"
 else
     printf '%s\n' '{"linked":false}' > "$base/html/entry-state.json"
 fi

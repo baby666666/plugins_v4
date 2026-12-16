@@ -1,0 +1,290 @@
+{
+  "firmware": "4.0.318",
+  "architecture": "x86_64",
+  "environment": "Isolated QEMU, menu revision, normal local administrator UI, ephemeral storage.",
+  "ipks": {
+    "docker": {
+      "file": "plugin-docker-x86_64-v1.1.25-Build202612161900.ipk",
+      "bytes": 62763036,
+      "sha256": "61fb0ce8266cb71dae03ca9760782254411eb1f75ec41c7616df670999a28841"
+    },
+    "dockerentry": {
+      "file": "plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk",
+      "bytes": 27714,
+      "sha256": "75a69941ce7cda5212a92849d058524011ed8dc7d2de9619fa9643edb5ca926b"
+    }
+  },
+  "scope": [
+    "Offline IPK from file on 10001 and a guest-only source plus HTTPS test mirror for the browser on 10002. No cloud login, no live router, no external image pulls.",
+    "The 10001 engine/container run used byte-identical 1.1.25 and the preceding helper candidate. The final market route and helper were installed separately on 10001. On 10002 all runtime checks used the final pair.",
+    "Timing and free space depend on hardware, storage configuration, installed plugins and network. Neither the emulator delay nor the observed market timeout diagnoses an individual router. ARM64 received static checks only."
+  ],
+  "native_market_without_helper_10002": {
+    "failedSeconds": 30.021,
+    "failure": "net::ERR_ABORTED",
+    "notice": [
+      "插件安装中"
+    ],
+    "confirmedSeconds": 47.22,
+    "confirmed": true,
+    "hash": true
+  },
+  "upload_1GiB_10001": {
+    "1.1.24": {
+      "sha256": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185",
+      "size": 81683973,
+      "min_available_kib": 70540,
+      "min_tmp_kib": 92744,
+      "min_log_kib": 32744,
+      "max_unpacked_kib": 231972
+    },
+    "1.1.25": {
+      "sha256": "61fb0ce8266cb71dae03ca9760782254411eb1f75ec41c7616df670999a28841",
+      "size": 62763036,
+      "min_available_kib": 147840,
+      "min_tmp_kib": 180596,
+      "min_log_kib": 51208,
+      "max_unpacked_kib": 231996
+    }
+  },
+  "offline_fixtures": {
+    "install_script": 37,
+    "assistant_page": 82,
+    "plugin_market_page": 20,
+    "delays_and_disconnects": 7,
+    "cross_origin": 4
+  },
+  "targets": {
+    "10001": {
+      "firmware_sha256": "86a80fa8efcbe2015314e25e5693130eebfc70ff1a7cd22ca6a34e92d27a99cc",
+      "helper_install": "manual over 1.0.0",
+      "docker_install": "local file",
+      "market_button": {
+        "errors": [],
+        "failures": [],
+        "nativeCard": true,
+        "visible": true,
+        "clicked": true,
+        "redirected": true,
+        "downloads": 0,
+        "canBegin": true,
+        "topStayed": true,
+        "noDirectInstall": true,
+        "noAutomaticUpload": true,
+        "elapsed": 57.894,
+        "warning": false,
+        "managed": true,
+        "confirmed": true,
+        "notice": [
+          "已安装",
+          "工作盘",
+          "启用"
+        ],
+        "hash": true,
+        "opened": true
+      },
+      "preflight": {
+        "before": {
+          "tmp_free_kb": 408648,
+          "tmp_required_kb": 300986,
+          "ipk_free_kb": 112488,
+          "ipk_required_kb": 62317,
+          "engine_state": "free",
+          "status_code": "none"
+        },
+        "after": {
+          "tmp_free_kb": 176648,
+          "tmp_required_kb": 130778,
+          "ipk_free_kb": 51192,
+          "ipk_required_kb": 1021,
+          "engine_state": "owned",
+          "status_code": "ready"
+        }
+      },
+      "active": {
+        "engine_ready": 1,
+        "compose_ready": 1,
+        "storage_ready": 1,
+        "network_ready": 1,
+        "market_ready": 1
+      },
+      "cli": {
+        "run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": false
+        },
+        "compose_run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": true
+        }
+      },
+      "workdisk_verified": true,
+      "restored_market_html_and_gzip": true,
+      "restored_source": true
+    },
+    "10002": {
+      "firmware_sha256": "af985c4886625ed7846c5a84b26908dfe9f336ebfc06bf6d75a9a379485ab2a6",
+      "helper_install": "native install_online",
+      "docker_install": "isolated HTTPS mirror",
+      "market_button": {
+        "errors": [],
+        "failures": [],
+        "nativeCard": true,
+        "visible": true,
+        "clicked": true,
+        "redirected": true,
+        "downloads": 1,
+        "canBegin": true,
+        "topStayed": true,
+        "noDirectInstall": true,
+        "noAutomaticUpload": true,
+        "elapsed": 57.73,
+        "warning": false,
+        "managed": true,
+        "confirmed": true,
+        "notice": [
+          "已安装",
+          "工作盘",
+          "启用"
+        ],
+        "hash": true,
+        "opened": true
+      },
+      "preflight": {
+        "before": {
+          "tmp_free_kb": 1802768,
+          "tmp_required_kb": 300986,
+          "ipk_free_kb": 112488,
+          "ipk_required_kb": 62317,
+          "engine_state": "free",
+          "status_code": "none"
+        },
+        "after": {
+          "tmp_free_kb": 1570764,
+          "tmp_required_kb": 130778,
+          "ipk_free_kb": 51192,
+          "ipk_required_kb": 1021,
+          "engine_state": "owned",
+          "status_code": "ready"
+        },
+        "active": {
+          "tmp_free_kb": 1569208,
+          "tmp_required_kb": 130778,
+          "ipk_free_kb": 51192,
+          "ipk_required_kb": 1021,
+          "engine_state": "running",
+          "status_code": "ready"
+        }
+      },
+      "active": {
+        "engine_ready": 1,
+        "compose_ready": 1,
+        "storage_ready": 1,
+        "network_ready": 1,
+        "market_ready": 1
+      },
+      "cli": {
+        "run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": false
+        },
+        "compose_run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": true
+        }
+      },
+      "workdisk_verified": true,
+      "restored_market_html_and_gzip": true,
+      "restored_source": true
+    }
+  },
+  "reboot_with_docker_disabled_10002": {
+    "passed": true,
+    "bootChanged": true,
+    "elapsed": 205.3,
+    "before": {
+      "external": {
+        "docker": "1.1.25",
+        "dockerentry": "1.0.1"
+      },
+      "preflight": {
+        "engine_state": "owned",
+        "status_code": "ready"
+      },
+      "runtime": {
+        "status": 0,
+        "engine_ready": 0,
+        "compose_ready": 1,
+        "network_ready": 0,
+        "market_ready": 0
+      },
+      "verified": true,
+      "ipks": true
+    },
+    "after": {
+      "external": {
+        "docker": "1.1.25",
+        "dockerentry": "1.0.1"
+      },
+      "preflight": {
+        "engine_state": "owned",
+        "status_code": "ready"
+      },
+      "runtime": {
+        "status": 0,
+        "engine_ready": 0,
+        "compose_ready": 1,
+        "network_ready": 0,
+        "market_ready": 0
+      },
+      "verified": true,
+      "ipks": true
+    }
+  },
+  "empty_directory_10001": {
+    "before": {
+      "state": "empty",
+      "stage": "none",
+      "registered": 1,
+      "count": 0
+    },
+    "after": {
+      "state": "owned",
+      "stage": "ready",
+      "registered": 1,
+      "count": 8
+    },
+    "exact_links": true,
+    "passed": true
+  },
+  "upgrade_10002": {
+    "previous": "1.1.24",
+    "version": "1.1.25",
+    "stopped": true,
+    "passed": true,
+    "before": {
+      "inactive": true,
+      "disabled": true,
+      "selected": true,
+      "compose": true
+    },
+    "after": {
+      "inactive": true,
+      "disabled": true,
+      "selected": true,
+      "compose": true
+    }
+  }
+}

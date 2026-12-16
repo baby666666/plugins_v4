@@ -11,8 +11,8 @@
 |[alist](../plugins/alist)|2.0.0 → 2.0.1|更新至 [alist v3.69.0](https://github.com/AlistGo/alist/releases/tag/v3.69.0)|三架构使用 musl 包。首次启动后设置密码。已有密码不重置。|
 |[clash](../plugins/clash)|2.1.1 → 2.1.2|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|
 |[ddnstod](../plugins/ddnsgo)|2.0.0 → 2.0.1|更新至 [DDNSTO 4.2.9](https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz)|目录名为 ddnsgo。保留原独立 WebDAV 辅助程序，修正安装路径。未绑定账号。|
-|[docker](../plugins/docker)|1.1.22 → 1.1.24|[Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/) 和 [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1)|支持应用市场检查和本地安装。需要普通存储分区，不能与原生 Docker 共用。|
-|[dockerentry](../plugins/dockerentry)|新增 1.0.0|本仓库提供，文件校验使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 x86_64 的 4.0.318 双版菜单修订版，安装一次后刷新管理页。|
+|[docker](../plugins/docker)|1.1.22 → 1.1.25|[Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/) 和 [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1)|支持应用市场检查和本地安装。需要普通存储分区，不能与原生 Docker 共用。|
+|[dockerentry](../plugins/dockerentry)|新增 1.0.1|本仓库提供，文件校验使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 x86_64 的 4.0.318 双版菜单修订版，安装一次后刷新管理页。|
 |[frpc](../plugins/frpc)|1.2.0 → 1.2.1|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|保留 INI 兼容模式。更新前请备份配置。|
 |[frps](../plugins/frps)|1.2.0 → 1.2.1|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|新装需上传自己的配置。取消通用管理口令和回显，启停保留已有配置。|
 |[gecoos](../plugins/gecoos)|2.0.1 → 2.0.2|集客 AC V2.2 · 202509121818|未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。|
@@ -50,9 +50,13 @@
 
 ## Docker
 
+**1.1.25 和安装助手 1.0.1**　建议覆盖安装新版助手并重新加载管理页，旧助手只接受旧包。在 10002 的隔离环境中，未经适配的插件市场在 30.02 秒中止了请求，界面仍显示“插件安装中”，47.22 秒时后台已经装完。安装新版助手后，匹配的市场页面会将标记为 plugins_v4 的 Docker 1.1.25 安装及更新按钮指向助手。其他来源和版本保持原行为。助手还提供「选择本地 IPK」，可以离线安装。
+
+在 10001 上从旧助手升级后使用本地文件，在 10002 上先用市场装助手，再通过隔离的 HTTPS 镜像下载 Docker。两版均完成安装、打开插件、核验摘要和卸载还原。1 GiB 的 10001 测试中，1.1.24 和 1.1.25 安装时的最低可用内存分别约为 69 MiB 和 144 MiB，仅代表这次测试。10002 的停用升级测试保留了原工作盘和停用设置。另一次重启后，助手和 8 个 Docker 组件均通过校验。重启后插件可能需要几分钟才能重新显示。请查看[本次安装测试记录](docker-install-4.0.318.json)。
+
 在两版隔离环境中通过正常的管理接口安装和启动 Docker。使用临时 ext4 工作盘，Docker 与 Compose 各自运行本地测试容器，并核对固定输出。原生应用市场在服务启用后可打开本地安装文件选择框。保留原生应用的下载、签名、登录和权限检查。未在外网上拉取镜像或安装第三方商店应用。
 
-安装助手在管理浏览器中下载指定版本 IPK，按包内清单核对字节数和 SHA-256，确认本地环境后才调用管理器安装。已有系统 Docker 时不接管。10002 测试了在停用服务后，通过原生手动安装入口将 Docker 插件从 1.1.23 升级到 1.1.24。新的工作盘没有原盘的网络信息，若存在同名网桥，请先停用服务，切回原盘或在允许中断网络时重启路由器。助手识别不到当前管理页面版本时，会保留原页面并显示提示。参见[使用说明](../plugins/dockerentry/)和[验证记录](docker-4.0.318.json)。
+安装助手在管理浏览器中下载指定版本 IPK，按包内清单核对字节数和 SHA-256，确认本地环境后才调用管理器安装。已有系统 Docker 时不接管。之前在 10002 测试了在停用服务后，通过原生手动安装入口将 Docker 插件从 1.1.23 升级到 1.1.24。新的工作盘没有原盘的网络信息，若存在同名网桥，请先停用服务，切回原盘或在允许中断网络时重启路由器。助手识别不到当前管理页面版本时，会保留原页面并显示提示。参见[使用说明](../plugins/dockerentry/)和[旧版验证记录](docker-4.0.318.json)。
 
 ## 复核材料
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build deterministic gzip/tar IPKs for the iKuai 4.0.318 plugin manager."""
 from __future__ import annotations
-import argparse, datetime, gzip, html, hashlib, io, json, os, re, shutil, tarfile, tempfile
+import argparse, datetime, gzip, html, hashlib, io, json, lzma, os, re, shutil, tarfile, tempfile
 from pathlib import Path
 from contextlib import contextmanager
 
@@ -104,6 +104,11 @@ def package(root,row,arch,ipk,stamp):
             package_info=dict(file=engine.name, version=version, bytes=engine.stat().st_size,
                               sha256=engine_sum)
             add('html/docker-package.json',json.dumps(package_info).encode())
+            add('script/paths.sh',root.parent/'docker/script/paths.sh')
+            with tarfile.open(engine,'r:gz') as engine_tar:
+                full=sum(int(line.split()[0]) for line in
+                         engine_tar.extractfile('./script/engine.sizes').read().splitlines())
+            add('script/requirements',f"{engine.stat().st_size} {full}\n".encode())
         include('script')
         include('install.sh')
         if (root/'bin').is_dir():include('bin')
@@ -111,6 +116,23 @@ def package(root,row,arch,ipk,stamp):
         bins=meta.get('bin',{}).get(arch,{})
         if isinstance(bins,str):bins=[bins]
         if isinstance(bins,list):bins={n:Path(n).name for n in bins}
+        if row['name']=='docker':
+            components=[]
+            for src,dest in bins.items():
+                path=root/safe(src)
+                if not path.is_file() or path.is_symlink():raise ValueError(src)
+                with (lzma.open if dest.endswith('.xz') else open)(path,'rb') as binary:
+                    checksum=hashlib.sha256()
+                    size=0
+                    while chunk:=binary.read(1024*1024):
+                        checksum.update(chunk)
+                        size+=len(chunk)
+                    digest=checksum.hexdigest()
+                components.append((path.stat().st_size,size,digest,dest.removesuffix('.xz')))
+            # Largest compressed component first, to release its space before the next.
+            components.sort(reverse=True)
+            add('script/engine.sha256',''.join(f'{d}  {n}\n' for _,_,d,n in components).encode())
+            add('script/engine.sizes',''.join(f'{s} {n}\n' for _,s,_,n in components).encode())
         for src,dest in sorted(bins.items()):add(dest,root/safe(src))
     print(p.name,p.stat().st_size,flush=True)
 
