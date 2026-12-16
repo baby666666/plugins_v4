@@ -1,0 +1,150 @@
+{
+  "Ttyd": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": true,
+    "core": "ttyd 1.7.7",
+    "reference": "https://github.com/tsl0922/ttyd/releases/tag/1.7.7",
+    "notes": "仅监听回环地址。两台机器均无系统 login，仅能查看状态，不提供交互终端。",
+    "files": {
+      "plugins/Ttyd/data/ttyd": "8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55"
+    }
+  },
+  "gecoos": {
+    "package": "2.0.2",
+    "previous_package": "2.0.1",
+    "core_changed": false,
+    "core": "集客 AC V2.2 · 202509121818",
+    "reference": "",
+    "notes": "未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。",
+    "files": {
+      "plugins/gecoos/bins/ac_linux_amd64_V2.2_202509121818": "02a446d3c138708792f29500480980c4041a3a4c9f9d232c80b6ff63bc02a61d",
+      "plugins/gecoos/bins/ac_linux_arm64_V2.2_202509121818": "d1234fc6460d6776fd435175c21eff69f862dec8dfa6234e36b04bcec2f770bc",
+      "plugins/gecoos/bins/ac_linux_mipsle_V2.2_202509121818": "5441d7498d595c23a5e5d46377d387b89124e10765d73a948d07054e76a84cff"
+    }
+  },
+  "linkease": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": true,
+    "core": "LinuxStorage 1.7.5",
+    "reference": "https://fw.koolcenter.com/binary/LinkEase/LinuxStorage/",
+    "notes": "修正程序与数据目录。图像和媒体辅助程序与原版相同。未绑定账号。",
+    "files": {
+      "plugins/linkease/bin/heif-converter": "a1644fc2c83434df9f349a929abc6f35236b97cb6eada1d57166ffecf08c7218",
+      "plugins/linkease/bin/linkease": "09af1a0f70a655884d0ebd59d468776c065e1b2eeb06a8920660aef315e9e4e7",
+      "plugins/linkease/bin/linkease-media": "b6374d692deb8d24eed5f12d7ddf0666fbdacdf7d5a6231d6ec260f91c5a172e"
+    }
+  },
+  "msd_lite": {
+    "package": "2.0.1",
+    "previous_package": "2.0.0",
+    "core_changed": false,
+    "core": "msd_lite 1.11.0",
+    "reference": "https://github.com/rozhuk-im/msd_lite",
+    "notes": "核对现有程序版本，修复手机端输入框及开关挤压。未测 IPTV 流量。",
+    "files": {
+      "plugins/mds/bin/msd_lite": "c069108b8792cbb626d84930d20516deba5cb485a6f3434535eb4aacb036d585"
+    }
+  },
+  "pppoe_scan": {
+    "package": "1.0.1",
+    "previous_package": "1.0.0",
+    "core_changed": false,
+    "core": "pppd 2.5.3-dev",
+    "reference": "https://github.com/ppp-project/ppp/releases/tag/v2.5.5",
+    "notes": "上游 PPP 发行线为 2.5.5，保留原仓库的路由器适配程序。未执行网络探测。",
+    "files": {
+      "plugins/pppoe-scan/bin/pppoe-discovery": "0ec5aa6b7116bdc004486f476c1672015d3e849fa6439cf92b911cbf024178c1",
+      "plugins/pppoe-scan/logo.png": "d6e0cbcaf35829d4bb9b4fa07c1f408f331a65a91a10a4f3adf51c981df12117"
+    }
+  },
+  "socat": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": false,
+    "core": "固件自带 1.7.3.4",
+    "reference": "",
+    "notes": "插件仅提供配置入口，调用系统程序。未替换固件文件。",
+    "files": {}
+  },
+  "socks5": {
+    "package": "4.2.2",
+    "previous_package": "4.2.1",
+    "core_changed": true,
+    "core": "mihomo v1.19.35",
+    "reference": "https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35",
+    "notes": "沿用爱快配置格式，手机端规则和节点改为卡片，取消系统账号改写。",
+    "files": {
+      "plugins/socks5/bin/Country.mmdb": "5e709ba0e5f4c1212f9b482e5497699e3092653c89cb20079d6576036c02da46",
+      "plugins/socks5/bin/cn_ip.txt": "ea4a412f88ad0c219c9f9f5c97193bf0bb8fbd317f0337ed423d79b35a53edd7",
+      "plugins/socks5/bin/menu.sh": "1463981ba3e9101ea0f7cb263160af83d02b417c26d15d55414ee04dc5c962fe",
+      "plugins/socks5/bin/start.sh": "e565d61f4b67503d3fe82bb486200dbb24ec862c775b92f89fc345f77ca29075",
+      "plugins/socks5/bin/ui/assets/NotoColorEmoji-flagsonly-CWWDk9km.ttf": "bccb829e97ca446771231993cf5bff3449974851201c497be6d6d52e906aae7b",
+      "plugins/socks5/bin/ui/assets/TwemojiMozilla-flags-B12sb_Bp.woff2": "c030920068cc493d59cc8c21ff29000b7a3676c40414cba7e7a5780d02f41cbf",
+      "plugins/socks5/bin/ui/assets/index-DL9d-iRy.js": "be431983664ff1fbf314e75abc7d731d3f263753844221d48764ac71e9218e39",
+      "plugins/socks5/bin/ui/assets/index-DfY2GB4p.css": "2652e405682c91974fb49ee9fa60d993cad91ea09f20f097b03dd80d545ca7f6",
+      "plugins/socks5/bin/webget.sh": "c6bfac6b6a3f5c7d7ed5379c9056ee4d786a5ad34f7a478553e2facc7acc8669",
+      "plugins/socks5/bins/CrashCore-arm64.tar.gz": "d35f7f0c6439a73bcdd7416b17634f5035e5bbebb7391eba076379c7d4327a6b",
+      "plugins/socks5/bins/CrashCore-mipsle.tar.gz": "c4e34c9c2f5a7c145c806b86e5172f0a9b21acdd7a99dee331111462d075e77d",
+      "plugins/socks5/bins/CrashCore-x86_64.tar.gz": "b23c703a0f7006cad8e606ef1dc37015883949732426581b83c15256208ce639",
+      "plugins/socks5/html/js/main.js": "a66eb66b72588ba30b79d5ec1c40c9a3f655b0e3f54ee2e3284222aa8ab51c4e"
+    }
+  },
+  "extapi": {
+    "package": "1.0.2",
+    "previous_package": "1.0.1",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "依赖 SOCKS5。仅通过已登录的原生插件接口管理。不再改写 Web 管理登录流程，旧外部接口不兼容。",
+    "files": {}
+  },
+  "syslog": {
+    "package": "1.0.2",
+    "previous_package": "1.0.1",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "沿用设备日志转发机制，不覆盖系统脚本。用于原生软件源安装与卸载测试。",
+    "files": {}
+  },
+  "uu": {
+    "package": "2.0.1",
+    "previous_package": "2.0.0",
+    "core_changed": false,
+    "core": "运行时由厂商下发",
+    "reference": "",
+    "notes": "通过 HTTPS 读取分发清单。未下载或运行账号关联组件。",
+    "files": {}
+  },
+  "vidblock": {
+    "package": "2.0.1",
+    "previous_package": "2.0.0",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "沿用原插件脚本。未做真实流量测试。",
+    "files": {}
+  },
+  "vlmcsd": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": false,
+    "core": "原仓库程序，版本未确认",
+    "reference": "",
+    "notes": "仅做插件生命周期和页面检查，未进行激活或功能验证。",
+    "files": {
+      "plugins/vlmcsd/bin/vlmcsd": "23ea315ffebc491e95d25a2bfee5feceb5e18f60e0ddfd4bb0ec15a323e3d666"
+    }
+  },
+  "vremote": {
+    "package": "1.2.6",
+    "previous_package": "1.2.5",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "沿用原插件逻辑，新装默认不开启代理，未绑定手机账号。",
+    "files": {}
+  }
+}

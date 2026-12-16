@@ -5,13 +5,14 @@ DISK_USER_PATH="/etc/disk_user"
 DOCKER_ENGINE_PATH="/tmp/ikpkg/docker"
 DOCKERBIN_ENGINE_PATH="/tmp/ikpkg/docker-bin"
 DOCKER_PIDFILE=/var/run/ikplugin-docker.pid
+DOCKER_STAGE=/tmp/iktmp/ikplugin-docker-status.log
 
 
 boot()
 {
 	update_db
 	cgroupfs-mount
-	init isboot
+	__apply_engine isboot || return 1
 	sleep 10
 	$IK_DIR_SCRIPT/ipv6.sh docker_network_init >/dev/null 2>&1 &
 }
@@ -67,26 +68,36 @@ update_db()
 	fi
 }
 
-init()
+__engine_error()
 {
-	local isboot="$1"
-	if [ "$isboot" ];then
-		local res=$(sql_config_get_list $IK_DB_DOCKER "select * from global where id=1")
-		[ -z "$res" ] && return 1
-		local $res
-	fi
+    printf '%s\n' "$1" > "$DOCKER_STAGE"
+    printf '%s\n' "$2"
+    return 1
+}
 
-	if ! NewOldVarl enabled workdisk mirrors ;then
-		if [ "$enabled" != "yes" ];then
-			__stop_dockerd
-		else
-			__stop_dockerd || return 1
-			__start_dockerd || return 1
-			if [ -z "$isboot" ]; then
-				$IK_DIR_SCRIPT/ipv6.sh docker_network_init >/dev/null 2>&1 &
-			fi
-		fi
-	fi
+__apply_engine()
+{
+    local enabled workdisk mirrors
+    echo read_settings > "$DOCKER_STAGE"
+    enabled=$(sqlite3 "$IK_DB_DOCKER" 'SELECT enabled FROM global WHERE id=1') || return 1
+    case "$enabled" in
+        no)
+            __stop_dockerd || return 1
+            echo stopped > "$DOCKER_STAGE"
+            return 0
+            ;;
+        yes) ;;
+        *) __engine_error invalid_settings "Docker 配置读取失败"; return 1 ;;
+    esac
+    workdisk=$(sqlite3 "$IK_DB_DOCKER" 'SELECT workdisk FROM global WHERE id=1') || return 1
+    mirrors=$(sqlite3 "$IK_DB_DOCKER" 'SELECT mirrors FROM global WHERE id=1') || return 1
+    echo stop_previous > "$DOCKER_STAGE"
+    __stop_dockerd || return 1
+    __start_dockerd || return 1
+    if [ -z "$1" ] && [ -x "$IK_DIR_SCRIPT/ipv6.sh" ]; then
+        "$IK_DIR_SCRIPT/ipv6.sh" docker_network_init </dev/null >/dev/null 2>&1 &
+    fi
+    return 0
 }
 
 __check_param()
@@ -146,31 +157,57 @@ __check_config_json()
 
 __start_dockerd()
 {
-
-    case "$workdisk" in ''|.|..|*/*) return 1 ;; esac
-    [ -L "$DISK_USER_PATH/$workdisk" ] || return 1
+    echo check_disk > "$DOCKER_STAGE"
+    case "$workdisk" in ''|.|..|*/*) __engine_error invalid_disk "请选择普通存储分区"; return 1 ;; esac
     local realpath
+    [ -L "$DISK_USER_PATH/$workdisk" ] || { __engine_error disk_missing "找不到工作盘"; return 1; }
     realpath=$(readlink -f "$DISK_USER_PATH/$workdisk") || return 1
-    case "$realpath" in /etc/disk/*|/etc/disk[0-9]*|/etc/disk_mount/*) ;; *) return 1 ;; esac
-    [ -d "$realpath" ] || return 1
-    [ ! -S /var/run/docker.sock ] && ! pidof dockerd >/dev/null || return 1
+    case "$realpath" in /etc/disk/*|/etc/disk[0-9]*|/etc/disk_mount/*) ;;
+        *) __engine_error disk_path "工作盘路径无效"; return 1 ;;
+    esac
+    [ -d "$realpath" ] || { __engine_error disk_unmounted "工作盘尚未挂载"; return 1; }
+    if [ -S /var/run/docker.sock ] || pidof dockerd >/dev/null; then
+        __engine_error occupied "检测到已有的 Docker 服务"
+        return 1
+    fi
 
-    local work_path="$realpath/Docker"
+    local work_path="$realpath/Docker" config="$DOCKER_ENGINE_PATH/script/daemon.json"
+    echo check_config > "$DOCKER_STAGE"
     __check_config_json
-    local config="$DOCKER_ENGINE_PATH/script/daemon.json"
-    jq -cn --arg mirrors "${mirrors:-}" '{
-        "storage-driver":"overlay2",
-        "userland-proxy-path":"/tmp/ikpkg/docker-bin/docker-proxy",
-        "features":{"containerd-snapshotter":false},
-        "registry-mirrors":($mirrors|split(",")|map(select(length>0)))
-    }' > "$config.tmp" && mv "$config.tmp" "$config" || return 1
+    echo prepare_config > "$DOCKER_STAGE"
+    if [ -n "$mirrors" ]; then
+        printf '%s\n' '{}' | jq -c --arg mirrors "$mirrors" '{
+            "storage-driver":"overlay2",
+            "userland-proxy-path":"/tmp/ikpkg/docker-bin/docker-proxy",
+            "features":{"containerd-snapshotter":false},
+            "registry-mirrors":($mirrors|split(",")|map(select(length>0)))
+        }' > "$config.tmp" || { __engine_error invalid_mirrors "镜像源配置生成失败"; return 1; }
+    else
+        printf '%s\n' '{"storage-driver":"overlay2","userland-proxy-path":"/tmp/ikpkg/docker-bin/docker-proxy","features":{"containerd-snapshotter":false},"registry-mirrors":[]}' > "$config.tmp" || return 1
+    fi
+    mv "$config.tmp" "$config" || return 1
 
+    echo launch > "$DOCKER_STAGE"
     ulimit -n 10240
     PATH="$DOCKERBIN_ENGINE_PATH:$PATH" "$DOCKERBIN_ENGINE_PATH/dockerd" \
         --config-file="$config" --pidfile="$DOCKER_PIDFILE" --group=root \
         --bridge=none --ip-forward=false --ip-masq=false --iptables=false \
         --data-root="$work_path/lib" --exec-root="$work_path/run" \
-        >/tmp/iktmp/ikplugin-docker.log 2>&1 &
+        </dev/null >/tmp/iktmp/ikplugin-docker.log 2>&1 &
+    local child=$! tries
+    for tries in {1..4}; do
+        sleep 1
+        if ! kill -0 "$child" 2>/dev/null; then
+            __engine_error launch_failed "Docker 启动失败，请查看插件日志"
+            return 1
+        fi
+        if [ -S /var/run/docker.sock ] && __plugin_pid >/dev/null; then
+            echo running > "$DOCKER_STAGE"
+            return 0
+        fi
+    done
+    echo starting > "$DOCKER_STAGE"
+    return 0
 }
 
 __plugin_pid()
@@ -201,13 +238,9 @@ save()
 {
 	__check_param || exit 1
 	local sql_param="enabled:str workdisk:str mirrors:str"
-	local res=$(sql_config_get_list $IK_DB_DOCKER "select * from global where id=1" prefix=old_)
-	[ -z "$res" ] && return 1
-	local $res
-
 	if SqlMsg=$(sql_config_update $IK_DB_DOCKER global "id=1" $sql_param) ;then
-		init >/dev/null 2>&1 &
-		return 0
+		__apply_engine
+		return $?
 	else
 		echo "$SqlMsg"
 		return 1

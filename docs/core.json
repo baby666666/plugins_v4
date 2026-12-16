@@ -1,0 +1,731 @@
+{
+  "target": "iKuai 4.0.318 x86_64",
+  "scope": "Static verification only. Runtime test results are separate. ARM64 and MIPSLE not runtime tested.",
+  "plugins": [
+    {
+      "plugin": "adguard",
+      "name": "adguard",
+      "package": "2.0.3",
+      "release_notes": "更新 AdGuard Home 至 v1.0.2 稳定版，支持 x86_64、arm64、mipsle。升级前请备份原配置。",
+      "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+      ],
+      "core": "AdGuardHome",
+      "version": "v1.0.2",
+      "source": "https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.2",
+      "released": "2026-12-07T16:07:49Z",
+      "archives": [
+        {
+          "arch": "x86_64",
+          "repo": "AdguardTeam/AdGuardHome",
+          "version": "v1.0.2",
+          "date": "2026-12-07T16:07:49Z",
+          "url": "https://github.com/AdguardTeam/AdGuardHome/releases/download/v1.0.2/AdGuardHome_linux_amd64.tar.gz",
+          "sha256": "65272303eebdbf85f12a752e3c6e779c2761aa77f98ee03f9ff20134314fec2c",
+          "size": 12908374
+        },
+        {
+          "arch": "arm64",
+          "repo": "AdguardTeam/AdGuardHome",
+          "version": "v1.0.2",
+          "date": "2026-12-07T16:07:49Z",
+          "url": "https://github.com/AdguardTeam/AdGuardHome/releases/download/v1.0.2/AdGuardHome_linux_arm64.tar.gz",
+          "sha256": "811d8c8a0ef66cc2950b98b0becf62d2f065b0306d2d8b5fba4f60c763ea0835",
+          "size": 11703993
+        },
+        {
+          "arch": "mipsle",
+          "repo": "AdguardTeam/AdGuardHome",
+          "version": "v1.0.2",
+          "date": "2026-12-07T16:07:49Z",
+          "url": "https://github.com/AdguardTeam/AdGuardHome/releases/download/v1.0.2/AdGuardHome_linux_mipsle_softfloat.tar.gz",
+          "sha256": "885c125f7de834e4cfe2f0c647c69d7c9c064d9c3d51ee3c2b5acec052616062",
+          "size": 11868869
+        }
+      ],
+      "check": "GitHub release SHA-256, ELF architecture and absence of PT_INTERP on the distributed executable; packed executables still need VM checks",
+      "built_files": [
+        {
+          "plugin": "adguard",
+          "source": "AdGuardHome_linux_amd64.tar.gz",
+          "arch": "x86_64",
+          "size": 12908374,
+          "sha256": "65272303eebdbf85f12a752e3c6e779c2761aa77f98ee03f9ff20134314fec2c",
+          "elfsize": 35860640,
+          "elfhash": "0efd9ef6ab5e87568ce9d52553cb827d83361a287e82b43376efdd84a81f1ab2",
+          "destination": "adguard/bins/AdGuardHome-x86_64.tar.gz"
+        },
+        {
+          "plugin": "adguard",
+          "source": "AdGuardHome_linux_arm64.tar.gz",
+          "arch": "arm64",
+          "size": 11703993,
+          "sha256": "811d8c8a0ef66cc2950b98b0becf62d2f065b0306d2d8b5fba4f60c763ea0835",
+          "elfsize": 33620128,
+          "elfhash": "49f6fa9e406156c74f9f2c76e45c9a9cde05d07f69bae5d3343541e034c30a92",
+          "destination": "adguard/bins/AdGuardHome-arm64.tar.gz"
+        },
+        {
+          "plugin": "adguard",
+          "source": "AdGuardHome_linux_mipsle_softfloat.tar.gz",
+          "arch": "mipsle",
+          "size": 11868869,
+          "sha256": "885c125f7de834e4cfe2f0c647c69d7c9c064d9c3d51ee3c2b5acec052616062",
+          "elfsize": 38666431,
+          "elfhash": "0b9e746378c6dd520e4bf3162cca8b5895254452808e8f4f00f1792ed1381860",
+          "destination": "adguard/bins/AdGuardHome-mipsle.tar.gz"
+        }
+      ],
+      "notes": "Custom existing configuration retained. Change the initial administrator password on first use. No DNS interception or production migrations tested.",
+      "syntax": {
+        "bash": 2,
+        "inline_js": 1
+      }
+    },
+    {
+      "plugin": "alist",
+      "name": "alist",
+      "package": "2.0.1",
+      "release_notes": "更新 AList 至 v3.69.0，保留数据目录和已有密码。首次使用请启动后设置登录密码。升级前请备份数据库和配置文件。",
+      "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+      ],
+      "core": "alist",
+      "version": "v3.69.0",
+      "source": "https://github.com/AlistGo/alist/releases/tag/v3.69.0",
+      "released": "2026-12-14T08:06:49Z",
+      "archives": [
+        {
+          "arch": "x86_64",
+          "repo": "AlistGo/alist",
+          "version": "v3.69.0",
+          "date": "2026-12-14T08:06:49Z",
+          "url": "https://github.com/AlistGo/alist/releases/download/v3.69.0/alist-linux-musl-amd64.tar.gz",
+          "sha256": "3ed7df961c4308bf3d7fd0e233fed45ad895c2c470db5fa5f69aba7f72727290",
+          "size": 45193661
+        },
+        {
+          "arch": "arm64",
+          "repo": "AlistGo/alist",
+          "version": "v3.69.0",
+          "date": "2026-12-14T08:06:49Z",
+          "url": "https://github.com/AlistGo/alist/releases/download/v3.69.0/alist-linux-musl-arm64.tar.gz",
+          "sha256": "8b0cc489d81748405a9e5daf0919e3af5f4676a54161263e69b7f0eb55672c5b",
+          "size": 42395842
+        },
+        {
+          "arch": "mipsle",
+          "repo": "AlistGo/alist",
+          "version": "v3.69.0",
+          "date": "2026-12-14T08:06:49Z",
+          "url": "https://github.com/AlistGo/alist/releases/download/v3.69.0/alist-linux-musl-mipsle.tar.gz",
+          "sha256": "4315ced7abd959e2da5a957b6f9b2ea2e9d9bac95a2022641be3fa998a05e90f",
+          "size": 40370874
+        }
+      ],
+      "check": "GitHub release SHA-256, ELF architecture and absence of PT_INTERP on the distributed executable; packed executables still need VM checks",
+      "built_files": [
+        {
+          "plugin": "alist",
+          "source": "alist-linux-musl-amd64.tar.gz",
+          "arch": "x86_64",
+          "size": 45193661,
+          "sha256": "3ed7df961c4308bf3d7fd0e233fed45ad895c2c470db5fa5f69aba7f72727290",
+          "elfsize": 116763768,
+          "elfhash": "c9b7564cdcd639f18b58fc14d6f8de244423c57288c2b0d64f998041c5d1d932",
+          "destination": "alist/bins/alist-x86_64.tar.gz"
+        },
+        {
+          "plugin": "alist",
+          "source": "alist-linux-musl-arm64.tar.gz",
+          "arch": "arm64",
+          "size": 42395842,
+          "sha256": "8b0cc489d81748405a9e5daf0919e3af5f4676a54161263e69b7f0eb55672c5b",
+          "elfsize": 109647032,
+          "elfhash": "334faf778611504ddcf9e94b09c109d6a7077b0107540e08b4790825580d096e",
+          "destination": "alist/bins/alist-arm64.tar.gz"
+        },
+        {
+          "plugin": "alist",
+          "source": "alist-linux-musl-mipsle.tar.gz",
+          "arch": "mipsle",
+          "size": 40370874,
+          "sha256": "4315ced7abd959e2da5a957b6f9b2ea2e9d9bac95a2022641be3fa998a05e90f",
+          "elfsize": 108256972,
+          "elfhash": "e1a46025f1f7b25c23d94658a3a92e56fea054b5da33c6a8eaeda74fc36c85e1",
+          "destination": "alist/bins/alist-mipsle.tar.gz"
+        }
+      ],
+      "notes": "Official musl builds on all three architectures. Legacy amd64 compressed build failed to start on the target. No hardcoded initial password. Start AList before setting its password. Storage integrations and user sessions untested.",
+      "syntax": {
+        "bash": 2,
+        "inline_js": 1
+      }
+    },
+    {
+      "plugin": "clash",
+      "name": "clash",
+      "package": "2.1.2",
+      "release_notes": "更新 Mihomo 至 v1.19.35，保留爱快定制 ShellCrash 1.9.2beta3。移除系统账户改写和未鉴权的独立终端，仅保留普通局域网代理模式。重装前请备份配置。",
+      "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+      ],
+      "core": "mihomo",
+      "version": "v1.19.35",
+      "source": "https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35",
+      "released": "2026-12-12T09:47:27Z",
+      "archives": [
+        {
+          "arch": "x86_64",
+          "repo": "MetaCubeX/mihomo",
+          "version": "v1.19.35",
+          "date": "2026-12-12T09:47:27Z",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz",
+          "sha256": "798912cbd19709af3851cfa774870c60750f6475d78dbf3379b56c68cd81ed6f",
+          "size": 22782316
+        },
+        {
+          "arch": "arm64",
+          "repo": "MetaCubeX/mihomo",
+          "version": "v1.19.35",
+          "date": "2026-12-12T09:47:27Z",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-arm64-v1.19.35.gz",
+          "sha256": "c905e5b269be631c0b0335ea23e26693d168f01ffc6bedcd818f6e7fa86fcf94",
+          "size": 20698645
+        },
+        {
+          "arch": "mipsle",
+          "repo": "MetaCubeX/mihomo",
+          "version": "v1.19.35",
+          "date": "2026-12-12T09:47:27Z",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-mipsle-softfloat-v1.19.35.gz",
+          "sha256": "3637b2b72c87cd38a5769ea01214226893e115bfd91af817f2e07f7cd1958c0d",
+          "size": 20262211
+        }
+      ],
+      "check": "GitHub release SHA-256, ELF architecture and absence of PT_INTERP on the distributed executable; packed executables still need VM checks",
+      "built_files": [
+        {
+          "plugin": "clash",
+          "source": "mihomo-linux-amd64-compatible-v1.19.35.gz",
+          "arch": "x86_64",
+          "size": 22738167,
+          "sha256": "b23c703a0f7006cad8e606ef1dc37015883949732426581b83c15256208ce639",
+          "elfsize": 61997182,
+          "elfhash": "ca4825ba317d5c3bdc0822e64216c0f103fa58e4d80e1b2ee38f4e6f073526d4",
+          "destination": "clash/bins/CrashCore-x86_64.tar.gz"
+        },
+        {
+          "plugin": "clash",
+          "source": "mihomo-linux-arm64-v1.19.35.gz",
+          "arch": "arm64",
+          "size": 20673008,
+          "sha256": "d35f7f0c6439a73bcdd7416b17634f5035e5bbebb7391eba076379c7d4327a6b",
+          "elfsize": 57344126,
+          "elfhash": "482a2c247334e892356598d956d492067d100cc7cc874145b0e0c96e4529db13",
+          "destination": "clash/bins/CrashCore-arm64.tar.gz"
+        },
+        {
+          "plugin": "clash",
+          "source": "mihomo-linux-mipsle-softfloat-v1.19.35.gz",
+          "arch": "mipsle",
+          "size": 20188845,
+          "sha256": "c4e34c9c2f5a7c145c806b86e5172f0a9b21acdd7a99dee331111462d075e77d",
+          "elfsize": 63701149,
+          "elfhash": "e7b8c015598ac59e954ca125a5d136c9a56084614a56552b420d82115e5ce90f",
+          "destination": "clash/bins/CrashCore-mipsle.tar.gz"
+        }
+      ],
+      "notes": "Retains iKuai-specific ShellCrash 1.9.2beta3. Upstream ShellCrash 1.9.4 has a different directory/API layout. ttyd no longer packaged. Account edits and SSH management removed. LAN mode only. No subscription, forwarding or traffic tests.",
+      "syntax": {
+        "bash": 8,
+        "inline_js": 1
+      }
+    },
+    {
+      "plugin": "ddnsgo",
+      "name": "ddnstod",
+      "package": "2.0.1",
+      "release_notes": "更新 DDNSTO 至 4.2.9 标准版，保留原配套的独立 WebDAV 程序，修正三架构安装路径。",
+      "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+      ],
+      "core": "DDNSTO",
+      "version": "4.2.9",
+      "source": "https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz",
+      "check": "Vendor SHA256SUMS-4.2.9.txt, per-file JSON SHA-256 and Linux ELF architecture",
+      "verification": {
+        "archive": "fccde60849f3eb78d51dce2716ae3d886088a057bee5abef9176fd59fc159a95",
+        "files": [
+          {
+            "arch": "x86_64",
+            "sha256": "f37bbf799eb5bb07278468ee95cb0afa7a45cf579d7c8dbbd236a804e36c3cf2",
+            "source": "ddnsto-standard-4.2.9/ddnsto.x86_64",
+            "size": 4373324
+          },
+          {
+            "arch": "arm64",
+            "sha256": "5ef11827a5837c3141dee288cfcc32c2456210558ba76f5c8b5a849e91fe4df0",
+            "source": "ddnsto-standard-4.2.9/ddnsto.aarch64",
+            "size": 11141304
+          },
+          {
+            "arch": "mipsle",
+            "sha256": "8d40f8fbaf201edcdac4a517c975d8bc1217a0b61f94a7b19ce8dd0f357801ee",
+            "source": "ddnsto-standard-4.2.9/ddnsto.mipsel",
+            "size": 4006880
+          }
+        ]
+      },
+      "notes": "This directory is named ddnsgo but contains DDNSTO. Independent legacy ddwebdav retained. No account, network connection or WebDAV operation tested.",
+      "syntax": {
+        "bash": 2,
+        "inline_js": 1
+      }
+    },
+    {
+      "plugin": "docker",
+      "name": "docker",
+      "package": "1.1.23",
+      "release_notes": "更新 Docker Engine 至 29.10.2，适配新运行时和管理接口。只管理插件自身进程和链接，遇到同名系统组件拒绝安装。请先备份原有镜像、容器数据及配置。",
+      "arch": [
+        "arm64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "native_file_preserved": true,
+        "foreign_symlink_preserved": true,
+        "idempotent_10_links": true,
+        "uninstall_skips_replaced_file": true,
+        "response_formats": "10 disk and payload variants, 5 invalid responses, one existing disk configuration"
+      },
+      "core": "Docker Engine",
+      "version": "29.10.2",
+      "source": "https://download.docker.com/linux/static/stable/x86_64/",
+      "archives": [
+        {
+          "arch": "x86_64",
+          "url": "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.2.tgz",
+          "sha256": "6813af07af22b513006ef8c5a06ce9de8e19342274fdd300999ebd11ef5501d9",
+          "size": 78853339,
+          "version": "29.10.2"
+        },
+        {
+          "arch": "aarch64",
+          "url": "https://download.docker.com/linux/static/stable/aarch64/docker-29.10.2.tgz",
+          "sha256": "99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f",
+          "size": 70818434,
+          "version": "29.10.2"
+        }
+      ],
+      "check": "Official .tgz.sha256 for each architecture, static Linux ELF, byte-for-byte archive extraction",
+      "built_files": {
+        "bins/x86_64/ctr": "f3a46043f5566385f3bc204a56ec80cdb8c12409bfe588c3aeade8cb0f190260",
+        "bins/x86_64/containerd": "3bf7fd6ee70c9c9e8ee62c7c7cdf2ccfff76178b29c70c36bd8ac71ceece838d",
+        "bins/x86_64/runc": "dcf4e78143eef5f4d68bcdea5ac0e34002d2469a2c952936ead0e5cade541f37",
+        "bins/x86_64/dockerd": "3e33385cb4709f2c4aae5e7b200c76199ed011667a7022b36afcd89f9f3c9562",
+        "bins/x86_64/docker-proxy": "ff54dcda6a0ed0a305be2596ae4e5b9f23ac463f97a6fd3e3a8641a5b31252d3",
+        "bins/x86_64/containerd-shim-runc-v2": "f2d80f1cd67701f7050f726d9b7b5fe6b7c52f654f24ed1087c87627c25a152b",
+        "bins/x86_64/docker": "ba6d228b6ef3e1d9e2c57c489d499c8679a32079578cf411a1da70c100d38968",
+        "bins/x86_64/docker-init": "292e0f7e295413c8e42cdc4aaab3759e2759ccc8ebfc14772e66ba73f26460d6",
+        "bins/arm64/ctr": "4ef2fa6e76a04f2fdf2b778c46cedb7427512aa5e4546effbd1fbdcfc5b04e87",
+        "bins/arm64/runc": "56681ff948a9e1d53036c9fc8006b4ac35b7720e5efe5c3e409ad04186dcdb65",
+        "bins/arm64/containerd-shim-runc-v2": "1cf56c32543804724aef67471dd319a578b0e3003c385c629a4b8bc35194d40d",
+        "bins/arm64/docker-proxy": "6d15126e598e32f6a2e123f1702346c237b221677fb7da0ba31a6ef588708ce8",
+        "bins/arm64/docker-init": "bbe9f3affc87360e9f2514a891f8729e917972efd00e35d47dd40ad6e1693b5e",
+        "bins/arm64/containerd": "c0e1f01b74187dd3e057955ae2aaf3673afb532e5efdb8b51bcb38d31d8b3383",
+        "bins/arm64/dockerd": "7df094a7554a7428cd98f12e16044fb1dd8d5731531b07c7d67a2c70a19f6fce",
+        "bins/arm64/docker": "e7cd77e9ab8d2d0c02251799b48c5e6c2bfd0fd2c8e44c762e96dd265b91e43c"
+      },
+      "notes": "Offline installation only. Requires dedicated storage. Does not replace native Docker files. API v1.44, overlay2. No container workloads, existing data migration or ARM runtime tested.",
+      "syntax": {
+        "bash": 5,
+        "inline_js": 1
+      }
+    },
+    {
+      "plugin": "lucky",
+      "name": "lucky",
+      "package": "2.0.1",
+      "release_notes": "更新 Lucky 至 v3.5.0 标准版。跨大版本升级前请先导出配置。",
+      "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+      ],
+      "core": "lucky",
+      "version": "v3.5.0",
+      "source": "https://github.com/gdy666/lucky/releases/tag/v3.5.0",
+      "released": "2026-10-29T05:42:28Z",
+      "archives": [
+        {
+          "arch": "x86_64",
+          "repo": "gdy666/lucky",
+          "version": "v3.5.0",
+          "date": "2026-10-29T05:42:28Z",
+          "url": "https://github.com/gdy666/lucky/releases/download/v3.5.0/lucky_3.5.0_Linux_x86_64.tar.gz",
+          "sha256": "51de79d5ccac4f22fc0b3b311f7f6641b92d6469066dc135e73bb717f843b816",
+          "size": 16783900
+        },
+        {
+          "arch": "arm64",
+          "repo": "gdy666/lucky",
+          "version": "v3.5.0",
+          "date": "2026-10-29T05:42:28Z",
+          "url": "https://github.com/gdy666/lucky/releases/download/v3.5.0/lucky_3.5.0_Linux_arm64.tar.gz",
+          "sha256": "e79982e1733d51b3237838e251bbc606e65aad1904884fb65a427d57bb6f83e3",
+          "size": 14313676
+        },
+        {
+          "arch": "mipsle",
+          "repo": "gdy666/lucky",
+          "version": "v3.5.0",
+          "date": "2026-10-29T05:42:28Z",
+          "url": "https://github.com/gdy666/lucky/releases/download/v3.5.0/lucky_3.5.0_Linux_mipsle_softfloat.tar.gz",
+          "sha256": "fb24423347d54cc7edc03a76f9c566adb20f951cb4026531a6d2ab71e391e46d",
+          "size": 14048558
+        }
+      ],
+      "check": "GitHub release SHA-256, ELF architecture and absence of PT_INTERP on the distributed executable; packed executables still need VM checks",
+      "built_files": [
+        {
+          "plugin": "lucky",
+          "source": "lucky_3.5.0_Linux_x86_64.tar.gz",
+          "arch": "x86_64",
+          "size": 16779241,
+          "sha256": "e31f1a4522198a58c4f4dafb2ec941cfa62a1a42c5b2b268afd9a05ee985ead7",
+          "elfsize": 16779241,
+          "elfhash": "e31f1a4522198a58c4f4dafb2ec941cfa62a1a42c5b2b268afd9a05ee985ead7",
+          "destination": "lucky/bins/lucky-x86_64"
+        },
+        {
+          "plugin": "lucky",
+          "source": "lucky_3.5.0_Linux_arm64.tar.gz",
+          "arch": "arm64",
+          "size": 14309477,
+          "sha256": "b468d1170d5f7fca6afc582138aade54be62e6326d066401a678a52cc7e0c0ef",
+          "elfsize": 14309477,
+          "elfhash": "b468d1170d5f7fca6afc582138aade54be62e6326d066401a678a52cc7e0c0ef",
+          "destination": "lucky/bins/lucky-arm64"
+        },
+        {
+          "plugin": "lucky",
+          "source": "lucky_3.5.0_Linux_mipsle_softfloat.tar.gz",
+          "arch": "mipsle",
+          "size": 14045245,
+          "sha256": "b949f0a85465dd3ad73aa2cd48999333ac7a5860334e2fe11601d949e9f25aba",
+          "elfsize": 14045245,
+          "elfhash": "b949f0a85465dd3ad73aa2cd48999333ac7a5860334e2fe11601d949e9f25aba",
+          "destination": "lucky/bins/lucky-mipsle"
+        }
+      ],
+      "notes": "Standard edition, UPX packed. Existing data migration, credentials and remote services untested.",
+      "syntax": {
+        "bash": 2,
+        "inline_js": 1
+      }
+    },
+    {
+      "plugin": "smartdns",
+      "name": "smartdns",
+      "package": "2.0.1",
+      "release_notes": "更新 SmartDNS 至 Release48.5，保留插件自定义配置。",
+      "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+      ],
+      "core": "smartdns",
+      "version": "Release48.5",
+      "source": "https://github.com/pymumu/smartdns/releases/tag/Release48.5",
+      "released": "2026-11-20T01:46:31Z",
+      "archives": [
+        {
+          "arch": "x86_64",
+          "repo": "pymumu/smartdns",
+          "version": "Release48.5",
+          "date": "2026-11-20T01:46:31Z",
+          "url": "https://github.com/pymumu/smartdns/releases/download/Release48.5/smartdns-x86_64",
+          "sha256": "a12dc36b7e1f32cfc46e003ab559ee4957a5a4b01b735ce552ad297690eeb2b9",
+          "size": 6035448
+        },
+        {
+          "arch": "arm64",
+          "repo": "pymumu/smartdns",
+          "version": "Release48.5",
+          "date": "2026-11-20T01:46:31Z",
+          "url": "https://github.com/pymumu/smartdns/releases/download/Release48.5/smartdns-aarch64",
+          "sha256": "024f8c876ad2519f14e032168efa88516a0937fb9f4d96783c7192ef08564668",
+          "size": 5306200
+        },
+        {
+          "arch": "mipsle",
+          "repo": "pymumu/smartdns",
+          "version": "Release48.5",
+          "date": "2026-11-20T01:46:31Z",
+          "url": "https://github.com/pymumu/smartdns/releases/download/Release48.5/smartdns-mipsel",
+          "sha256": "55f503ad1f13e32de6353219f5c3ab4a48ba777cc965a75726a63831890fe540",
+          "size": 5797020
+        }
+      ],
+      "check": "GitHub release SHA-256, ELF architecture and absence of PT_INTERP on the distributed executable; packed executables still need VM checks",
+      "built_files": [
+        {
+          "plugin": "smartdns",
+          "source": "smartdns-x86_64",
+          "arch": "x86_64",
+          "size": 6035448,
+          "sha256": "a12dc36b7e1f32cfc46e003ab559ee4957a5a4b01b735ce552ad297690eeb2b9",
+          "elfsize": 6035448,
+          "elfhash": "a12dc36b7e1f32cfc46e003ab559ee4957a5a4b01b735ce552ad297690eeb2b9",
+          "destination": "smartdns/bins/smartdns-x86_64"
+        },
+        {
+          "plugin": "smartdns",
+          "source": "smartdns-aarch64",
+          "arch": "arm64",
+          "size": 5306200,
+          "sha256": "024f8c876ad2519f14e032168efa88516a0937fb9f4d96783c7192ef08564668",
+          "elfsize": 5306200,
+          "elfhash": "024f8c876ad2519f14e032168efa88516a0937fb9f4d96783c7192ef08564668",
+          "destination": "smartdns/bins/smartdns-arm64"
+        },
+        {
+          "plugin": "smartdns",
+          "source": "smartdns-mipsel",
+          "arch": "mipsle",
+          "size": 5797020,
+          "sha256": "55f503ad1f13e32de6353219f5c3ab4a48ba777cc965a75726a63831890fe540",
+          "elfsize": 5797020,
+          "elfhash": "55f503ad1f13e32de6353219f5c3ab4a48ba777cc965a75726a63831890fe540",
+          "destination": "smartdns/bins/smartdns-mipsle"
+        }
+      ],
+      "notes": "Original custom configuration. Resolver/network and existing user data migration untested.",
+      "syntax": {
+        "bash": 2,
+        "inline_js": 1
+      }
+    }
+  ],
+  "ipk_validation": {
+    "scope": "Archive contents, binary and script bytes against actual sources, mobile styles, metadata, no duplicate or unsafe paths",
+    "packages": [
+      {
+        "plugin": "adguard",
+        "arch": "arm64",
+        "package": "plugin-adguard-arm64-v2.0.3-Build202612161430.ipk",
+        "bytes": 12370545,
+        "sha256": "e68e718613ab0e444066e3e097b18bada81786cb58c54affbb9f1a40255ce6e7",
+        "members": 8,
+        "matching_sources": 3
+      },
+      {
+        "plugin": "adguard",
+        "arch": "mipsle",
+        "package": "plugin-adguard-mipsle-v2.0.3-Build202612161430.ipk",
+        "bytes": 12543112,
+        "sha256": "9628b334f7e1348eb2c8e2e172d6eecdf8910745aeef823b8e7f964ef213975d",
+        "members": 8,
+        "matching_sources": 3
+      },
+      {
+        "plugin": "adguard",
+        "arch": "x86_64",
+        "package": "plugin-adguard-x86_64-v2.0.3-Build202612161430.ipk",
+        "bytes": 13574810,
+        "sha256": "beec23c7e50042891f5c6fb2f9f600b05f590e08f3806a30a151ca92b99c3a5f",
+        "members": 8,
+        "matching_sources": 3
+      },
+      {
+        "plugin": "alist",
+        "arch": "arm64",
+        "package": "plugin-alist-arm64-v2.0.1-Build202612161430.ipk",
+        "bytes": 42274181,
+        "sha256": "75b32f97d669e7b593f41aa127afad429b59a020bfbbc8521d30a1b8941a859d",
+        "members": 6,
+        "matching_sources": 3
+      },
+      {
+        "plugin": "alist",
+        "arch": "mipsle",
+        "package": "plugin-alist-mipsle-v2.0.1-Build202612161430.ipk",
+        "bytes": 40317733,
+        "sha256": "23cfc26c54d0dad78e38f9736950c314c651cfa31beff3b0276dcee6b025576f",
+        "members": 6,
+        "matching_sources": 3
+      },
+      {
+        "plugin": "alist",
+        "arch": "x86_64",
+        "package": "plugin-alist-x86_64-v2.0.1-Build202612161430.ipk",
+        "bytes": 45061816,
+        "sha256": "6c3383e5bfcebb189df76e19f049cea68eaa0710b4d6a2f61f045eea1e194ea6",
+        "members": 6,
+        "matching_sources": 3
+      },
+      {
+        "plugin": "clash",
+        "arch": "arm64",
+        "package": "plugin-clash-arm64-v2.1.2-Build202612161430.ipk",
+        "bytes": 20950024,
+        "sha256": "999480143d332264504fabb0dd6bd80d54dc2705825400fe4d16f89f4be0378f",
+        "members": 36,
+        "matching_sources": 33
+      },
+      {
+        "plugin": "clash",
+        "arch": "mipsle",
+        "package": "plugin-clash-mipsle-v2.1.2-Build202612161430.ipk",
+        "bytes": 20483875,
+        "sha256": "ec1150802be351f9aff37a5f04a07bdb65f778650135960cde98f5b231c3416b",
+        "members": 36,
+        "matching_sources": 33
+      },
+      {
+        "plugin": "clash",
+        "arch": "x86_64",
+        "package": "plugin-clash-x86_64-v2.1.2-Build202612161430.ipk",
+        "bytes": 23010681,
+        "sha256": "e868f18224617c9a4377e762d7d8e553b9e725b3c44f697f096b409b67c4ce6c",
+        "members": 36,
+        "matching_sources": 33
+      },
+      {
+        "plugin": "ddnsgo",
+        "arch": "arm64",
+        "package": "plugin-ddnstod-arm64-v2.0.1-Build202612161430.ipk",
+        "bytes": 5086919,
+        "sha256": "a8df6c9a40f8992f44487b891353c5a5958c5f447fed0206fe19d16d0d82758b",
+        "members": 7,
+        "matching_sources": 4
+      },
+      {
+        "plugin": "ddnsgo",
+        "arch": "mipsle",
+        "package": "plugin-ddnstod-mipsle-v2.0.1-Build202612161430.ipk",
+        "bytes": 4378285,
+        "sha256": "c758408b724596cb64b77fc45aa46de90abbe49a210b5b2a78ac049cde114cf8",
+        "members": 7,
+        "matching_sources": 4
+      },
+      {
+        "plugin": "ddnsgo",
+        "arch": "x86_64",
+        "package": "plugin-ddnstod-x86_64-v2.0.1-Build202612161430.ipk",
+        "bytes": 5128058,
+        "sha256": "455fd0ed9cfabf83f40b5acb7aa8a7f6374d9a6a7f4706ec02fd7889a4094f67",
+        "members": 7,
+        "matching_sources": 4
+      },
+      {
+        "plugin": "docker",
+        "arch": "arm64",
+        "package": "plugin-docker-arm64-v1.1.23-Build202612161430.ipk",
+        "bytes": 70832422,
+        "sha256": "3398d6b5c02d4e90b4954c5ffa265348800392f3da6b0493e21ccc2a47a2d07b",
+        "members": 32,
+        "matching_sources": 29
+      },
+      {
+        "plugin": "docker",
+        "arch": "x86_64",
+        "package": "plugin-docker-x86_64-v1.1.23-Build202612161430.ipk",
+        "bytes": 78799780,
+        "sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
+        "members": 32,
+        "matching_sources": 29
+      },
+      {
+        "plugin": "lucky",
+        "arch": "arm64",
+        "package": "plugin-lucky-arm64-v2.0.1-Build202612161430.ipk",
+        "bytes": 14329548,
+        "sha256": "a35473280f73362c071685bdb7f89a0c29fc44a6a863fe27f876c68d651b4dcb",
+        "members": 11,
+        "matching_sources": 8
+      },
+      {
+        "plugin": "lucky",
+        "arch": "mipsle",
+        "package": "plugin-lucky-mipsle-v2.0.1-Build202612161430.ipk",
+        "bytes": 14064360,
+        "sha256": "b90954fbe33ee9734e66b2e9ce8e205cab63a1e1d715c634c31d1894b03297aa",
+        "members": 11,
+        "matching_sources": 8
+      },
+      {
+        "plugin": "lucky",
+        "arch": "x86_64",
+        "package": "plugin-lucky-x86_64-v2.0.1-Build202612161430.ipk",
+        "bytes": 16800123,
+        "sha256": "e0c7b10c585f0ea04184d24443cfdecc01e7facb40f48d506284209d6290543c",
+        "members": 11,
+        "matching_sources": 8
+      },
+      {
+        "plugin": "smartdns",
+        "arch": "arm64",
+        "package": "plugin-smartdns-arm64-v2.0.1-Build202612161430.ipk",
+        "bytes": 2619976,
+        "sha256": "c595d23cf515ab572c98c33bc6e3b0099507cacbbfcdcae94f11585b0612a7b4",
+        "members": 9,
+        "matching_sources": 6
+      },
+      {
+        "plugin": "smartdns",
+        "arch": "mipsle",
+        "package": "plugin-smartdns-mipsle-v2.0.1-Build202612161430.ipk",
+        "bytes": 2607546,
+        "sha256": "5cc392abe8a05cf4fb180380d5fd1b7482b6f9333924bb24cacf584f156d3912",
+        "members": 9,
+        "matching_sources": 6
+      },
+      {
+        "plugin": "smartdns",
+        "arch": "x86_64",
+        "package": "plugin-smartdns-x86_64-v2.0.1-Build202612161430.ipk",
+        "bytes": 2765790,
+        "sha256": "9291516d5c02d3a516333bc5b8c344d73171413a50ebabb245a4e32cc269ff5d",
+        "members": 9,
+        "matching_sources": 6
+      },
+      {
+        "plugin": "socks5",
+        "arch": "arm64",
+        "package": "plugin-socks5-arm64-v4.2.2-Build202612161430.ipk",
+        "bytes": 22390582,
+        "sha256": "c310aa5677f8016b47b4bd41f597330249577bcfef9db92c33e0b49e6c40fc98",
+        "members": 54,
+        "matching_sources": 51
+      },
+      {
+        "plugin": "socks5",
+        "arch": "mipsle",
+        "package": "plugin-socks5-mipsle-v4.2.2-Build202612161430.ipk",
+        "bytes": 21925004,
+        "sha256": "c75f6548c81e7db282c6fce2d73a4d22f2701448d5c5a1c9238cfcde9c3411cf",
+        "members": 54,
+        "matching_sources": 51
+      },
+      {
+        "plugin": "socks5",
+        "arch": "x86_64",
+        "package": "plugin-socks5-x86_64-v4.2.2-Build202612161430.ipk",
+        "bytes": 24451482,
+        "sha256": "50b7e96e3c274dc7409800412b5b3d7123ee82aa4ebcd7974c4db4adb5809316",
+        "members": 54,
+        "matching_sources": 51
+      }
+    ]
+  }
+}

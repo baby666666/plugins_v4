@@ -1,0 +1,557 @@
+{
+  "target": "iKuai 4.0.318 x86_64",
+  "counts": {
+    "total": 9,
+    "core_changed": 7,
+    "verified_no_core_change": 2,
+    "on_latest_mainline_stable": 7,
+    "on_latest_compatible_branch_stable": 2,
+    "elf_checked": 22
+  },
+  "coverage": "版本、程序文件和打包验证。虚拟机运行结果见 runtime-4.0.318.json。",
+  "plugins": {
+    "frpc": {
+      "old_package": "1.2.0",
+      "new_package": "1.2.1",
+      "previous_core": "0.62.1",
+      "core": "0.72.1",
+      "upstream_stable": "0.72.1",
+      "core_changed": true,
+      "notes": "沿用原 INI 兼容模式，版本从本包重新读取。INI 已被上游标记为弃用。",
+      "source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+      "supporting_links": [
+        "https://github.com/fatedier/frp/blob/v0.72.1/pkg/config/load.go"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+          "asset": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_amd64.tar.gz",
+          "archive_sha256": "2cd1ea94ad059d457d52a74a5346fa7807ed196187405e834f5547df20ee4394",
+          "github_sha256_published": true,
+          "path": "bins/frpc-x86_64",
+          "old_sha256": "030bff369048a49fce09e44f96e71fab36522394675ab10b2e684c9e3cc0aa26",
+          "new_sha256": "ff9b49e525437cd048a449eeb05cceef0e0242048772ce264d96aa71c7049542",
+          "elf_sha256": "ff9b49e525437cd048a449eeb05cceef0e0242048772ce264d96aa71c7049542",
+          "static_elf": true,
+          "authentication": "GitHub Release digest + frp_sha256_checksums.txt"
+        },
+        {
+          "arch": "arm64",
+          "version_source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+          "asset": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_arm64.tar.gz",
+          "archive_sha256": "3e871c34999cc25a20078fe3ccd3e58c6bdd339abe7a07320c5431cb08f0ce2d",
+          "github_sha256_published": true,
+          "path": "bins/frpc-arm64",
+          "old_sha256": "3f900ac9b035aac50b117ce5f7c450ca073d3e453448783979e978dc57bc39a9",
+          "new_sha256": "2c191a30884ff935a076814e2948b5684d33cdcf0f5d8f5d826b6468c24adb35",
+          "elf_sha256": "2c191a30884ff935a076814e2948b5684d33cdcf0f5d8f5d826b6468c24adb35",
+          "static_elf": true,
+          "authentication": "GitHub Release digest + frp_sha256_checksums.txt"
+        },
+        {
+          "arch": "mipsle",
+          "version_source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+          "asset": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_mipsle.tar.gz",
+          "archive_sha256": "9633b3d3ba19b3af62315d722ffbd27d0b8284e6fc83c7c5b19676784379d716",
+          "github_sha256_published": true,
+          "path": "bins/frpc-mipsle",
+          "old_sha256": "7decd61b1b20ea0d522e5944a8082766001fa6de38a0ef0914aaaa9e185e3e98",
+          "new_sha256": "76853d20b823bfa5ed136ffa5f1f5e639f13c7e6b3e033596c8bd099a224f351",
+          "elf_sha256": "76853d20b823bfa5ed136ffa5f1f5e639f13c7e6b3e033596c8bd099a224f351",
+          "static_elf": true,
+          "authentication": "GitHub Release digest + frp_sha256_checksums.txt"
+        }
+      ],
+      "ipks": {
+        "arm64": {
+          "filename": "plugin-frpc-arm64-v1.2.1-Build202612161430.ipk",
+          "sha256": "336fe5c670695f799dff780682e1dfda6381c7621f4d94927051b1ee6005285a",
+          "html_sha256": "fd2282db537d34b45d999e295eda6acdedc1298dc17dbe0fed7541c9f3b34918"
+        },
+        "mipsle": {
+          "filename": "plugin-frpc-mipsle-v1.2.1-Build202612161430.ipk",
+          "sha256": "625608b212b59bc0e66f280c5e4623576728f295a911957c2e8ff1cfe5c86f52",
+          "html_sha256": "fd2282db537d34b45d999e295eda6acdedc1298dc17dbe0fed7541c9f3b34918"
+        },
+        "x86_64": {
+          "filename": "plugin-frpc-x86_64-v1.2.1-Build202612161430.ipk",
+          "sha256": "5a6483e1fbf7b24f5f3b048a755502851395268402bd1e71c54dacf3540db047",
+          "html_sha256": "fd2282db537d34b45d999e295eda6acdedc1298dc17dbe0fed7541c9f3b34918"
+        }
+      }
+    },
+    "frps": {
+      "old_package": "1.2.0",
+      "new_package": "1.2.1",
+      "previous_core": "0.62.1",
+      "core": "0.72.1",
+      "upstream_stable": "0.72.1",
+      "core_changed": true,
+      "notes": "修复版本显示，移除预置通用管理口令和示例配置。初次使用需上传自己的配置。停用不清除配置，启动不重写配置。移除管理界面的配置下载和口令回传。",
+      "source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+      "supporting_links": [],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+          "asset": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_amd64.tar.gz",
+          "archive_sha256": "2cd1ea94ad059d457d52a74a5346fa7807ed196187405e834f5547df20ee4394",
+          "github_sha256_published": true,
+          "path": "bins/frps-x86_64",
+          "old_sha256": "5bdb39c881f28230aaa58c3f1b5d998b55bc9b7d6161ae16b5bad6769dbe3b8b",
+          "new_sha256": "4425ffb87f83df852340b1f8857415d9e9cbbd130770982852440e9193b791bd",
+          "elf_sha256": "4425ffb87f83df852340b1f8857415d9e9cbbd130770982852440e9193b791bd",
+          "static_elf": true,
+          "authentication": "GitHub Release digest + frp_sha256_checksums.txt"
+        },
+        {
+          "arch": "arm64",
+          "version_source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+          "asset": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_arm64.tar.gz",
+          "archive_sha256": "3e871c34999cc25a20078fe3ccd3e58c6bdd339abe7a07320c5431cb08f0ce2d",
+          "github_sha256_published": true,
+          "path": "bins/frps-arm64",
+          "old_sha256": "d632466eb6e868840d702f373839ef3dd1dee77f19166dc325c6b5334b9a0353",
+          "new_sha256": "2bec3205d526e5f42f6cbce055c9803ce1f89cdf1463ab616043cbe82cbb5db7",
+          "elf_sha256": "2bec3205d526e5f42f6cbce055c9803ce1f89cdf1463ab616043cbe82cbb5db7",
+          "static_elf": true,
+          "authentication": "GitHub Release digest + frp_sha256_checksums.txt"
+        },
+        {
+          "arch": "mipsle",
+          "version_source": "https://github.com/fatedier/frp/releases/tag/v0.72.1",
+          "asset": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_mipsle.tar.gz",
+          "archive_sha256": "9633b3d3ba19b3af62315d722ffbd27d0b8284e6fc83c7c5b19676784379d716",
+          "github_sha256_published": true,
+          "path": "bins/frps-mipsle",
+          "old_sha256": "d5359bbb5e092b28cd23ee51d349abf1e07d03b9043df85c82aecfbb52b3abac",
+          "new_sha256": "e9661b3324cc36d130eea98e0d19314ce5b48d2553574254d2659417d80a6871",
+          "elf_sha256": "e9661b3324cc36d130eea98e0d19314ce5b48d2553574254d2659417d80a6871",
+          "static_elf": true,
+          "authentication": "GitHub Release digest + frp_sha256_checksums.txt"
+        }
+      ],
+      "ipks": {
+        "arm64": {
+          "filename": "plugin-frps-arm64-v1.2.1-Build202612161430.ipk",
+          "sha256": "8d246f9f64f3539eaea828b6aab0a976c25d346f1b96c2d125db3ecf48688cc9",
+          "html_sha256": "0a1320025f99cef0f628865f69a3f6f854cf230aa30188caac88f21f59bb6c80"
+        },
+        "mipsle": {
+          "filename": "plugin-frps-mipsle-v1.2.1-Build202612161430.ipk",
+          "sha256": "06206a53687e223b3ce5d759d2603eccd06d214c2016277badb5ad49baacbc66",
+          "html_sha256": "0a1320025f99cef0f628865f69a3f6f854cf230aa30188caac88f21f59bb6c80"
+        },
+        "x86_64": {
+          "filename": "plugin-frps-x86_64-v1.2.1-Build202612161430.ipk",
+          "sha256": "88b63b8955cd7b54197c79dc8867465aa5fc4232d20ac0dad0f1c85751dd618c",
+          "html_sha256": "0a1320025f99cef0f628865f69a3f6f854cf230aa30188caac88f21f59bb6c80"
+        }
+      }
+    },
+    "npc": {
+      "old_package": "1.1.9",
+      "new_package": "1.2.1",
+      "previous_core": "x86_64 ehang-io 0.26.10, arm64/mipsle yisier 0.26.25",
+      "core": "0.26.41",
+      "upstream_stable": "0.26.41",
+      "core_changed": true,
+      "notes": "统一切换到原仓库另两种架构使用的维护分支 yisier/nps，同版本客户端和服务端配套发布。",
+      "source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+      "supporting_links": [
+        "https://github.com/ehang-io/nps/releases/tag/v0.26.10",
+        "https://github.com/yisier/nps/releases/tag/v0.26.41"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+          "asset": "https://github.com/yisier/nps/releases/download/v0.26.41/linux_amd64_client.tar.gz",
+          "archive_sha256": "37e73732bc3437bd0f99e526a668180d9c981752f89bbcce98589b6c1cacb750",
+          "github_sha256_published": true,
+          "path": "bins/npc-x86_64",
+          "old_sha256": "4714e8ad9c625070ca0a151ffc98d87d8e5da7c8ef42037ca5f43baede6cfac1",
+          "new_sha256": "500a3371a9418c816c3af1075821bf8f7f4c17c3973a3ced95ece829a533ca77",
+          "elf_sha256": "500a3371a9418c816c3af1075821bf8f7f4c17c3973a3ced95ece829a533ca77",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        },
+        {
+          "arch": "arm64",
+          "version_source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+          "asset": "https://github.com/yisier/nps/releases/download/v0.26.41/linux_arm64_client.tar.gz",
+          "archive_sha256": "887f80083384a1210367e7cdf8fb1f95f255e85919c4f7e5c0a430219a56c0e5",
+          "github_sha256_published": true,
+          "path": "bins/npc-arm64",
+          "old_sha256": "984e1ac885c67f9ebe9ec43adaec68cf0d0e517fcda96ddfb11c426bbd75416f",
+          "new_sha256": "2500045d24a7042db1ec0a4faf9bf4da8106e2c61fff66ef80460e18fc6f45d7",
+          "elf_sha256": "2500045d24a7042db1ec0a4faf9bf4da8106e2c61fff66ef80460e18fc6f45d7",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        },
+        {
+          "arch": "mipsle",
+          "version_source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+          "asset": "https://github.com/yisier/nps/releases/download/v0.26.41/linux_mipsle_client.tar.gz",
+          "archive_sha256": "99380d37b2c48455966acc2a4608dfa1638522119145b32ef84581a1aadf4847",
+          "github_sha256_published": true,
+          "path": "bins/npc-mipsle",
+          "old_sha256": "4237fb53564219440afa4d0dceed0d067eaad859cf876817a525d72d727e28f8",
+          "new_sha256": "cae5967d7c08467572cd5cfc91706804c8f27ea55bd3af1957be3bd4bc106df6",
+          "elf_sha256": "cae5967d7c08467572cd5cfc91706804c8f27ea55bd3af1957be3bd4bc106df6",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        }
+      ],
+      "ipks": {
+        "arm64": {
+          "filename": "plugin-npc-arm64-v1.2.1-Build202612161430.ipk",
+          "sha256": "19e1cdaf254ec95d0fbbb0eb01441069300fe507e98f6cba894127e5d3ae78f7",
+          "html_sha256": "2d295f46b6bf73550aced1b55764bd54a2a10f16e627708f26ca972616bbe24e"
+        },
+        "mipsle": {
+          "filename": "plugin-npc-mipsle-v1.2.1-Build202612161430.ipk",
+          "sha256": "cbdc14ca9c16efe6b17c93223c9192f4576bfc8cd96b0446f91005c627e5fb46",
+          "html_sha256": "2d295f46b6bf73550aced1b55764bd54a2a10f16e627708f26ca972616bbe24e"
+        },
+        "x86_64": {
+          "filename": "plugin-npc-x86_64-v1.2.1-Build202612161430.ipk",
+          "sha256": "04df4db86b7a06eef2adbd44f025cb931b4e92bbafcd581f0c1d74d36e89cfea",
+          "html_sha256": "2d295f46b6bf73550aced1b55764bd54a2a10f16e627708f26ca972616bbe24e"
+        }
+      }
+    },
+    "nps": {
+      "old_package": "1.2.0",
+      "new_package": "1.2.1",
+      "previous_core": "x86_64 ehang-io 0.26.10, arm64/mipsle yisier 0.26.25",
+      "core": "0.26.41",
+      "upstream_stable": "0.26.41",
+      "core_changed": true,
+      "notes": "yisier/nps 自带嵌入式网页。移除历史预设管理口令、私钥及证书文件。新装需先设置管理账户和本机内网管理地址，再手动启动。停用不清除持久配置，管理页面不回传口令。另用临时模拟配置验证保存、保留扩展、无效输入回滚、权限及禁用默认全网管理绑定。",
+      "source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+      "supporting_links": [
+        "https://github.com/yisier/nps/blob/v0.26.41/web/embed.go",
+        "https://github.com/yisier/nps/blob/v0.26.41/cmd/nps/nps.go"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+          "asset": "https://github.com/yisier/nps/releases/download/v0.26.41/linux_amd64_server.tar.gz",
+          "archive_sha256": "607a978c9d72f971cad386d7b63c1f0517b97ce97029cbd78ad633e14b6144ca",
+          "github_sha256_published": true,
+          "path": "bins/nps-x86_64",
+          "old_sha256": "74fe73c56ed7300b8ac739001ae122e0dcd8417f6917a9c2716cb60018754f2c",
+          "new_sha256": "a1e28c4e23daff9978ec8d87c88c515d52ca4608dbe0654bd60aaa53396fcacd",
+          "elf_sha256": "a1e28c4e23daff9978ec8d87c88c515d52ca4608dbe0654bd60aaa53396fcacd",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        },
+        {
+          "arch": "arm64",
+          "version_source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+          "asset": "https://github.com/yisier/nps/releases/download/v0.26.41/linux_arm64_server.tar.gz",
+          "archive_sha256": "fadea6ec7b57e54ba05320b07b993d1052dc12d033820ff3d6e0907ee0d4c595",
+          "github_sha256_published": true,
+          "path": "bins/nps-arm64",
+          "old_sha256": "cb308e7781277d7a564d369ffe46f539e6b8179c3b03ec9b968b9cbec36deee8",
+          "new_sha256": "5adb01ce206efcfba64d357dc3e91681c0e00a66cc1cfb376fa7c1dff13e8199",
+          "elf_sha256": "5adb01ce206efcfba64d357dc3e91681c0e00a66cc1cfb376fa7c1dff13e8199",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        },
+        {
+          "arch": "mipsle",
+          "version_source": "https://github.com/yisier/nps/releases/tag/v0.26.41",
+          "asset": "https://github.com/yisier/nps/releases/download/v0.26.41/linux_mipsle_server.tar.gz",
+          "archive_sha256": "3cfddfa439bb7af2497db6b8dbc51ae0e192927b9111fab948a5fa48ec5fb9ff",
+          "github_sha256_published": true,
+          "path": "bins/nps-mipsle",
+          "old_sha256": "c2e4a9959acbbed45a000d2096856c3291340558ab1b1304cb2fac10899bf91a",
+          "new_sha256": "e40fe630d12815e07dc3f8b788a4137bd13d25adc5b15c4180f3124ba8ef5e0c",
+          "elf_sha256": "e40fe630d12815e07dc3f8b788a4137bd13d25adc5b15c4180f3124ba8ef5e0c",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        }
+      ],
+      "ipks": {
+        "arm64": {
+          "filename": "plugin-nps-arm64-v1.2.1-Build202612161430.ipk",
+          "sha256": "d2956832c3ca5a5298a58dac57c1065a4c9f8440825ca1efb958307e1ca040ed",
+          "html_sha256": "94bfdb7e1040f1453d979bbc8818492a9a2b1157c81503a01e268d23ac1b2d5c"
+        },
+        "mipsle": {
+          "filename": "plugin-nps-mipsle-v1.2.1-Build202612161430.ipk",
+          "sha256": "e156b18aed7c2e418a3a507df72d7168e7750f629e974341b012e8142e565b61",
+          "html_sha256": "94bfdb7e1040f1453d979bbc8818492a9a2b1157c81503a01e268d23ac1b2d5c"
+        },
+        "x86_64": {
+          "filename": "plugin-nps-x86_64-v1.2.1-Build202612161430.ipk",
+          "sha256": "c61f383f22f79ad94e8e117d53f6f42eaf3f3eaed009702f2d57b196a7786e52",
+          "html_sha256": "94bfdb7e1040f1453d979bbc8818492a9a2b1157c81503a01e268d23ac1b2d5c"
+        }
+      }
+    },
+    "openp2p": {
+      "old_package": "3.25.11.1",
+      "new_package": "3.25.12",
+      "previous_core": "3.25.11",
+      "core": "3.25.11",
+      "upstream_stable": "3.25.11",
+      "core_changed": false,
+      "notes": "核心与最新官方版本逐字节相同。插件版本号调整为三段，以兼容 iKuai 4.0.318。",
+      "source": "https://github.com/openp2p-cn/openp2p/releases/tag/v3.25.11",
+      "supporting_links": [],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/openp2p-cn/openp2p/releases/tag/v3.25.11",
+          "asset": "https://github.com/openp2p-cn/openp2p/releases/download/v3.25.11/openp2p-3.25.11.linux-amd64.tar.gz",
+          "archive_sha256": "cd53825feba1ee489f2046427178c76b1ba6fc71a7cc32f3700f2ddeeb4d9e36",
+          "github_sha256_published": true,
+          "path": "bin/openp2p",
+          "old_sha256": "6fbd7772e8a82299ba77bf3505de2ebc6b8be8ff9083eb3197101bb5fbba4b44",
+          "new_sha256": "6fbd7772e8a82299ba77bf3505de2ebc6b8be8ff9083eb3197101bb5fbba4b44",
+          "elf_sha256": "6fbd7772e8a82299ba77bf3505de2ebc6b8be8ff9083eb3197101bb5fbba4b44",
+          "static_elf": true,
+          "authentication": "GitHub Release digest"
+        }
+      ],
+      "ipks": {
+        "x86_64": {
+          "filename": "plugin-openp2p-x86_64-v3.25.12-Build202612161430.ipk",
+          "sha256": "7c25ff2f40c477ad29cb7361f0307892e0b77ee4c9ccb1e5cfd1a09744241758",
+          "html_sha256": "f9f9f681ba67a3caead703cfc3b14c285e712798aaa2a9af7f1793d0e992c5a1"
+        }
+      }
+    },
+    "tailscale": {
+      "old_package": "1.98.3",
+      "new_package": "1.106.6",
+      "previous_core": "1.98.3",
+      "core": "1.106.6",
+      "upstream_stable": "1.106.6",
+      "core_changed": true,
+      "notes": "Tailscale 官方稳定版静态包内的客户端和守护进程同时更新，使用官方 .sha256 文件核对。",
+      "source": "https://pkgs.tailscale.com/stable/",
+      "supporting_links": [
+        "https://github.com/tailscale/tailscale/releases/tag/v1.106.6",
+        "https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz.sha256"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://pkgs.tailscale.com/stable/",
+          "asset": "https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz",
+          "archive_sha256": "c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7",
+          "github_sha256_published": false,
+          "path": "bin/tailscale",
+          "old_sha256": "363cbd8512db2ea886ef6c3f05b4378568dd66f81782ca5a22e1f0f268ab0101",
+          "new_sha256": "874b57e573419c8500963bdb58e8e32b4da6bceb5495b1bd1e2bc05ee33d5db5",
+          "elf_sha256": "874b57e573419c8500963bdb58e8e32b4da6bceb5495b1bd1e2bc05ee33d5db5",
+          "static_elf": true,
+          "authentication": "官方 HTTPS .sha256"
+        },
+        {
+          "arch": "x86_64",
+          "version_source": "https://pkgs.tailscale.com/stable/",
+          "asset": "https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz",
+          "archive_sha256": "c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7",
+          "github_sha256_published": false,
+          "path": "bin/tailscaled",
+          "old_sha256": "31f8c164c85932f9c9313eb6588afbee802ab674745012d83e78d50880477074",
+          "new_sha256": "a1c0b6a83d5647bffb94b02f9a2532f19f82f7df47e728ba5242fb134efd21a5",
+          "elf_sha256": "a1c0b6a83d5647bffb94b02f9a2532f19f82f7df47e728ba5242fb134efd21a5",
+          "static_elf": true,
+          "authentication": "官方 HTTPS .sha256"
+        }
+      ],
+      "ipks": {
+        "x86_64": {
+          "filename": "plugin-tailscale-x86_64-v1.106.6-Build202612161430.ipk",
+          "sha256": "d454995150f62e558684eaf851d100eb81fd1996bed35e1a0f4b22125cc5cfa2",
+          "html_sha256": "a83550f84405c685f010d682a383dfa4bc662d121a7b521bc9e2b280b36c0e80"
+        }
+      }
+    },
+    "vnt": {
+      "old_package": "1.2.7",
+      "new_package": "1.2.16",
+      "previous_core": "x86_64 1.2.14, arm64 1.2.12, mipsle 1.2.13",
+      "core": "1.2.16",
+      "upstream_stable": "2.0.13",
+      "core_changed": true,
+      "notes": "保留 1.x 配置与协议，采用此分支最新非预发布版。2.0.13 与 1.x 不互通。1.2.17 是预发布版。移除表单中预填的令牌。",
+      "source": "https://github.com/vnt-dev/vnt/releases/tag/v1.2.16",
+      "supporting_links": [
+        "https://github.com/vnt-dev/vnt/blob/v2.0.13/README.md",
+        "https://github.com/vnt-dev/vnt/releases/tag/v1.2.17"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/vnt-dev/vnt/releases/tag/v1.2.16",
+          "asset": "https://github.com/vnt-dev/vnt/releases/download/v1.2.16/vnt-x86_64-unknown-linux-musl-v1.2.16.tar.gz",
+          "archive_sha256": "07c4bed936fb582dd77693b8b2092fbd6e31da7cb704a59990988db752cb012a",
+          "github_sha256_published": false,
+          "path": "bins/vnt-cli-x86_64",
+          "old_sha256": "85b79c3e6418ef66acd93cf80af5382b28e21e5ac56704e4b4259029fcd3526f",
+          "new_sha256": "274030cf35e353b93952da654039214fd260896938bbba03329b5d43f0ddce47",
+          "elf_sha256": "274030cf35e353b93952da654039214fd260896938bbba03329b5d43f0ddce47",
+          "static_elf": true,
+          "authentication": "官方 HTTPS 发布附件与 GitHub 标注大小一致，旧附件未提供官方 SHA-256。记录本地指纹。"
+        },
+        {
+          "arch": "arm64",
+          "version_source": "https://github.com/vnt-dev/vnt/releases/tag/v1.2.16",
+          "asset": "https://github.com/vnt-dev/vnt/releases/download/v1.2.16/vnt-aarch64-unknown-linux-musl-v1.2.16.tar.gz",
+          "archive_sha256": "66f717b420c722daecbb5624187c09b2ad9642b2442d45d65be3906a31e1a687",
+          "github_sha256_published": false,
+          "path": "bins/vnt-cli-arm64",
+          "old_sha256": "5c2f94686ff2710f57d4aaa19c1a9d6e325950da3ec8fea0d112c0e62657e291",
+          "new_sha256": "dc52c094b956901a31f31d5dbade80c909d1b1ae8dc88a9430693aa43a4cd4c9",
+          "elf_sha256": "dc52c094b956901a31f31d5dbade80c909d1b1ae8dc88a9430693aa43a4cd4c9",
+          "static_elf": true,
+          "authentication": "官方 HTTPS 发布附件与 GitHub 标注大小一致，旧附件未提供官方 SHA-256。记录本地指纹。"
+        },
+        {
+          "arch": "mipsle",
+          "version_source": "https://github.com/vnt-dev/vnt/releases/tag/v1.2.16",
+          "asset": "https://github.com/vnt-dev/vnt/releases/download/v1.2.16/vnt-mipsel-unknown-linux-musl-v1.2.16.tar.gz",
+          "archive_sha256": "c14f26b5088716de0c6a6310d206622c7364fdebae48941e884cd92f391c369c",
+          "github_sha256_published": false,
+          "path": "bins/vnt-cli-mipsle",
+          "old_sha256": "afe5d005d1485f7d3f5ff0770a3a229c25ebc6c1ba15d45a8d6768b0304743f1",
+          "new_sha256": "368a7dc991e146817033e787d364255f134610aa3c6ab4e4803770c7a7433829",
+          "elf_sha256": "368a7dc991e146817033e787d364255f134610aa3c6ab4e4803770c7a7433829",
+          "static_elf": true,
+          "authentication": "官方 HTTPS 发布附件与 GitHub 标注大小一致，旧附件未提供官方 SHA-256。记录本地指纹。"
+        }
+      ],
+      "ipks": {
+        "arm64": {
+          "filename": "plugin-vnt-arm64-v1.2.16-Build202612161430.ipk",
+          "sha256": "ccdb274e8d92b1bc8f3db29e2e43e58db14d299a12aa1d7984c616b068c74b14",
+          "html_sha256": "5647bb71c426fdc2cce772ae38b5d5e85ede8502cc9477e917314bffe6d71212"
+        },
+        "mipsle": {
+          "filename": "plugin-vnt-mipsle-v1.2.16-Build202612161430.ipk",
+          "sha256": "35237c7a792dac3d4b91e0e876ad4a9f72c0dbc2935298b3541503caf7eb0fc2",
+          "html_sha256": "5647bb71c426fdc2cce772ae38b5d5e85ede8502cc9477e917314bffe6d71212"
+        },
+        "x86_64": {
+          "filename": "plugin-vnt-x86_64-v1.2.16-Build202612161430.ipk",
+          "sha256": "e6afe17b248eeea053e2d7d3b82d3064b6735b37cbb88f5057487ea00c0f3a08",
+          "html_sha256": "5647bb71c426fdc2cce772ae38b5d5e85ede8502cc9477e917314bffe6d71212"
+        }
+      }
+    },
+    "vnts": {
+      "old_package": "1.0.2",
+      "new_package": "1.2.12",
+      "previous_core": "1.2.12",
+      "core": "1.2.12",
+      "upstream_stable": "2.0.9",
+      "core_changed": false,
+      "notes": "现有三个压缩包和 1.x 兼容分支稳定版逐字节相同。2.0.9 与 1.x 不互通。2.0.10 是预发布版。去除固定初始管理口令。首次保存需要用户提供管理账号与密码，修改留空保留已有密码。已用临时模拟数据验证字段读写、无效输入回滚和文件权限。",
+      "source": "https://github.com/vnt-dev/vnts/releases/tag/v1.2.12",
+      "supporting_links": [
+        "https://github.com/vnt-dev/vnts/releases/tag/v2.0.9",
+        "https://github.com/vnt-dev/vnts/releases/tag/v2.0.10"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/vnt-dev/vnts/releases/tag/v1.2.12",
+          "asset": "https://github.com/vnt-dev/vnts/releases/download/v1.2.12/vnts-x86_64-unknown-linux-musl-v1.2.12.tar.gz",
+          "archive_sha256": "5a44eed7340d8517a1850110da0a750da1e5f14ff497ec8e11e54cb646143b45",
+          "github_sha256_published": false,
+          "path": "bins/vnts-x86_64.tar.gz",
+          "old_sha256": "5a44eed7340d8517a1850110da0a750da1e5f14ff497ec8e11e54cb646143b45",
+          "new_sha256": "5a44eed7340d8517a1850110da0a750da1e5f14ff497ec8e11e54cb646143b45",
+          "elf_sha256": "fa237bf003349aad5e35fc18d0616a064f41599c08482d3a37ffb1ba379ab458",
+          "static_elf": true,
+          "authentication": "官方 HTTPS 发布附件与 GitHub 标注大小一致，旧附件未提供官方 SHA-256。记录本地指纹。"
+        },
+        {
+          "arch": "arm64",
+          "version_source": "https://github.com/vnt-dev/vnts/releases/tag/v1.2.12",
+          "asset": "https://github.com/vnt-dev/vnts/releases/download/v1.2.12/vnts-aarch64-unknown-linux-musl-v1.2.12.tar.gz",
+          "archive_sha256": "bb6023c114c808435258e2f9f5f2c1f5e4f73df994f42e0cd301cf39df4c45c9",
+          "github_sha256_published": false,
+          "path": "bins/vnts-arm64.tar.gz",
+          "old_sha256": "bb6023c114c808435258e2f9f5f2c1f5e4f73df994f42e0cd301cf39df4c45c9",
+          "new_sha256": "bb6023c114c808435258e2f9f5f2c1f5e4f73df994f42e0cd301cf39df4c45c9",
+          "elf_sha256": "b92fc394401fffaf9010e0e78b0e6cbc7ec2bdbdf8c2b929eedc0b6f6b21b182",
+          "static_elf": true,
+          "authentication": "官方 HTTPS 发布附件与 GitHub 标注大小一致，旧附件未提供官方 SHA-256。记录本地指纹。"
+        },
+        {
+          "arch": "mipsle",
+          "version_source": "https://github.com/vnt-dev/vnts/releases/tag/v1.2.12",
+          "asset": "https://github.com/vnt-dev/vnts/releases/download/v1.2.12/vnts-mipsel-unknown-linux-musl-v1.2.12.tar.gz",
+          "archive_sha256": "ad1e065f5bb26339d9dc54ac9e1289495a68a5019813e2b71b2f42ce5fec03ad",
+          "github_sha256_published": false,
+          "path": "bins/vnts-mipsle.tar.gz",
+          "old_sha256": "ad1e065f5bb26339d9dc54ac9e1289495a68a5019813e2b71b2f42ce5fec03ad",
+          "new_sha256": "ad1e065f5bb26339d9dc54ac9e1289495a68a5019813e2b71b2f42ce5fec03ad",
+          "elf_sha256": "e2f8a41790b014305d613f7314073a5ea3859c2e7ac88f5711692813c162e414",
+          "static_elf": true,
+          "authentication": "官方 HTTPS 发布附件与 GitHub 标注大小一致，旧附件未提供官方 SHA-256。记录本地指纹。"
+        }
+      ],
+      "ipks": {
+        "arm64": {
+          "filename": "plugin-vnts-arm64-v1.2.12-Build202612161430.ipk",
+          "sha256": "add23de85bc720a9d0eab5eaea3888799cbd2e2f424a4f6ca232ac2bfb2aca8d",
+          "html_sha256": "6b5af029c8b6a1659ad345c64aa12c9311d0cf984807ad0b9fb2a563958ad88f"
+        },
+        "mipsle": {
+          "filename": "plugin-vnts-mipsle-v1.2.12-Build202612161430.ipk",
+          "sha256": "5b565fb61d9ce0c79752cde4f4a1b68e9803e38224ebc0b65727a3b1bb1f7d32",
+          "html_sha256": "6b5af029c8b6a1659ad345c64aa12c9311d0cf984807ad0b9fb2a563958ad88f"
+        },
+        "x86_64": {
+          "filename": "plugin-vnts-x86_64-v1.2.12-Build202612161430.ipk",
+          "sha256": "c1b1654434440fd7937c6adc7343042efba3919d45c466cd4cf6eb08ed19e8c6",
+          "html_sha256": "6b5af029c8b6a1659ad345c64aa12c9311d0cf984807ad0b9fb2a563958ad88f"
+        }
+      }
+    },
+    "zerotier": {
+      "old_package": "1.1.9",
+      "new_package": "1.16.2",
+      "previous_core": null,
+      "core": "1.16.2",
+      "upstream_stable": "1.16.2",
+      "core_changed": true,
+      "notes": "从官方 1.16.2 提交交叉编译适用于无 glibc 路由器的静态 Linux x86_64 musl 客户端。编译器为 Zig 0.14.1。无附加控制器和 Rust SSO。编译说明、LLVM 19 所需的函数属性修订及许可见 build_zero.py 与 bin/NOTICE.txt。旧核心版本未确认。",
+      "source": "https://github.com/zerotier/ZeroTierOne/releases/tag/1.16.2",
+      "supporting_links": [
+        "https://github.com/zerotier/ZeroTierOne/tree/fe29cd88886e4f58547ba7f740b2d73eb49ab222"
+      ],
+      "artifacts": [
+        {
+          "arch": "x86_64",
+          "version_source": "https://github.com/zerotier/ZeroTierOne/releases/tag/1.16.2",
+          "revision": "fe29cd88886e4f58547ba7f740b2d73eb49ab222",
+          "path": "bin/zerotier-one",
+          "static_elf": true,
+          "old_sha256": "a150437c9747e99988459997f69aedc9274b755b3dee00727d251c43327daddf",
+          "new_sha256": "23a15693e1ede7aedcb8de64ee1a49dbbd38239e9ed97cb72c7f102a8a04deda",
+          "elf_sha256": "23a15693e1ede7aedcb8de64ee1a49dbbd38239e9ed97cb72c7f102a8a04deda"
+        }
+      ],
+      "ipks": {
+        "x86_64": {
+          "filename": "plugin-zerotier-x86_64-v1.16.2-Build202612161430.ipk",
+          "sha256": "5b6f73b18adab41ee2ea85ceffc50c3675ce01f788e83be1612eddd2a16551a7",
+          "html_sha256": "6e82e59a99bb24e8107b21973f6c34c581ee526226c1e51c0c09e6682c90a856"
+        }
+      }
+    }
+  },
+  "packaged_defaults_review": "逐项检查各插件打包内容及 VNTS 嵌套归档。未发现另行捆绑的通用管理口令、私钥文件或真实用户配置。对第三方官方二进制仅作来源、摘要和格式核验。"
+}

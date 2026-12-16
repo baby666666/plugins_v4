@@ -1,0 +1,1331 @@
+{
+  "firmware": "4.0.318",
+  "architecture": "x86_64",
+  "environment": "isolated QEMU guest",
+  "scope": [
+    "Native IPK upload, installation, package digest and plugin list verification.",
+    "Native management iframe rendering in Chromium, read-only plugin status request, 390px initial viewport check.",
+    "Uninstall and verify plugin removal from registry and page.",
+    "Per-package, read-only version probes where indicated. Versions of included or system tools can differ from the plugin release.",
+    "Native offline-mirror tests use a temporary source listening inside each guest on loopback only.",
+    "Docker tested idle on a temporary guest-only ext4 loop volume. Native save, start, Docker info (overlay2 with zero containers and zero images), stop and unmount. No registry requests or container workloads."
+  ],
+  "limits": [
+    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or migration from old plugin state tested.",
+    "Initial layout measurements do not cover other widths, interactive dialogs or live data views.",
+    "No containers or images started. Ttyd is read-only on this build. No non-x86_64 architectures tested."
+  ],
+  "plugins_json_sha256": "b54dd0cd53c930baf9b84674ac5a6d8984e4d8ac7892701f81640378994704c6",
+  "img_tar_gz_sha256": "367f4c2228db659e271f15ae193848b23437d73955a998ae2db99bc9f149168a",
+  "expected_per_id": 29,
+  "targets": {
+    "10001": {
+      "firmware_sha256": "86a80fa8efcbe2015314e25e5693130eebfc70ff1a7cd22ca6a34e92d27a99cc",
+      "image_sha256": "b5c2b01041ff52dd072ef9a7f24b3a18b5d5815066268f23d8054f88db0217aa",
+      "native_market": {
+        "passed": true,
+        "count": 29,
+        "icons": 29,
+        "syslog_installed": true,
+        "syslog_uninstalled": true,
+        "restored": true,
+        "sample_ipk_sha256": "5c786a4018e6a4d71df79c2b39317155785cafbf13540cdfe4dd8005742255eb"
+      },
+      "passed_count": 29,
+      "cli_checked_count": 12,
+      "fit_390px_count": 29,
+      "plugins": [
+        {
+          "name": "Ttyd",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "fd61d9c0b3f511da9f2bc76798a849ed61308b61c438467b9882b30f733ed9c8",
+          "filename": "plugin-Ttyd-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "adguard",
+          "version": "2.0.3",
+          "build": "202612161430",
+          "sha256": "beec23c7e50042891f5c6fb2f9f600b05f590e08f3806a30a151ca92b99c3a5f",
+          "filename": "plugin-adguard-x86_64-v2.0.3-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.0.2"
+          }
+        },
+        {
+          "name": "alist",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "6c3383e5bfcebb189df76e19f049cea68eaa0710b4d6a2f61f045eea1e194ea6",
+          "filename": "plugin-alist-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "3.69.0",
+            "runtime_ok": true
+          }
+        },
+        {
+          "name": "clash",
+          "version": "2.1.2",
+          "build": "202612161430",
+          "sha256": "e868f18224617c9a4377e762d7d8e553b9e725b3c44f697f096b409b67c4ce6c",
+          "filename": "plugin-clash-x86_64-v2.1.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "ddnstod",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "455fd0ed9cfabf83f40b5acb7aa8a7f6374d9a6a7f4706ec02fd7889a4094f67",
+          "filename": "plugin-ddnstod-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "4.2.9"
+          }
+        },
+        {
+          "name": "docker",
+          "version": "1.1.23",
+          "build": "202612161430",
+          "sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
+          "filename": "plugin-docker-x86_64-v1.1.23-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "29.10.2",
+            "dockerd_status": true,
+            "validate_config": true,
+            "docker_path": true
+          },
+          "idle_docker_test": {
+            "disk": "ext4",
+            "selectable": true,
+            "enabled": true,
+            "disk_saved": true,
+            "info": true,
+            "overlay2_empty": true,
+            "dedicated_disk": true,
+            "native_status": true,
+            "native_stopped": true,
+            "stopped_and_unmounted": true,
+            "passed": true,
+            "mirror_setting": "loopback test URL",
+            "loopback_mirror_saved": true
+          }
+        },
+        {
+          "name": "frpc",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "5a6483e1fbf7b24f5f3b048a755502851395268402bd1e71c54dacf3540db047",
+          "filename": "plugin-frpc-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "0.72.1"
+          }
+        },
+        {
+          "name": "frps",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "88b63b8955cd7b54197c79dc8867465aa5fc4232d20ac0dad0f1c85751dd618c",
+          "filename": "plugin-frps-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "0.72.1"
+          }
+        },
+        {
+          "name": "gecoos",
+          "version": "2.0.2",
+          "build": "202612161430",
+          "sha256": "29454b5f3b7190d132c386855d920b50860b67e9a5de7ad432ac166d93199b9f",
+          "filename": "plugin-gecoos-x86_64-v2.0.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "linkease",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "9640a861ac54d70df972b7123a417088b5e3d5e542878d56ac648d293acfd052",
+          "filename": "plugin-linkease-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "lucky",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "e0c7b10c585f0ea04184d24443cfdecc01e7facb40f48d506284209d6290543c",
+          "filename": "plugin-lucky-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "msd_lite",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "96af4f7149e286a8ecbfb68c38c23357e5bff9b71bfbebb7fab86084fae23e1d",
+          "filename": "plugin-msd_lite-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "npc",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "04df4db86b7a06eef2adbd44f025cb931b4e92bbafcd581f0c1d74d36e89cfea",
+          "filename": "plugin-npc-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "nps",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "c61f383f22f79ad94e8e117d53f6f42eaf3f3eaed009702f2d57b196a7786e52",
+          "filename": "plugin-nps-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "openp2p",
+          "version": "3.25.12",
+          "build": "202612161430",
+          "sha256": "7c25ff2f40c477ad29cb7361f0307892e0b77ee4c9ccb1e5cfd1a09744241758",
+          "filename": "plugin-openp2p-x86_64-v3.25.12-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "pppoe_scan",
+          "version": "1.0.1",
+          "build": "202612161430",
+          "sha256": "50e454969a8c19c13b1022c95a880767cdf8cbdfa9fb43d6cd1b582d75d1d20d",
+          "filename": "plugin-pppoe_scan-x86_64-v1.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "smartdns",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "9291516d5c02d3a516333bc5b8c344d73171413a50ebabb245a4e32cc269ff5d",
+          "filename": "plugin-smartdns-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "2026.11.20"
+          }
+        },
+        {
+          "name": "socat",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "73d3111455efff0cd5f624c58521ebac73fa703d0f11c82d7f3725ac3be92492",
+          "filename": "plugin-socat-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.7.3.4",
+            "scope": "system executable"
+          }
+        },
+        {
+          "name": "socks5",
+          "version": "4.2.2",
+          "build": "202612161430",
+          "sha256": "50b7e96e3c274dc7409800412b5b3d7123ee82aa4ebcd7974c4db4adb5809316",
+          "filename": "plugin-socks5-x86_64-v4.2.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "extapi",
+          "version": "1.0.2",
+          "build": "202612161430",
+          "sha256": "409baf29fdb76e14922146a8b5e03ef129633ded810f2bef556f848968858e42",
+          "filename": "plugin-extapi-v1.0.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "syslog",
+          "version": "1.0.2",
+          "build": "202612161430",
+          "sha256": "5c786a4018e6a4d71df79c2b39317155785cafbf13540cdfe4dd8005742255eb",
+          "filename": "plugin-syslog-v1.0.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "tailscale",
+          "version": "1.106.6",
+          "build": "202612161430",
+          "sha256": "d454995150f62e558684eaf851d100eb81fd1996bed35e1a0f4b22125cc5cfa2",
+          "filename": "plugin-tailscale-x86_64-v1.106.6-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.106.6"
+          }
+        },
+        {
+          "name": "uu",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "1453e4155e66fb77d22a517ece1cbeb3c359165e1a9fa5397817081c7ee9101c",
+          "filename": "plugin-uu-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "vidblock",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "b3ec6c0618847d99db73b13461ef488b9d85952a2bbc972eecd4ba52127dc5b1",
+          "filename": "plugin-vidblock-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "vlmcsd",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "ec65dbd16dd0aa98ec617f321219bfa7c3febd70c1d9fa59c7c1799612889d9e",
+          "filename": "plugin-vlmcsd-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "vnt",
+          "version": "1.2.16",
+          "build": "202612161430",
+          "sha256": "e6afe17b248eeea053e2d7d3b82d3064b6735b37cbb88f5057487ea00c0f3a08",
+          "filename": "plugin-vnt-x86_64-v1.2.16-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.2.16"
+          }
+        },
+        {
+          "name": "vnts",
+          "version": "1.2.12",
+          "build": "202612161430",
+          "sha256": "c1b1654434440fd7937c6adc7343042efba3919d45c466cd4cf6eb08ed19e8c6",
+          "filename": "plugin-vnts-x86_64-v1.2.12-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.2.12"
+          }
+        },
+        {
+          "name": "vremote",
+          "version": "1.2.6",
+          "build": "202612161430",
+          "sha256": "15049257bc40f3077b4cfff4b81de59d97eadec0eada721d304db2ffaa69629e",
+          "filename": "plugin-vremote-v1.2.6-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "zerotier",
+          "version": "1.16.2",
+          "build": "202612161430",
+          "sha256": "5b6f73b18adab41ee2ea85ceffc50c3675ce01f788e83be1612eddd2a16551a7",
+          "filename": "plugin-zerotier-x86_64-v1.16.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.16.2"
+          }
+        }
+      ]
+    },
+    "10002": {
+      "firmware_sha256": "af985c4886625ed7846c5a84b26908dfe9f336ebfc06bf6d75a9a379485ab2a6",
+      "image_sha256": "ef51b18b4c8ef44028e58e479aedf392555ecae4c72e3fb165bbed6405df30dd",
+      "native_market": {
+        "passed": true,
+        "count": 29,
+        "icons": 29,
+        "syslog_installed": true,
+        "syslog_uninstalled": true,
+        "restored": true,
+        "sample_ipk_sha256": "5c786a4018e6a4d71df79c2b39317155785cafbf13540cdfe4dd8005742255eb"
+      },
+      "passed_count": 29,
+      "cli_checked_count": 12,
+      "fit_390px_count": 29,
+      "plugins": [
+        {
+          "name": "Ttyd",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "fd61d9c0b3f511da9f2bc76798a849ed61308b61c438467b9882b30f733ed9c8",
+          "filename": "plugin-Ttyd-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "adguard",
+          "version": "2.0.3",
+          "build": "202612161430",
+          "sha256": "beec23c7e50042891f5c6fb2f9f600b05f590e08f3806a30a151ca92b99c3a5f",
+          "filename": "plugin-adguard-x86_64-v2.0.3-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.0.2"
+          }
+        },
+        {
+          "name": "alist",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "6c3383e5bfcebb189df76e19f049cea68eaa0710b4d6a2f61f045eea1e194ea6",
+          "filename": "plugin-alist-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "3.69.0",
+            "runtime_ok": true
+          }
+        },
+        {
+          "name": "clash",
+          "version": "2.1.2",
+          "build": "202612161430",
+          "sha256": "e868f18224617c9a4377e762d7d8e553b9e725b3c44f697f096b409b67c4ce6c",
+          "filename": "plugin-clash-x86_64-v2.1.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "ddnstod",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "455fd0ed9cfabf83f40b5acb7aa8a7f6374d9a6a7f4706ec02fd7889a4094f67",
+          "filename": "plugin-ddnstod-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "4.2.9"
+          }
+        },
+        {
+          "name": "docker",
+          "version": "1.1.23",
+          "build": "202612161430",
+          "sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
+          "filename": "plugin-docker-x86_64-v1.1.23-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "29.10.2",
+            "dockerd_status": true,
+            "validate_config": true,
+            "docker_path": true
+          },
+          "idle_docker_test": {
+            "disk": "ext4",
+            "selectable": true,
+            "enabled": true,
+            "disk_saved": true,
+            "info": true,
+            "overlay2_empty": true,
+            "dedicated_disk": true,
+            "native_status": true,
+            "native_stopped": true,
+            "stopped_and_unmounted": true,
+            "passed": true,
+            "mirror_setting": "default empty setting"
+          }
+        },
+        {
+          "name": "frpc",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "5a6483e1fbf7b24f5f3b048a755502851395268402bd1e71c54dacf3540db047",
+          "filename": "plugin-frpc-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "0.72.1"
+          }
+        },
+        {
+          "name": "frps",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "88b63b8955cd7b54197c79dc8867465aa5fc4232d20ac0dad0f1c85751dd618c",
+          "filename": "plugin-frps-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "0.72.1"
+          }
+        },
+        {
+          "name": "gecoos",
+          "version": "2.0.2",
+          "build": "202612161430",
+          "sha256": "29454b5f3b7190d132c386855d920b50860b67e9a5de7ad432ac166d93199b9f",
+          "filename": "plugin-gecoos-x86_64-v2.0.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "linkease",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "9640a861ac54d70df972b7123a417088b5e3d5e542878d56ac648d293acfd052",
+          "filename": "plugin-linkease-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "lucky",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "e0c7b10c585f0ea04184d24443cfdecc01e7facb40f48d506284209d6290543c",
+          "filename": "plugin-lucky-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "msd_lite",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "96af4f7149e286a8ecbfb68c38c23357e5bff9b71bfbebb7fab86084fae23e1d",
+          "filename": "plugin-msd_lite-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "npc",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "04df4db86b7a06eef2adbd44f025cb931b4e92bbafcd581f0c1d74d36e89cfea",
+          "filename": "plugin-npc-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "nps",
+          "version": "1.2.1",
+          "build": "202612161430",
+          "sha256": "c61f383f22f79ad94e8e117d53f6f42eaf3f3eaed009702f2d57b196a7786e52",
+          "filename": "plugin-nps-x86_64-v1.2.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "openp2p",
+          "version": "3.25.12",
+          "build": "202612161430",
+          "sha256": "7c25ff2f40c477ad29cb7361f0307892e0b77ee4c9ccb1e5cfd1a09744241758",
+          "filename": "plugin-openp2p-x86_64-v3.25.12-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "pppoe_scan",
+          "version": "1.0.1",
+          "build": "202612161430",
+          "sha256": "50e454969a8c19c13b1022c95a880767cdf8cbdfa9fb43d6cd1b582d75d1d20d",
+          "filename": "plugin-pppoe_scan-x86_64-v1.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "smartdns",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "9291516d5c02d3a516333bc5b8c344d73171413a50ebabb245a4e32cc269ff5d",
+          "filename": "plugin-smartdns-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "2026.11.20"
+          }
+        },
+        {
+          "name": "socat",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "73d3111455efff0cd5f624c58521ebac73fa703d0f11c82d7f3725ac3be92492",
+          "filename": "plugin-socat-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.7.3.4",
+            "scope": "system executable"
+          }
+        },
+        {
+          "name": "socks5",
+          "version": "4.2.2",
+          "build": "202612161430",
+          "sha256": "50b7e96e3c274dc7409800412b5b3d7123ee82aa4ebcd7974c4db4adb5809316",
+          "filename": "plugin-socks5-x86_64-v4.2.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "extapi",
+          "version": "1.0.2",
+          "build": "202612161430",
+          "sha256": "409baf29fdb76e14922146a8b5e03ef129633ded810f2bef556f848968858e42",
+          "filename": "plugin-extapi-v1.0.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "syslog",
+          "version": "1.0.2",
+          "build": "202612161430",
+          "sha256": "5c786a4018e6a4d71df79c2b39317155785cafbf13540cdfe4dd8005742255eb",
+          "filename": "plugin-syslog-v1.0.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "tailscale",
+          "version": "1.106.6",
+          "build": "202612161430",
+          "sha256": "d454995150f62e558684eaf851d100eb81fd1996bed35e1a0f4b22125cc5cfa2",
+          "filename": "plugin-tailscale-x86_64-v1.106.6-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.106.6"
+          }
+        },
+        {
+          "name": "uu",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "1453e4155e66fb77d22a517ece1cbeb3c359165e1a9fa5397817081c7ee9101c",
+          "filename": "plugin-uu-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "vidblock",
+          "version": "2.0.1",
+          "build": "202612161430",
+          "sha256": "b3ec6c0618847d99db73b13461ef488b9d85952a2bbc972eecd4ba52127dc5b1",
+          "filename": "plugin-vidblock-x86_64-v2.0.1-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "vlmcsd",
+          "version": "1.1.10",
+          "build": "202612161430",
+          "sha256": "ec65dbd16dd0aa98ec617f321219bfa7c3febd70c1d9fa59c7c1799612889d9e",
+          "filename": "plugin-vlmcsd-x86_64-v1.1.10-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "vnt",
+          "version": "1.2.16",
+          "build": "202612161430",
+          "sha256": "e6afe17b248eeea053e2d7d3b82d3064b6735b37cbb88f5057487ea00c0f3a08",
+          "filename": "plugin-vnt-x86_64-v1.2.16-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.2.16"
+          }
+        },
+        {
+          "name": "vnts",
+          "version": "1.2.12",
+          "build": "202612161430",
+          "sha256": "c1b1654434440fd7937c6adc7343042efba3919d45c466cd4cf6eb08ed19e8c6",
+          "filename": "plugin-vnts-x86_64-v1.2.12-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.2.12"
+          }
+        },
+        {
+          "name": "vremote",
+          "version": "1.2.6",
+          "build": "202612161430",
+          "sha256": "15049257bc40f3077b4cfff4b81de59d97eadec0eada721d304db2ffaa69629e",
+          "filename": "plugin-vremote-v1.2.6-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": null
+        },
+        {
+          "name": "zerotier",
+          "version": "1.16.2",
+          "build": "202612161430",
+          "sha256": "5b6f73b18adab41ee2ea85ceffc50c3675ce01f788e83be1612eddd2a16551a7",
+          "filename": "plugin-zerotier-x86_64-v1.16.2-Build202612161430.ipk",
+          "checks": {
+            "upload": true,
+            "install": true,
+            "list": true,
+            "ipk_sha256_match": true,
+            "management_html_match": true,
+            "management_page": true,
+            "readonly_status": true,
+            "uninstall": true,
+            "management_page_removed": true
+          },
+          "fit_390px": true,
+          "cli": {
+            "exit_status": 0,
+            "version": "1.16.2"
+          }
+        }
+      ]
+    }
+  },
+  "complete": true
+}

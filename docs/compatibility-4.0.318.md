@@ -1,0 +1,54 @@
+# 4.0.318 插件版本和测试范围
+
+基线为 [baby666666/plugins 的 5f53c32](https://github.com/baby666666/plugins/commit/5f53c32c5a3404d0e35cae6fdf97619b19afa6b6)。本次独立构建于 2026-12-16。仓库保留原有插件标识以便管理器识别。插件版本与上游程序版本分别列出。
+
+29 款中有 17 款更换了主要程序，12 款保留原程序、沿用设备组件或使用脚本。仅对可核验且适配现有接口的程序升级。其他固件的[内置插件索引](https://github.com/iKuaiPatch/plugin_reverse/blob/main/plugins/plugins.json)包含不同架构和接口的同名组件，未作为本外部软件源的升级包。
+
+|插件|原插件版本 → 当前|程序版本或来源|本次处理和使用限制|
+|---|---|---|---|
+|[Ttyd](../plugins/Ttyd)|1.1.9 → 1.1.10|更新至 [ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7)|仅监听回环地址。两台机器均无系统 login，仅能查看状态，不提供交互终端。|
+|[adguard](../plugins/adguard)|2.0.2 → 2.0.3|更新至 [AdGuardHome v1.0.2](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.2)|沿用自定义配置。首次使用请设置独立管理密码，未测实际 DNS 流量。|
+|[alist](../plugins/alist)|2.0.0 → 2.0.1|更新至 [alist v3.69.0](https://github.com/AlistGo/alist/releases/tag/v3.69.0)|三架构使用 musl 包。首次启动后设置密码。已有密码不重置。|
+|[clash](../plugins/clash)|2.1.1 → 2.1.2|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|
+|[ddnstod](../plugins/ddnsgo)|2.0.0 → 2.0.1|更新至 [DDNSTO 4.2.9](https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz)|目录名为 ddnsgo。保留原独立 WebDAV 辅助程序，修正安装路径。未绑定账号。|
+|[docker](../plugins/docker)|1.1.22 → 1.1.23|更新至 [Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/)|请手动下载 IPK 离线安装，需独立磁盘。不能与原生 Docker 共用。详见下文。|
+|[frpc](../plugins/frpc)|1.2.0 → 1.2.1|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|保留 INI 兼容模式。更新前请备份配置。|
+|[frps](../plugins/frps)|1.2.0 → 1.2.1|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|新装需上传自己的配置。取消通用管理口令和回显，启停保留已有配置。|
+|[gecoos](../plugins/gecoos)|2.0.1 → 2.0.2|集客 AC V2.2 · 202509121818|未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。|
+|[linkease](../plugins/linkease)|1.1.9 → 1.1.10|更新至 [LinuxStorage 1.7.5](https://fw.koolcenter.com/binary/LinkEase/LinuxStorage/)|修正程序与数据目录。图像和媒体辅助程序与原版相同。未绑定账号。|
+|[lucky](../plugins/lucky)|2.0.0 → 2.0.1|更新至 [lucky v3.5.0](https://github.com/gdy666/lucky/releases/tag/v3.5.0)|采用标准版。首次使用请更换默认密码，跨大版本先导出配置。|
+|[msd_lite](../plugins/mds)|2.0.0 → 2.0.1|[msd_lite 1.11.0](https://github.com/rozhuk-im/msd_lite)|核对现有程序版本，修复手机端输入框及开关挤压。未测 IPTV 流量。|
+|[npc](../plugins/npc)|1.1.9 → 1.2.1|更新至 [0.26.41](https://github.com/yisier/nps/releases/tag/v0.26.41)|与 NPS 采用相同维护分支。未连接服务端。|
+|[nps](../plugins/nps)|1.2.0 → 1.2.1|更新至 [0.26.41](https://github.com/yisier/nps/releases/tag/v0.26.41)|采用 yisier/nps。新装默认不启动。先设本机内网管理地址和管理员凭据。未携带旧证书或预设口令。|
+|[openp2p](../plugins/openp2p)|3.25.11.1 → 3.25.12|[3.25.11](https://github.com/openp2p-cn/openp2p/releases/tag/v3.25.11)|现有核心与官方包一致。管理器要求三段版本号，插件号单独调整。|
+|[pppoe_scan](../plugins/pppoe-scan)|1.0.0 → 1.0.1|[pppd 2.5.3-dev](https://github.com/ppp-project/ppp/releases/tag/v2.5.5)|上游 PPP 发行线为 2.5.5，保留原仓库的路由器适配程序。未执行网络探测。|
+|[smartdns](../plugins/smartdns)|2.0.0 → 2.0.1|更新至 [smartdns Release48.5](https://github.com/pymumu/smartdns/releases/tag/Release48.5)|保留原自定义配置，程序版本命令显示 2026.11.20。|
+|[socat](../plugins/socat)|1.1.9 → 1.1.10|固件自带 1.7.3.4|插件仅提供配置入口，调用系统程序。未替换固件文件。|
+|[socks5](../plugins/socks5)|4.2.1 → 4.2.2|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|沿用爱快配置格式，手机端规则和节点改为卡片，取消系统账号改写。|
+|[extapi](../plugins/socks5-extapi)|1.0.1 → 1.0.2|原插件脚本|依赖 SOCKS5。仅通过已登录的原生插件接口管理。不再改写 Web 管理登录流程，旧外部接口不兼容。|
+|[syslog](../plugins/syslog)|1.0.1 → 1.0.2|原插件脚本|沿用设备日志转发机制，不覆盖系统脚本。用于原生软件源安装与卸载测试。|
+|[tailscale](../plugins/tailscale)|1.98.3 → 1.106.6|更新至 [1.106.6](https://pkgs.tailscale.com/stable/)|客户端和守护进程一并更新。未登录外部网络。|
+|[uu](../plugins/uu)|2.0.0 → 2.0.1|运行时由厂商下发|通过 HTTPS 读取分发清单。未下载或运行账号关联组件。|
+|[vidblock](../plugins/vidblock)|2.0.0 → 2.0.1|原插件脚本|沿用原插件脚本。未做真实流量测试。|
+|[vlmcsd](../plugins/vlmcsd)|1.1.9 → 1.1.10|原仓库程序，版本未确认|仅做插件生命周期和页面检查，未进行激活或功能验证。|
+|[vnt](../plugins/vnt)|1.2.7 → 1.2.16|更新至 [1.2.16](https://github.com/vnt-dev/vnt/releases/tag/v1.2.16)|保留 1.x 稳定分支。2.0.13 与 1.x 不互通。|
+|[vnts](../plugins/vnts)|1.0.2 → 1.2.12|[1.2.12](https://github.com/vnt-dev/vnts/releases/tag/v1.2.12)|核对 1.x 原程序，2.0.9 与 1.x 不互通。新装需自行设置账户和口令。|
+|[vremote](../plugins/vremote)|1.2.5 → 1.2.6|原插件脚本|沿用原插件逻辑，新装默认不开启代理，未绑定手机账号。|
+|[zerotier](../plugins/zerotier)|1.1.9 → 1.16.2|更新至 [1.16.2](https://github.com/zerotier/ZeroTierOne/releases/tag/1.16.2)|1.16.2 源码交叉编译，静态客户端，无附加控制器或 Rust SSO。见[重建脚本](../plugins/zerotier/build_zero.py)。|
+
+## 测试边界
+
+在带插件管理的 4.0.318 x86_64 隔离虚拟机上分别测试 10001 和 10002。每款包都通过了原生上传安装、已安装列表、IPK 摘要、管理页加载、只读状态请求、卸载和移除检查。390 像素下检查初始页面宽度，未穷举所有弹窗或操作。12 款额外检查了程序版本或运行环境。
+
+原生市场测试使用虚拟机回环地址的临时镜像。两版均核对了 29 个条目和 29 个图标，另从该源安装并卸载 syslog。公开地址下载校验独立完成。没有向真实路由器写入配置。
+
+未验证实体设备、ARM64 或 MIPSLE 运行、真实业务流量、外部账号、全部服务启停、旧配置迁移和长期稳定性。请先备份。第三方程序各自遵循上游许可。
+
+## Docker
+
+两版都通过了 Docker Engine 29.10.2 的离线安装、版本及配置校验、选择临时独立 ext4 工作盘、空载启动、原生状态、docker info、停止、卸载工作盘和移除插件。10001 使用回环地址测试非空镜像源配置，10002 使用默认空配置。存储驱动为 overlay2，检查时镜像和容器均为 0。未拉取镜像、运行容器或测试宿主网络。已有原生 Docker 或正在使用的同名系统组件时，插件会拒绝接管。
+
+## 复核材料
+
+- [双版本测试明细](runtime-4.0.318.json)记录本地实测包摘要。不同系统的 gzip 压缩结果可能不同，部署前会校对解压后的完整 TAR 内容。下载文件以发布目录的 SHA256SUMS 为准。
+- [核心程序和镜像校验](core.json)、[网络组件校验](network.json)、[其余插件记录](other.json)和[包内容摘要](../tests/verified-contents.json)。
