@@ -1,0 +1,186 @@
+{
+  "firmware": "4.0.318",
+  "arch": "x86_64",
+  "package": "Ttyd",
+  "version": "1.1.11",
+  "build": "202612161430",
+  "filename": "plugin-Ttyd-x86_64-v1.1.11-Build202612161430.ipk",
+  "sha256": "b8d6733b3ba25125b718875f6b293a5ec015888db0688d28193482764386de41",
+  "environment": "Two isolated QEMU guest images and Chromium. Authenticated native plugin manager. Built-in SSH disabled.",
+  "scope": "Release checks used unmodified, disabled system SSH settings. Manual IPK replacement of a running 1.1.10 succeeded. The original market did not offer an automatic update. The separate SSH fixture used the same UI, ttyd, adapter and dbclient with a temporary loopback test service, disposable test identity and fixed echo. No production credentials, administrative shell commands or external access.",
+  "targets": {
+    "10001": {
+      "firmware_sha256": "86a80fa8efcbe2015314e25e5693130eebfc70ff1a7cd22ca6a34e92d27a99cc",
+      "tests": {
+        "install": true,
+        "list": true,
+        "installed_ipk_sha256_match": true,
+        "html_sha256_match": true,
+        "management_page": true,
+        "uninstall": true,
+        "started": true,
+        "visible": true,
+        "overview": true,
+        "history": true,
+        "help": true,
+        "clear": true,
+        "watch": true,
+        "stillActive": true,
+        "stoppedUi": true,
+        "noAdditionalTcp": true,
+        "readonly": true,
+        "native_ssh_disabled_notice": true,
+        "unsupported_input_rejected_locally": true,
+        "process_start_stop": true,
+        "links_created_removed": true,
+        "no_additional_tcp_listeners": true
+      },
+      "management_widths_px": {
+        "320": true,
+        "390": true,
+        "844": true,
+        "1280": true
+      },
+      "typed_commands": [
+        "df -h",
+        "free -m",
+        "ip addr",
+        "ip route",
+        "ps",
+        "uptime"
+      ],
+      "shortcuts": [
+        "cpu",
+        "df",
+        "free",
+        "ip",
+        "net",
+        "overview",
+        "ps",
+        "route"
+      ],
+      "checked_views": [
+        "cpu",
+        "df",
+        "free",
+        "ip",
+        "net",
+        "overview",
+        "ps",
+        "route",
+        "uptime"
+      ],
+      "upgrade_from_active_1.1.10": {
+        "legacy_active": true,
+        "update_offered": false,
+        "online_updated": false,
+        "manual_updated": true,
+        "prior_process_gone": true,
+        "legacy_listener_removed": true,
+        "new_started": true,
+        "new_stopped": true,
+        "lifecycle_passed": true
+      },
+      "isolated_ssh_fixture": {
+        "non_release_package": true,
+        "checks": {
+          "ready": true,
+          "prompt": true,
+          "confirm": true,
+          "authenticated": true,
+          "roundtrip": true,
+          "disconnect": true,
+          "stoppedUi": true,
+          "removedClean": true
+        }
+      }
+    },
+    "10002": {
+      "firmware_sha256": "af985c4886625ed7846c5a84b26908dfe9f336ebfc06bf6d75a9a379485ab2a6",
+      "tests": {
+        "install": true,
+        "list": true,
+        "installed_ipk_sha256_match": true,
+        "html_sha256_match": true,
+        "management_page": true,
+        "uninstall": true,
+        "started": true,
+        "visible": true,
+        "overview": true,
+        "history": true,
+        "help": true,
+        "clear": true,
+        "watch": true,
+        "stillActive": true,
+        "stoppedUi": true,
+        "noAdditionalTcp": true,
+        "readonly": true,
+        "native_ssh_disabled_notice": true,
+        "unsupported_input_rejected_locally": true,
+        "process_start_stop": true,
+        "links_created_removed": true,
+        "no_additional_tcp_listeners": true
+      },
+      "management_widths_px": {
+        "320": true,
+        "390": true,
+        "844": true,
+        "1280": true
+      },
+      "typed_commands": [
+        "df -h",
+        "free -m",
+        "ip addr",
+        "ip route",
+        "ps",
+        "uptime"
+      ],
+      "shortcuts": [
+        "cpu",
+        "df",
+        "free",
+        "ip",
+        "net",
+        "overview",
+        "ps",
+        "route"
+      ],
+      "checked_views": [
+        "cpu",
+        "df",
+        "free",
+        "ip",
+        "net",
+        "overview",
+        "ps",
+        "route",
+        "uptime"
+      ],
+      "upgrade_from_active_1.1.10": {
+        "legacy_active": true,
+        "update_offered": false,
+        "online_updated": false,
+        "manual_updated": true,
+        "prior_process_gone": true,
+        "legacy_listener_removed": true,
+        "new_started": true,
+        "new_stopped": true,
+        "lifecycle_passed": true
+      },
+      "isolated_ssh_fixture": {
+        "non_release_package": true,
+        "checks": {
+          "ready": true,
+          "prompt": true,
+          "confirm": true,
+          "authenticated": true,
+          "roundtrip": true,
+          "disconnect": true,
+          "stoppedUi": true,
+          "removedClean": true
+        }
+      }
+    }
+  },
+  "passed": true
+}

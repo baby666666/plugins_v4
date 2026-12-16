@@ -6,7 +6,7 @@
 
 |插件|原插件版本 → 当前|程序版本或来源|本次处理和使用限制|
 |---|---|---|---|
-|[Ttyd](../plugins/Ttyd)|1.1.9 → 1.1.10|更新至 [ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7)|仅监听回环地址。两台机器均无系统 login，仅能查看状态，不提供交互终端。|
+|[Ttyd](../plugins/Ttyd)|1.1.9 → 1.1.11|[ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7)|启动后可查看实时只读命令。内嵌 SSH 需受信任的 HTTPS 管理地址，且原生 SSH 已启用并允许账号登录。1.1.10 请手动覆盖。[复测明细](ttyd-4.0.318.json)|
 |[adguard](../plugins/adguard)|2.0.2 → 2.0.3|更新至 [AdGuardHome v1.0.2](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.2)|沿用自定义配置。首次使用请设置独立管理密码，未测实际 DNS 流量。|
 |[alist](../plugins/alist)|2.0.0 → 2.0.1|更新至 [alist v3.69.0](https://github.com/AlistGo/alist/releases/tag/v3.69.0)|三架构使用 musl 包。首次启动后设置密码。已有密码不重置。|
 |[clash](../plugins/clash)|2.1.1 → 2.1.2|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|

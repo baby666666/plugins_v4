@@ -2,11 +2,12 @@
     "name": "Ttyd",
     "alias": "Ttyd终端",
     "manufacturer": "Naixi",
-    "version": "1.1.10",
+    "version": "1.1.11",
     "type": "external",
-    "description": "Ttyd 本机终端，使用系统登录。在无 login 的 4.0.318 固件上仅提供只读状态。",
-    "releasenotes": "升级 ttyd 1.7.7，修正 4.0.318 管理页，终端仅监听回环地址。不再创建账号或使用固定口令。",
+    "description": "在插件内查看实时系统、进程和网络状态。已启用原生 SSH 时，可在页面单独登录路由控制台。",
+    "releasenotes": "新增交互式只读命令、跟踪和内嵌 SSH。只连接本机原生 SSH，不新增网络监听端口，不修改系统账号。",
     "compatibility": [
         "x86_64"
-    ]
+    ],
+    "upgradetype": "upgrade"
 }

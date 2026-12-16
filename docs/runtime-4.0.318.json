@@ -11,11 +11,11 @@
     "Docker tested idle on a temporary guest-only ext4 loop volume. Native save, start, Docker info (overlay2 with zero containers and zero images), stop and unmount. No registry requests or container workloads."
   ],
   "limits": [
-    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or migration from old plugin state tested.",
+    "No physical device, Internet, external credentials, third-party accounts, end-to-end remote services, live tunneling, or general migration from old plugin state tested. Ttyd 1.1.10 replacement was checked separately.",
     "Initial layout measurements do not cover other widths, interactive dialogs or live data views.",
-    "No containers or images started. Ttyd is read-only on this build. No non-x86_64 architectures tested."
+    "No containers or images started. No login to a production router or SSH account. No non-x86_64 architectures tested."
   ],
-  "plugins_json_sha256": "b54dd0cd53c930baf9b84674ac5a6d8984e4d8ac7892701f81640378994704c6",
+  "plugins_json_sha256": "080b703d41bfcd22c81eb15de742ea1d31328b05271a97eaf2736d9fe45f8fa9",
   "img_tar_gz_sha256": "367f4c2228db659e271f15ae193848b23437d73955a998ae2db99bc9f149168a",
   "expected_per_id": 29,
   "targets": {
@@ -37,10 +37,10 @@
       "plugins": [
         {
           "name": "Ttyd",
-          "version": "1.1.10",
+          "version": "1.1.11",
           "build": "202612161430",
-          "sha256": "fd61d9c0b3f511da9f2bc76798a849ed61308b61c438467b9882b30f733ed9c8",
-          "filename": "plugin-Ttyd-x86_64-v1.1.10-Build202612161430.ipk",
+          "sha256": "b8d6733b3ba25125b718875f6b293a5ec015888db0688d28193482764386de41",
+          "filename": "plugin-Ttyd-x86_64-v1.1.11-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -691,10 +691,10 @@
       "plugins": [
         {
           "name": "Ttyd",
-          "version": "1.1.10",
+          "version": "1.1.11",
           "build": "202612161430",
-          "sha256": "fd61d9c0b3f511da9f2bc76798a849ed61308b61c438467b9882b30f733ed9c8",
-          "filename": "plugin-Ttyd-x86_64-v1.1.10-Build202612161430.ipk",
+          "sha256": "b8d6733b3ba25125b718875f6b293a5ec015888db0688d28193482764386de41",
+          "filename": "plugin-Ttyd-x86_64-v1.1.11-Build202612161430.ipk",
           "checks": {
             "upload": true,
             "install": true,
@@ -1327,5 +1327,6 @@
       ]
     }
   },
-  "complete": true
+  "complete": true,
+  "ttyd_report": "ttyd-4.0.318.json"
 }

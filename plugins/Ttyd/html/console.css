@@ -1,0 +1,75 @@
+:root{color-scheme:dark;--back:#10161e;--surface:#1b2531;--stroke:#304050;--mint:#71e2c2;--muted:#a6b6c9;--ink:#e1eaf4;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#ttydMain{box-sizing:border-box;max-width:1180px;margin:auto;padding:16px 18px max(10px,env(safe-area-inset-bottom))}
+.tt-head,.tt-brand,.tt-actions,.tt-keys,.tt-tools,.tt-tools>div,.tt-foot,#commandForm{display:flex;align-items:center;gap:7px}
+.tt-head,.tt-tools,.tt-foot{justify-content:space-between;flex-wrap:wrap}
+.tt-head{margin-bottom:14px}
+.tt-brand{gap:9px}
+.tt-brand svg,#commandForm label{color:var(--mint)}
+.tt-brand h1{font-size:17px;font-weight:600;letter-spacing:.2px;margin:0}
+#status{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
+#status::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#status[data-state="ready"]{color:var(--mint)}
+#status[data-state="error"],#notice[data-error="true"]{color:#ffb7a9}
+.tt-head button,#readConsole button{box-sizing:border-box;line-height:1.35;font-family:inherit;font-size:13px;font-weight:500;color:#d4e2f0;background:var(--surface);border:1px solid var(--stroke);border-radius:7px;min-height:34px;padding:5px 13px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.tt-head button:disabled,#readConsole button:disabled{opacity:.48;cursor:default}
+.tt-head button:focus-visible,#readConsole button:focus-visible,#terminal:focus-visible{outline:2px solid #8bc2ff;outline-offset:-2px}
+#readConsole button:hover:not(:disabled),.tt-head button:hover:not(:disabled){background:#2b4054}
+#ttydMain #toggle,#readConsole #run{background:var(--mint);color:#092d25;border-color:var(--mint);font-weight:600}
+#ttydMain #toggle[data-active="true"]{background:#2b2026;color:#ffbaaf;border-color:#694343}
+.tt-keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:12px}
+#readConsole .tt-keys button{min-width:0;padding:4px}
+#readConsole .tt-keys button[aria-pressed="true"],#readConsole #watch[aria-pressed="true"]{background:#163b39;color:var(--mint);border-color:#327c70}
+.tt-console{border:1px solid var(--stroke);border-radius:11px;background:#0a1017;overflow:hidden}
+.tt-tools{padding:6px 12px;background:#151f2b;border-bottom:1px solid #283647}
+.tt-mode{font-size:12px;color:var(--muted);flex:none}
+.tt-tools>div{gap:4px;flex-wrap:wrap}
+#readConsole .tt-tools button{background:transparent;border-color:transparent;color:#b5c9df;padding:4px 9px;min-height:31px}
+.tt-screen{position:relative}
+#terminal{box-sizing:border-box;padding:14px 16px;overflow:auto;overscroll-behavior:contain;height:clamp(232px,calc(100vh - 236px),780px);height:clamp(232px,calc(100dvh - 236px),780px);scrollbar-color:#354557 #0a1017}
+#terminal pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;font:13px/1.64 var(--mono);color:#d6e0eb}
+#terminal article+article{margin-top:14px}
+#terminal .tt-line{display:flex;align-items:baseline;gap:10px;justify-content:space-between;color:var(--mint);font:600 13px/1.8 var(--mono);margin-bottom:2px}
+.tt-line time{font-size:11px;font-weight:400;color:#92a7be}
+#terminal .tt-error pre{color:#ffc2af}
+#readConsole #down{position:absolute;right:10px;bottom:9px;font-size:12px;min-height:29px;box-shadow:0 3px 12px #0006}
+#commandForm{border-top:1px solid #283647;padding:9px 12px;background:#101822}
+#commandForm:focus-within{border-color:#529e94}
+#commandForm label{font:700 24px var(--mono)}
+#cmd{font:15px/1.35 var(--mono);flex:1;min-width:0;padding:6px 1px;background:transparent;color:#f1f6ff;outline:0;border:0;caret-color:var(--mint)}
+#cmd::placeholder{color:#8da0b7}
+.tt-foot{padding-top:8px;font-size:12px;color:var(--muted)}
+#notice{color:var(--mint)}
+@media(max-width:640px){
+  #ttydMain{padding:9px 9px max(8px,env(safe-area-inset-bottom))}
+  .tt-head{gap:8px;margin-bottom:10px}
+  .tt-brand{gap:6px}
+  .tt-brand h1{font-size:15px}
+  .tt-brand svg{width:20px}
+  .tt-actions{gap:4px}
+  .tt-head button,#readConsole button{font-size:12px;min-height:33px;padding:4px 9px}
+  .tt-keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:9px}
+  .tt-tools{padding:3px 8px;gap:3px}
+  .tt-tools>div{gap:1px}
+  #readConsole .tt-tools button{font-size:12px;padding:3px 6px;min-height:32px}
+  #terminal{padding:10px;height:clamp(168px,calc(100vh - 256px),720px);height:clamp(168px,calc(100dvh - 256px),720px)}
+  #terminal pre,#terminal .tt-line{font-size:12px;line-height:1.65}
+  #commandForm{padding:7px 8px;gap:5px}
+  #cmd{font-size:16px}
+  .tt-foot{gap:3px}
+}
+@media(max-width:354px){
+  .tt-actions{display:grid;grid-template-columns:1.5fr 1fr 1fr;width:100%}
+  .tt-brand{width:100%}
+  #status{margin-left:auto}
+  #terminal{height:clamp(150px,calc(100dvh - 299px),690px)}
+}
+#sshArea:empty{display:none}
+#sshArea{margin-bottom:12px;font-size:13px}
+#sshArea .ssh-info,#sshArea .ssh-tools,#sshArea .ssh-keys{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;background:#1b2531;border-radius:8px}
+#sshArea .ssh-info span,#sshArea .ssh-tools span{flex:1 1 170px;overflow-wrap:anywhere}
+#sshArea button,#sshArea a{font:inherit;color:#cfdae6;border-radius:6px;background:#233142;border:1px solid #3a4a5e;padding:6px 9px;text-align:center;cursor:pointer;line-height:1.45;text-decoration:none}
+#sshArea a{color:#71e2c2}
+#sshArea .ssh-keys button{flex:auto}
+#sshScreen{background:#0a1017;padding:8px 5px;box-sizing:border-box;height:clamp(200px,60dvh,720px);min-height:210px;max-width:100%}
+#readConsole[hidden]{display:none!important}
