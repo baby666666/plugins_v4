@@ -1,0 +1,46 @@
+{
+  "name": "lanroute",
+  "version": "0.1.0",
+  "ipk_sha256": "2276ade6c124355616a1af5ab8f2edda320ae8e761234c0c34bcb5613226fcb3",
+  "ipk_bytes": 1423836,
+  "build": "202612161650",
+  "builder_git_blob": "12e892f162ffc93d84f612b0e73a1b08a4724016",
+  "mirrors": [
+    {
+      "镜像ID": "10001",
+      "启动完成日志采样秒数": 146,
+      "检查项": {
+        "交付包和缓存一致": true,
+        "管理器安装及列表": true,
+        "拒绝过宽来源及过时版本": true,
+        "校验不写入": true,
+        "三条规则回读": true,
+        "两条原生规则": true,
+        "透明 TCP 连接及节点回包": true,
+        "撤销并清理条目": true,
+        "正常结束": true
+      }
+    },
+    {
+      "镜像ID": "10002",
+      "启动完成日志采样秒数": 148,
+      "检查项": {
+        "交付包和缓存一致": true,
+        "管理器安装及列表": true,
+        "拒绝过宽来源及过时版本": true,
+        "校验不写入": true,
+        "三条规则回读": true,
+        "两条原生规则": true,
+        "透明 TCP 连接及节点回包": true,
+        "撤销并清理条目": true,
+        "正常结束": true
+      }
+    }
+  ],
+  "reboot_10001": {
+    "restored_by_system": true,
+    "observed_at_seconds": 145,
+    "fixture_reply": true,
+    "removed": true
+  }
+}

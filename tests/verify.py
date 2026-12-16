@@ -40,7 +40,7 @@ def verify(out, arch=None):
                     or arch in m["arch"] or "all" in m["arch"]}
     check(len(rows) == len(catalog) and set(catalog) == source_names, "Missing or duplicate plugin")
     if arch in (None, "x86_64"):
-        check(len(rows) == 30, "The 4.0.318 x64 catalog must include all 30 plugins")
+        check(len(rows) == 31 and "lanroute" in catalog, "The 4.0.318 x64 catalog must include all 31 plugins")
     with tarfile.open(out / "img.tar.gz", "r:gz") as t:
         icons = validate_files(t)
         check(set(icons) == {n + ".png" for n in catalog}, "Missing icons")
@@ -75,6 +75,11 @@ def verify(out, arch=None):
                     check(internal[field] == row[field] == meta[field], rel + " " + field)
                 check(b"ikuai-v4-frame" in read("html/index.html"), rel)
                 check(images[name + ".png"] == read("html/logo.png"), rel)
+                if name == "lanroute":
+                    check(cpus == ["x86_64"] and {"bin/lanroute", "script/service.sh", "uninstall.sh",
+                          "html/bridge.js", "html/app.js", "html/style.css"} <= members.keys(), rel)
+                    check(read("bin/lanroute") == (source / name / "bin/lanroute").read_bytes()
+                          and members["bin/lanroute"].mode == 0o755, "Mismatched lanroute binary")
                 if name == "dockerentry":
                     version = catalog["docker"]["version"]
                     engine = f"plugin-docker-{cpu}-v{version}-Build{row['build']}.ipk"

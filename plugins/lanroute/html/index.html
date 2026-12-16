@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>岚途分流</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="bridge.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-apply" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 0 1 14.6-4l2.4 3V3M20.5 9h-6M20.5 14a8.5 8.5 0 0 1-14.6 4l-2.4-3v6M3.5 15h6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4 3.8 7.4 8 9 4.2-1.6 8-5 8-9V6zM9 12l2 2 4-4"/></symbol>
+      <symbol id="i-rules" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><path d="M6 15V5m-3 3 3-3 3 3M6 13h8a4 4 0 0 0 4-4V4m-3 3 3-3 3 3"/></symbol>
+      <symbol id="i-nodes" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h1M8 17h1"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3.5-9L14 21l3.5-9H22"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/></symbol>
+      <symbol id="i-batch" viewBox="0 0 24 24"><path d="M12 5H4m8 7H4m8 7H4m14-10v6m-3-3h6"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4c2.5-2.5 6.5 1.5 4 4L9 19zm10-14 4 4"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14m-8 4v7m4-7v7"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.25"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"/></symbol>
+    </defs>
+  </svg>
+  <main class="shell">
+    <header class="mast">
+      <div class="branding">
+        <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+          <defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#6368ef"/><stop offset="1" stop-color="#3634bf"/></linearGradient></defs>
+          <rect width="42" height="42" rx="13" fill="url(#logo)"/>
+          <path d="M11 30V18c0-3 2-5 5-5h8m-4-4 4 4-4 4" stroke="white" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M11 29v-1c0-3 2-5 5-5h15m-5-5 5 5-5 5" stroke="#8df5d5" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="11" cy="30" r="2.8" fill="#fff"/>
+        </svg>
+        <h1>岚途分流</h1>
+        <span class="sync" id="sync" role="status">正在读取</span>
+      </div>
+      <div class="actions">
+        <button id="reload" type="button"><svg class="icon"><use href="#i-refresh"/></svg>重新读取</button>
+        <button id="validate" type="button" disabled><svg class="icon"><use href="#i-check"/></svg>校验草稿</button>
+        <button id="apply" type="button" class="primary" disabled><svg class="icon"><use href="#i-apply"/></svg>应用更改</button>
+      </div>
+    </header>
+
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section class="summary" aria-label="设备当前配置">
+      <article>
+        <span class="tile"><svg class="icon"><use href="#i-rules"/></svg></span>
+        <div><h2>已启用规则</h2><div class="numbers"><strong id="enabled">—</strong><span id="total"></span></div></div>
+      </article>
+      <article>
+        <span class="tile mint"><svg class="icon"><use href="#i-activity"/></svg></span>
+        <div><h2>运行中</h2><div class="numbers"><strong id="running">—</strong><span id="runtime"></span></div></div>
+      </article>
+      <article>
+        <span class="tile blue"><svg class="icon"><use href="#i-nodes"/></svg></span>
+        <div><h2>SOCKS5 节点</h2><div class="numbers"><strong id="nodeCount">—</strong><span id="inUse"></span></div></div>
+      </article>
+    </section>
+    <section class="panel" aria-label="线路配置">
+      <div class="tabs">
+        <button type="button" id="rulesTab" aria-pressed="true">分流规则<span id="ruleBadge">—</span></button>
+        <button type="button" id="nodesTab" aria-pressed="false">SOCKS5 节点<span id="nodeBadge">—</span></button>
+        <span class="muted" id="revision"></span>
+      </div>
+      <div class="tools">
+        <div class="filters">
+          <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" aria-label="搜索" placeholder="搜索规则、地址或线路"></label>
+          <select id="filter" aria-label="筛选规则状态">
+            <option value="">全部状态</option><option value="active">运行中</option>
+            <option value="down">未运行</option><option value="unknown">待核实</option><option value="disabled">已停用</option><option value="pending">待应用</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button id="stop" type="button" disabled><svg class="icon"><use href="#i-stop"/></svg>全部停用</button>
+          <button id="batch" type="button" disabled><svg class="icon"><use href="#i-batch"/></svg><span id="batchLabel">批量分配</span></button>
+          <button id="add" type="button" class="primary" disabled><svg class="icon"><use href="#i-add"/></svg><span id="addLabel">添加规则</span></button>
+        </div>
+      </div>
+      <div id="list"></div>
+      <div class="panel-foot"><span id="count"></span><span id="hint">更改保存在当前页面，应用后生效。</span></div>
+    </section>
+    <footer class="footnote">
+      <svg class="icon"><use href="#i-info"/></svg>
+      <span>SOCKS5 仅代理 lan* 接口上私网 IPv4 设备发往公网目标的 TCP 流量，不代理 UDP 或 DNS。域名目标仅适用于 WAN / VPN 线路。</span>
+    </footer>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="form" autocomplete="off">
+      <header><h2 id="editorTitle"></h2><button type="button" id="close" class="icon-button" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+      <div id="body"></div>
+      <div role="alert" id="formError" hidden></div>
+      <footer><button type="button" id="cancel">取消</button><button id="submit" class="primary" type="submit">保存草稿</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

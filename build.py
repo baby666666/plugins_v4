@@ -115,7 +115,10 @@ def package(root,row,arch,ipk,stamp):
     print(p.name,p.stat().st_size,flush=True)
 
 def build(src,out,build_id,arch):
-    stamp=int(datetime.datetime.strptime(build_id,'%Y%m%d%H%M').replace(tzinfo=datetime.timezone.utc).timestamp())
+    def stamp(value):
+        if not re.fullmatch(r'[0-9]{12}', value):
+            raise ValueError(f'Invalid build ID: {value!r}')
+        return int(datetime.datetime.strptime(value,'%Y%m%d%H%M').replace(tzinfo=datetime.timezone.utc).timestamp())
     rows=[]
     for root in sorted(src.iterdir()):
         if not root.is_dir() or root.name.startswith('.'):continue
@@ -124,7 +127,8 @@ def build(src,out,build_id,arch):
         row={k:meta[k] for k in ('name','alias','manufacturer','version','type','description')}
         if not re.fullmatch(r'[\w-]+',row['name'],re.ASCII) or not re.fullmatch(r'\d+\.\d+\.\d+',row['version'],re.ASCII):
             raise ValueError(str(root))
-        row.update(build=build_id,upgradetype=meta.get('upgradetype',''),releasenotes=meta.get('releasenotes',''),compatibility=meta.get('arch') or ['all'])
+        # Keep tested IPKs at their own build IDs unless a global override is requested.
+        row.update(build=build_id if build_id is not None else meta.get('build', DEFAULT_BUILD),upgradetype=meta.get('upgradetype',''),releasenotes=meta.get('releasenotes',''),compatibility=meta.get('arch') or ['all'])
         variants=row['compatibility']
         if len(variants)!=len(set(variants)) or not set(variants)<={'x86_64','arm64','mipsle','all'}:raise ValueError(root)
         if arch and 'all' not in variants:
@@ -134,8 +138,10 @@ def build(src,out,build_id,arch):
     if not rows or len({r['name'].lower() for _,r in rows})!=len(rows):raise ValueError('Missing or duplicate plugins')
     ipk=out/'ipk';ipk.mkdir()
     for root,row in rows:
-        for cpu in row['compatibility']:package(root,row,cpu,ipk,stamp)
-    with archive(out/'img.tar.gz',stamp) as add:
+        package_stamp=stamp(row['build'])
+        for cpu in row['compatibility']:package(root,row,cpu,ipk,package_stamp)
+    build_id=max(row['build'] for _,row in rows)
+    with archive(out/'img.tar.gz',stamp(build_id)) as add:
         for root,row in rows:add(row['name']+'.png',root/'logo.png')
     (out/'plugins.json').write_text(json.dumps([r for _,r in rows],ensure_ascii=False,indent=2)+'\n')
     catalog(out,rows,build_id)
@@ -148,7 +154,7 @@ def main():
     parser.add_argument('source',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--arch',choices=['x86_64','arm64','mipsle'])
-    parser.add_argument('--build',default=os.getenv('IK_BUILD',DEFAULT_BUILD))
+    parser.add_argument('--build',default=os.getenv('IK_BUILD'))
     args=parser.parse_args()
     source=args.source.resolve()
     output=args.output.absolute()

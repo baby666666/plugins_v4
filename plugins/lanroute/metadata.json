@@ -1,0 +1,13 @@
+{
+  "name":"lanroute",
+  "alias":"岚途分流",
+  "manufacturer":"岚途 · 本地工具",
+  "version":"0.1.0",
+  "build":"202612161650",
+  "type":"external",
+  "arch":["x86_64"],
+  "description":"适用于爱快 4.0.318 x64 插件版。使用已有 WAN / VPN 线路或自有 SOCKS5 节点，为内网终端分配出口。首次安装不添加任何分流规则。",
+  "releasenotes":"独立测试版，完全本地运行，不需订阅。节点仅支持 lan 接口 IPv4 TCP。卸载会删除插件的配置和所属规则。",
+  "upgradetype":"upgrade",
+  "include":["uninstall.sh"]
+}
