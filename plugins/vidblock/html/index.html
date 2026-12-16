@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,40 +12,37 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开机自启动：</span> 
+                        <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开机自启动</span>
                             <div  class="input_group">
-                                <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">服务状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">服务状态</span>
                             <div  class="input_group">
                                 <span :class="statusClass">{{ statusMessage }}</span>
                             </div>
                         </div>
-                        <!-- <div class="line_edit">
-                            <span class="input_tit">官方网站：</span> 
+                        <!-- <div class="line_edit ik-info">
+                            <span class="input_tit">官方网站</span>
                             <div class="input_group">
-                                <a href="https://uu.163.com/console/" target="_blank" style="color: blue; text-decoration: underline;">UU.163.com</a>
+                                <a href="https://uu.163.com/console/" target="_blank" >UU.163.com</a>
                             </div>
                         </div> -->
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
                                 <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
                                 <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <div>1、本插件对所有线路生效，不建议和SK5插件同时使用。</div>
                             <div>2、使用SK5插件做分流时，使用高级功能中的“屏蔽视频流量”可实现相同功能。</div>
                         </div>
-                        <div class="h40"></div>
-
-
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>

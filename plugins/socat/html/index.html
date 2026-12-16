@@ -1,4 +1,5 @@
-<html>
+<!doctype html>
+<html lang="zh-CN">
 <head>
     <script src="../../static/js/vue.js"></script>
     <script src="../../static/js/plugin.js"></script>
@@ -6,147 +7,48 @@
     <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
     <link rel="stylesheet" href="../../static/css/element.css">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <style>
-        .status-started {
-            color: green;
-        }
-        .status-stopped {
-            color: red;
-        }
-        .status-unknown {
-            color: gray;
-        }
-        .status-value {
-            color: green;
-        }
-        .input-box {
-            padding: 6px;
-            margin: 0 5px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            width: 150px;
-        }
-        /* 配置表格的边框设置为1像素的绿色 */
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            max-width: 500px;
-        }
-        table, th, td {
-            border: 1px solid green;
-        }
-        th, td {
-            padding: 8px;
-            text-align: left;
-            background-color: white; /* 设置表格内容底色为白色 */
-            font-size: 10px; /* 设置字体为较小 */
-            font-weight: normal; /* 取消加粗 */
-        }
-        th {
-            background-color: white; /* 表头为白色 */
-        }
-        /* 删除按钮为红色字体，没有底色 */
-        .btn_reds {
-            color: red;
-            background-color: transparent;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .btn_red:hover {
-            text-decoration: underline;
-        }
-        /* 添加按钮样式 */
-        .btn_blue {
-            background-color: #007bff;
-            color: white;
-            padding: 6px 12px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        .btn_blue:hover {
-            background-color: #0056b3;
-        }
-
-        /* 横排布局的容器 */
-        .form-inline {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px; /* 增加间距 */
-        }
-
-        /* 自定义标题样式，字体小一点，去掉加粗 */
-        .config-title {
-            font-size: 10px;
-            font-weight: normal;
-            margin-bottom: 10px;
-        }
-    </style>
 </head>
-<body>
-    <div id="app">
-        <div>
-            <!-- 空行 -->
-            <div style="height: 20px;"></div>
-            <div class="status">
-                Socat状态：<span :class="statusClass">{{ statusMessage }}</span>
-            </div>
-            <!-- 空行 -->
-            <div style="height: 20px;"></div>
-
-            <!-- 添加配置的部分横排显示 -->
-            <div class="form-inline">
-                <input type="text" v-model="newConfig.externalPort" placeholder="外部端口" class="input-box">
-                <input type="text" v-model="newConfig.internalAddress" placeholder="内部地址" class="input-box">
-                <input type="text" v-model="newConfig.internalPort" placeholder="内部端口" class="input-box">
-                <select v-model="newConfig.protocol" class="input-box">
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-actions">
+      <button type="button" @click="startSocat" class="ik-primary">启动 Socat</button>
+      <button type="button" @click="stopSocat" class="ik-danger">停止 Socat</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>添加配置</h2>
+    <div class="ik-port">
+      <label>外部端口<input type="text" v-model="newConfig.externalPort" placeholder="外部端口" class="input-box"></label>
+      <label>内部地址<input type="text" v-model="newConfig.internalAddress" placeholder="内部地址" class="input-box"></label>
+      <label>内部端口<input type="text" v-model="newConfig.internalPort" placeholder="内部端口" class="input-box"></label>
+      <label>协议<select v-model="newConfig.protocol" class="input-box">
                     <option value="TCP">TCP</option>
                     <option value="UDP">UDP</option>
-                </select>
-                <button @click="addConfig" class="btn btn_blue btn_confirm" type="button">
-                    添加配置
-                </button>
-            </div>
-
-            <!-- 配置列表 -->
-            <div style="margin-top: 20px;">
-                <!-- 使用 p 标签代替 h3 并应用自定义样式 -->
-                <p class="config-title">当前配置</p>
-                <table>
-                    <tr>
-                        <th>ID</th>
-                        <th>外部端口</th>
-                        <th>内部地址</th>
-                        <th>内部端口</th>
-                        <th>协议</th>
-                        <th>操作</th>
-                    </tr>
-                    <tr v-for="config in configs" :key="config.id">
-                        <td>{{ config.id }}</td>
-                        <td>{{ config.externalPort }}</td>
-                        <td>{{ config.internalAddress }}</td>
-                        <td>{{ config.internalPort }}</td>
-                        <td>{{ config.protocol }}</td>
-                        <td>
-                            <button @click="deleteConfig(config.id)" class="btn_reds">删除</button>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="height: 40px;"></div>
-            <!-- 启动和停止按钮保持原始样式 -->
-            <button @click="startSocat" class="btn btn_green btn_confirm margin-l-10" type="button">
-                启动Socat
-            </button>
-            <button @click="stopSocat" class="btn btn_red btn_confirm margin-l-10" type="button">
-                停止Socat
-            </button>
-        </div>
-        <div style="height: 20px;"></div>  
+                </select></label>
     </div>
+    <div class="ik-actions">
+      <button type="button" @click="addConfig" class="ik-primary">添加配置</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>当前配置</h2>
+    <table class="ik-table ik-socat"><thead><tr><th scope="col">ID</th><th scope="col">外部端口</th><th scope="col">内部地址</th><th scope="col">内部端口</th><th scope="col">协议</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        <tr v-for="config in configs" :key="config.id">
+          <td data-field="ID">{{ config.id }}</td>
+          <td data-field="外部端口">{{ config.externalPort }}</td>
+          <td data-field="内部地址">{{ config.internalAddress }}</td>
+          <td data-field="内部端口">{{ config.internalPort }}</td>
+          <td data-field="协议">{{ config.protocol }}</td>
+          <td data-field="操作"><button type="button" @click="deleteConfig(config.id)" class="ik-danger">删除</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="ik-empty" v-if="!configs || !configs.length">暂无配置</p>
+  </section>
+</main>
 </body>
 
     <script type="module">

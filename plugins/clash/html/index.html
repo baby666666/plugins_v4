@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -13,84 +13,82 @@
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
                         <form>
-                            <div class="h40"></div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">开机自启动：</span> 
+                            <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                                <span class="input_tit">开机自启动</span>
                                 <div  class="input_group">
-                                    <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                    <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                                 </div>
                             </div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">Clash状态：</span> 
+                            <div  class="line_edit ik-status">
+                                <span class="input_tit">Clash状态</span>
                                 <div  class="input_group">
-                                    <span :class="statusClass">{{ statusMessage }}
+                                    <span :class="statusClass">{{ statusMessage }}</span>
                                 </div>
                             </div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">内核信息：</span> 
+                            <div  class="line_edit ik-info">
+                                <span class="input_tit">内核信息</span>
                                 <div  class="input_group">
-                                    <span >{{ coreInfo }}
+                                    <span >{{ coreInfo }}</span>
                                 </div>
                             </div>
-                            <div class="line_edit">
-                                <span class="input_tit">管理面板：</span> 
+                            <div class="line_edit ik-info">
+                                <span class="input_tit">管理面板</span>
                                 <div class="input_group">
                                     <a :href="managerUrl" target="_blank">{{ managerUrl }}</a>
                                 </div>
                             </div>
-                            <div class="line_edit">
-                                <span class="input_tit">配置模式：</span> 
+                            <h2 class="ik-section ik-settings">配置来源</h2>
+                        <div class="line_edit ik-options">
+                                <span class="input_tit">配置模式</span>
                                 <div class="input_group">
-                                    <el-radio-group v-model="configMode">
+                                    <el-radio-group aria-label="配置模式" v-model="configMode">
                                         <el-radio label="1" >订阅地址</el-radio>
                                         <el-radio label="2">导入配置</el-radio>
                                     </el-radio-group>
                                 </div>
                             </div>
-                            <div class="line_edit" v-show="configMode==='2'">
-                                <span class="input_tit">YAML配置：</span> 
+                            <div class="line_edit ik-upload" v-show="configMode==='2'">
+                                <span class="input_tit">YAML 配置</span>
                                 <div class="input_P" v-show="yamlStatus === 1 || jsonStatus === 1"  >
                                     <span class="colorG">已检测到配置文件，可通过下方按钮更新。 </span>
-                                    <el-button v-show="yamlStatus === 1" type="text" @click="download_yaml" style="padding-top: 0px;">下载YAML文件</el-button>
-                                    <el-button v-show="jsonStatus === 1" type="text" @click="download_json" style="padding-top: 0px;">下载JSON文件</el-button>
+                                    <el-button v-show="yamlStatus === 1" type="text" @click="download_yaml" style="padding-top: 0px;">下载 YAML 文件</el-button>
+                                    <el-button v-show="jsonStatus === 1" type="text" @click="download_json" style="padding-top: 0px;">下载 JSON 文件</el-button>
                                 </div>
                                 <br class="h5" v-show="yamlStatus === 1 || jsonStatus === 1" >
                                 <div class="input_group">
-                                    <div class="type_file file_W tl margin-r-5 fl">
-                                        <input type="text" id="yamlfileName" class="inptText textfield rounded"> 
-                                        <input name="" type="submit" class="btn btn_blue rounded type_file_button height26 fl" value="选择文件">
-                                        <input type="file" id="yamlfileUploads"  accept=".yaml,.json" class="type_file_file fileField" onchange="document.getElementById('yamlfileName').value = this.files[0].name;">
+                                    <div class="type_file">
+                                        <input type="text" id="yamlfileName" readonly placeholder="未选择文件" aria-label="已选文件" class="inptText textfield rounded">
+                                        <input name="" type="button" tabindex="-1" aria-hidden="true" class="btn btn_blue rounded type_file_button height26 fl" value="选择文件">
+                                        <input type="file" id="yamlfileUploads" aria-label="选择配置文件"  accept=".yaml,.json" class="type_file_file fileField" onchange="document.getElementById('yamlfileName').value = this.files.length ? this.files[0].name : '';">
                                     </div>
                                 </div>
                                 <div class="input_P" style="padding-top: 0px;">
-                                    <input value="确认上传" @click="upload_yaml"  type="button" class="btn btn_green rounded height26"> 
+                                    <input value="确认上传" @click="upload_yaml"  type="button" class="btn btn_green rounded height26">
                                 </div>
-                                
+
                             </div>
-                            <div class="line_edit" v-show="configMode==='1'">
-                                <span class="input_tit">订阅地址：</span> 
+                            <div class="line_edit ik-compound" v-show="configMode==='1'">
+                                <label class="input_tit" for="ik-suburl">订阅地址</label>
                                 <div class="input_group">
-                                    <input type="text" class="inptText" v-model="suburl" > 
+                                    <input id="ik-suburl" type="text" class="inptText" v-model="suburl" >
                                     <button type="button" @click="update_subUrl" :disabled="this.status === 2" class="btn btn_green rounded height26 w100">更新订阅地址</button>
                                 </div>
                             </div>
-                            <div class="h20"></div>
-                            <div class="line_edit">
+                            <div class="line_edit ik-action">
                                 <div class="input_group">
-                                    <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动Clash</button>
-                                    <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止Clash</button>
+                                    <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
+                                    <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                                 </div>
                             </div>
-                            <div class="h20"></div>
                             <div class="readme col-lg-11 col-xs-12">
-                                <span class="note">帮助提示：</span>
+                                <span class="note">使用提示</span>
                                 <div>1、首次启动可以选择直接导入配置文件，或者设置订阅地址自动生成配置文件。</div>
                                 <div>2、更新订阅地址或启动Clash服务时需要连接网络，请保证网络畅通。</div>
                                 <div>3、首次启动时间会比较长，根据网络状况3-5分钟或更长，请耐心等待。</div>
                                 <div>4、设置订阅地址及开机自启动后，会在每日的8点0分更新订阅并重启服务，手动导入的配置文件会被覆盖。</div>
                             </div>
-                            <div class="h40"></div>
-                        </form>
+                            </form>
                     </div>
                 </div>
             </div>
@@ -335,14 +333,5 @@
             }
         });
     </script>
-    <style scoped>
-        button:disabled {
-            color:#C0C4CC;
-            background-color:#EFEFEF;
-            cursor:not-allowed
-        }
-        .el-radio__label {
-            font-size: 12px;
-        }
-    </style>
+
 </html>

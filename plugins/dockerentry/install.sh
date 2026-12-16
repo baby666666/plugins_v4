@@ -29,8 +29,8 @@ atomic(){
     return 1
 }
 stage_page() {
-    local mode=$1 want=$2
-    sed -f "$part/$mode.sed" "$www/index.html" > "$stage/page" || return 1
+    local mode=$1 want=$2 source=${3:-$www/index.html}
+    sed -f "$part/$mode.sed" "$source" > "$stage/page" || return 1
     valid "$stage/page" "$want" || return 1
     if [[ "$mode" = *restore ]] && checkgz "$saved" "$want"; then
         cp "$saved" "$stage/page.gz" || return 1
@@ -53,15 +53,26 @@ saved=/tmp/ikplugin-dockerentry-318/index.html.gz
 store_page() {
     local www="$www/plugins/02.pgstore" saved="${saved%/*}/pgstore.html.gz"
     local before after current
+    # Keep the existing backup when moving from the previous market buttons.
+    local previous=774f63d8a99efd9ecd876650f9c40f10c26d1e60fa9435b401d1c4b5706cf627
     read -r before after < "$part/store-page" || return 1
     current=$(sha "$www/index.html")
-    if [ "$1" = restore ] && [ "$current" != "$after" ]; then
+    if [ "$1" = restore ] && [ "$current" != "$after" ] && [ "$current" != "$previous" ]; then
         if grep -q 'dockerentry/index.html?from=pluginmarket' "$www/index.html"; then return 1; fi
         return 0
     fi
     valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
     [ -d "${saved%/*}" ] && [ ! -L "${saved%/*}" ] && [ -O "${saved%/*}" ] || return 1
-    if [ "$1" = restore ]; then
+    if [ "$current" = "$previous" ]; then
+        stage_page legacy-restore "$before" || return 1
+        if [ "$1" = restore ]; then
+            publish_page || return 1
+            if checkgz "$saved" "$before"; then rm -f "$saved"; fi
+        else
+            mv "$stage/page" "$stage/legacy.html" || return 1
+            stage_page store "$after" "$stage/legacy.html" && publish_page || return 1
+        fi
+    elif [ "$1" = restore ]; then
         stage_page store-restore "$before" && publish_page || return 1
         if checkgz "$saved" "$before"; then rm -f "$saved"; fi
     elif [ "$current" = "$before" ]; then

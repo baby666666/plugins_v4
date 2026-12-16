@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,98 +12,98 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开机自启动：</span> 
+                        <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开机自启动</span>
                             <div  class="input_group">
-                                <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">VNT状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">VNT状态</span>
                             <div  class="input_group">
-                                <span :class="statusClass">{{ statusMessage }}
+                                <span :class="statusClass">{{ statusMessage }}</span>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">虚拟IP：</span> 
+                        <div  class="line_edit ik-info">
+                            <span class="input_tit">虚拟 IP</span>
                             <div  class="input_group">
-                                <span >{{ virtualIp }}
+                                <span >{{ virtualIp }}</span>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">配置模式：</span> 
+                        <h2 class="ik-section ik-settings">组网设置</h2>
+                        <div class="line_edit ik-options">
+                            <span class="input_tit">配置模式</span>
                             <div class="input_group">
-                                <el-radio-group v-model="configMode" @input="loadInitData">
+                                <el-radio-group aria-label="配置模式" v-model="configMode" @input="loadInitData">
                                     <el-radio label="1" >简单模式</el-radio>
                                     <el-radio label="2">专家模式</el-radio>
                                 </el-radio-group>
                             </div>
                         </div>
-                        <div class="line_edit" v-show="configMode==='1'">
-                            <span  class="input_tit">组网编号 (必填)：</span> 
+                        <div class="line_edit ik-field" v-show="configMode==='1'">
+                            <label class="input_tit" for="ik-token">组网编号<small class="is-required">必填</small></label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="token" > 
+                                <input id="ik-token" type="text" class="inptText" v-model="token" >
                             </div>
                         </div>
-                        <div class="line_edit" v-show="configMode==='1'">
-                            <span  class="input_tit">设备名称 (可选)：</span> 
+                        <div class="line_edit ik-field" v-show="configMode==='1'">
+                            <label class="input_tit" for="ik-name">设备名称<small>可选</small></label>
                             <div  class="input_group">
-                                <div><input type="text" :placeholder="hostname" class="inptText" v-model="name" ></div>
+                                <div><input id="ik-name" type="text" :placeholder="hostname" class="inptText" v-model="name" ></div>
                                 <div v-show="name.length && name != hostname">检测到设备名称与系统设置中不一致，点击<el-button type="text" @click="set_hostname">这里更新</el-button>系统设置中的设备名。</div>
                             </div>
                         </div>
-                        <div class="line_edit" v-show="configMode==='1'">
-                            <span  class="input_tit">组网密码 (可选)：</span> 
+                        <div class="line_edit ik-field" v-show="configMode==='1'">
+                            <label class="input_tit" for="ik-password">组网密码<small>可选</small></label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="password" > 
+                                <input id="ik-password" type="text" class="inptText" v-model="password" >
                             </div>
                         </div>
-                        <div class="line_edit" v-show="configMode==='1'">
-                            <span  class="input_tit">服务器地址 (可选)：</span> 
+                        <div class="line_edit ik-field" v-show="configMode==='1'">
+                            <label class="input_tit" for="ik-serverAddress">服务器地址<small>可选</small></label>
                             <div  class="input_group">
-                                <input type="text" placeholder="格式为：vnt.wherewego.top:29872" class="inptText" v-model="serverAddress" > 
+                                <input id="ik-serverAddress" type="text" placeholder="vnt.wherewego.top:29872" class="inptText" v-model="serverAddress" >
                             </div>
                         </div>
-                        <div class="line_edit" v-show="configMode==='1'">
-                            <span  class="input_tit">IP地址 (可选)：</span> 
+                        <div class="line_edit ik-field" v-show="configMode==='1'">
+                            <label class="input_tit" for="ik-ipAddress">IP 地址<small>可选</small></label>
                             <div  class="input_group">
-                                <input type="text" placeholder="格式为：10.26.0.2" class="inptText" v-model="ipAddress" > 
+                                <input id="ik-ipAddress" type="text" placeholder="格式为：10.26.0.2" class="inptText" v-model="ipAddress" >
                             </div>
                         </div>
-                        <div class="line_edit" v-show="configMode==='2'">
-                            <span class="input_tit">配置文件：</span> 
+                        <div class="line_edit ik-field" v-show="configMode==='2'">
+                            <label class="input_tit" for="ik-configTxt">配置文件</label>
                             <div class="input_group">
-                                <textarea class="inptText w420" v-model="configTxt"></textarea>
+                                <textarea id="ik-configTxt" class="inptText w420" v-model="configTxt"></textarea>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">开启代理：</span>
+                        <div class="line_edit ik-options">
+                            <span class="input_tit">开启代理</span>
                             <div class="input_group">
                                 <label class="checkbox">
-                                    <input type="checkbox"  v-model="enableProxy"> 
+                                    <input type="checkbox"  v-model="enableProxy">
                                     <span></span>
                                     作为VNT透明代理，允许内网设备通过本机代理访问VNT网络中的其他设备
                                 </label>
                             </div>
                         </div>
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
                                 <button type="submit" @click="save" :disabled="this.status === 2" class="btn btn_blue btn_confirm">保存配置</button>
-                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动/重启VNT</button>
-                                <button type="button" @click="stop"  class="btn btn_red btn_confirm margin-l-10">停止VNT</button>
+                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动 / 重启</button>
+                                <button type="button" @click="stop"  class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <div>1、设备名称留空则为“系统设置”-“基础设置”中设置的设备名。</div>
                             <div>2、服务器地址格式为：IP或域名:端口号,简单配置模式默认走UDP协议。</div>
                             <div>3、IP地址留空则为服务器自动分配，否则将尝试获取指定IP地址，请确保不和其他设备冲突。</div>
                             <div>4、高级设置的详细配置文件格式查看<a target="_blank" href="https://github.com/vnt-dev/vnt/blob/main/vnt-cli/README.md#-f-conf">官方帮助文档 </a>，特别注意冒号(:)后要有空格。</div>
                             <div>5、VNT支持PC和手机端应用，可访问<a target="_blank" href="https://github.com/vnt-dev/VntApp/releases">官方下载链接</a>下载。</div>
                         </div>
-                        <div class="h40"></div>
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>
@@ -336,14 +336,5 @@
             }
         });
     </script>
-    <style scoped>
-        button:disabled {
-            color:#C0C4CC;
-            background-color:#EFEFEF;
-            cursor:not-allowed
-        }
-        .el-radio__label {
-            font-size: 12px;
-        }
-    </style>
+
 </html>

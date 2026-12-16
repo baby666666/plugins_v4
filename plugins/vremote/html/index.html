@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,70 +12,69 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开机自启动：</span> 
+                        <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开机自启动</span>
                             <div  class="input_group">
-                                <el-switch @change="set_auto_start" v-model="autostart"></el-switch>
+                                <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">VNT状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">VNT状态</span>
                             <div  class="input_group">
-                                <span :class="vntStatusClass">{{ vntStatusMessage }}
+                                <span :class="vntStatusClass">{{ vntStatusMessage }}</span>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">服务状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">服务状态</span>
                             <div  class="input_group">
-                                <span :class="statusClass">{{ statusMessage }}
+                                <span :class="statusClass">{{ statusMessage }}</span>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">最后同步时间：</span> 
+                        <div  class="line_edit ik-info">
+                            <span class="input_tit">最后同步时间</span>
                             <div  class="input_group">
-                                <span :class="syncStatusClass">{{ lastSyncTime }}
+                                <span :class="syncStatusClass">{{ lastSyncTime }}</span>
                             </div>
                         </div>
-                        <div class="line_edit" >
-                            <span  class="input_tit">API密钥：</span> 
+                        <h2 class="ik-section ik-settings">共享设置</h2>
+                        <div class="line_edit ik-field" >
+                            <label class="input_tit" for="ik-apiToken">API 密钥</label>
                             <div  class="input_group">
-                                <textarea class="inptText w420" v-model="apiToken"></textarea>
+                                <textarea id="ik-apiToken" class="inptText w420" v-model="apiToken"></textarea>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">启用共享服务：</span>
+                        <div class="line_edit ik-options">
+                            <span class="input_tit">启用共享服务</span>
                             <div class="input_group">
                                 <!-- <label class="checkbox">
-                                    <input type="checkbox"  v-model="enableProxy"> 
+                                    <input type="checkbox"  v-model="enableProxy">
                                     <span></span>
                                     允许本设备对外提供共享网络服务
                                 </label><br> -->
                                 <label class="checkbox">
-                                    <input type="checkbox"  v-model="enableShare"> 
+                                    <input type="checkbox"  v-model="enableShare">
                                     <span></span>
                                     允许本地网络设备访问共享网络服务
                                 </label><br>
                                 <input type="text" placeholder="请输入共享代码" v-show="enableShare" class="inptText w100" v-model="shareCode">
                             </div>
                         </div>
-                        <div class="h20"></div>
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
                                 <button type="button" @click="save" :disabled="this.status === 2" class="btn btn_blue btn_confirm">保存配置</button>
                                 <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">同步并启动</button>
                                 <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm">停止服务</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <div>1、配置“API密钥”方可上报数据，登录App后在设置页面获取。</div>
                             <div>2、推荐本插件配合VNT插件使用，开启VNT后可实现远程管理路由设备。</div>
                             <div>3、共享网络服务运行基于VNT网络，提供设备间相互共享网络的服务。</div>
                             <div>4、使用共享服务需填入网络共享代码，登录App后在共享页面获取。</div>
                         </div>
-                        <div class="h40"></div>
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>
@@ -276,14 +275,5 @@
             }
         });
     </script>
-    <style scoped>
-        button:disabled {
-            color:#C0C4CC;
-            background-color:#EFEFEF;
-            cursor:not-allowed
-        }
-        .el-radio__label {
-            font-size: 12px;
-        }
-    </style>
+
 </html>

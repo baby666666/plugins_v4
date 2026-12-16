@@ -2,7 +2,8 @@
     "name": "gecoos",
     "alias": "集客AC",
     "manufacturer": "iKuai",
-    "version": "2.0.2",
+    "version": "2.0.3",
+    "build": "202612162030",
     "type": "external",
     "description": "GecoOS 集客 AC 是 GecoOS 操作系统中的一部分，主要用于提供集成管理的 无线局域网控制器(AC, Access Controller)。",
     "arch": [
@@ -19,5 +20,5 @@
             "bins/ac_linux_amd64_V2.2_202509121818": "bin/gecoos"
         }
     },
-    "releasenotes": "4.0.318 插件管理页及打包适配。沿用原集客 AC V2.2 核心。"
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。4.0.318 插件管理页及打包适配。沿用原集客 AC V2.2 核心。"
 }

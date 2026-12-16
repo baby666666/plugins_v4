@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,40 +12,39 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开机自启动：</span> 
+                        <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开机自启动</span>
                             <div  class="input_group">
-                                <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">Lucky状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">Lucky状态</span>
                             <div  class="input_group">
-                                <span :class="statusClass">{{ statusMessage }}
+                                <span :class="statusClass">{{ statusMessage }}</span>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">管理面板：</span> 
+                        <div class="line_edit ik-info">
+                            <span class="input_tit">管理面板</span>
                             <div class="input_group">
                                 <a :href="managerUrl" target="_blank">{{ managerUrl }}</a>
                             </div>
                         </div>
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
-                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动Lucky</button>
-                                <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止Lucky</button>
+                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
+                                <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <div>1、请不要修改管理面板端口号。</div>
                             <div>2、装载新的存储设备后需要重新启动一下Lucky即可识别。</div>
                             <div>3、存储设备的本地路径和“系统设置-磁盘管理-文件管理”中的路径一致。</div>
                             <div>4、更多详细使用方法请阅读官方帮助文档：<a target="_blank" href="https://lucky666.cn/docs/intro">https://lucky666.cn</a>。</div>
                         </div>
-                        <div class="h40"></div>
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>

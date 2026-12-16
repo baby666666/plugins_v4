@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'plugins/**'
+      - 'ui/**'
       - 'build.py'
       - 'catalog.html'
       - 'tests/**'
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - 'plugins/**'
+      - 'ui/**'
       - 'build.py'
       - 'catalog.html'
       - 'tests/**'
@@ -43,6 +45,28 @@ jobs:
 
       - name: Verify package contents against tested build
         run: python tests/verify.py build --lock tests/verified-contents.json
+
+      # The previous installer pins its engine filename, size and digest.
+      # Retain those two URLs without listing obsolete versions in the feed.
+      - name: Read the previous Docker recipe
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v4
+        with:
+          ref: fe840712d5a0afe367a1134f5813917d5346fb00
+          path: previous-recipe
+          persist-credentials: false
+          sparse-checkout: |
+            plugins/docker
+            plugins/dockerentry
+
+      - name: Preserve pinned downloads for assistant 1.0.1
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          python previous-recipe/build.py previous-recipe/plugins legacy --arch x86_64
+          echo "61fb0ce8266cb71dae03ca9760782254411eb1f75ec41c7616df670999a28841  legacy/ipk/plugin-docker-x86_64-v1.1.25-Build202612161900.ipk" | sha256sum -c -
+          echo "75a69941ce7cda5212a92849d058524011ed8dc7d2de9619fa9643edb5ca926b  legacy/ipk/plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk" | sha256sum -c -
+          cp legacy/ipk/plugin-docker-x86_64-v1.1.25-Build202612161900.ipk build/ipk/
+          cp legacy/ipk/plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk build/ipk/
 
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -13,58 +13,55 @@
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
                         <form>
-                            <div class="h40"></div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">开机自启动：</span> 
+                            <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                                <span class="input_tit">开机自启动</span>
                                 <div  class="input_group">
-                                    <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                    <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                                 </div>
                             </div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">运行状态：</span> 
+                            <div  class="line_edit ik-status">
+                                <span class="input_tit">运行状态</span>
                                 <div  class="input_group">
-                                    <span :class="statusClass">{{ statusMessage }}
+                                    <span :class="statusClass">{{ statusMessage }}</span>
                                 </div>
                             </div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">DNS监听端口：</span> 
+                            <div  class="line_edit ik-info">
+                                <span class="input_tit">DNS 监听端口</span>
                                 <div  class="input_group">
                                     <span class="colorG">{{ listenPort }}</span>
                                     <span v-show="dnshijacking" class="colorR">（同时在53端口劫持所有DNS请求）</span>
                                 </div>
                             </div>
-                            <div  class="line_edit">
-                                <span  class="input_tit">劫持DNS请求：</span> 
+                            <div  class="line_edit ik-switch">
+                                <span class="input_tit">劫持 DNS 请求</span>
                                 <div  class="input_group">
-                                    
-                                    <el-switch @change="set_dns_hijacking" v-model="dnshijacking"  ></el-switch>
+
+                                    <el-switch aria-label="劫持 DNS 请求" @change="set_dns_hijacking" v-model="dnshijacking"  ></el-switch>
                                     <!-- <span class="colorG">如本机安装了ShellClash插件请关闭此开关。 </span> -->
                                     <!-- <p>如本机安装了ShellClash插件请关闭此开关。 </p> -->
                                 </div>
                             </div>
-                            <div class="line_edit">
-                                <span class="input_tit">管理面板：</span> 
+                            <div class="line_edit ik-info">
+                                <span class="input_tit">管理面板</span>
                                 <div class="input_group">
                                     <a :href="managerUrl" target="_blank">{{ managerUrl }}</a>
                                 </div>
                             </div>
-                            <div class="h20"></div>
-                            <div class="line_edit">
+                            <div class="line_edit ik-action">
                                 <div class="input_group">
                                     <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
-                                    <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止运行</button>
+                                    <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                                 </div>
                             </div>
-                            <div class="h20"></div>
                             <div class="readme col-lg-11 col-xs-12">
-                                <span class="note">帮助提示：</span>
+                                <span class="note">使用提示</span>
                                 <div>1、管理页面登录默认用户名和密码为admin/password。</div>
                                 <div>2、同时运行Clash和AdGuardHome，默认情况下会自动将AD设为Clash的上游DNS。</div>
                                 <div>3、单独运行AdGuardHome需打开“劫持DNS请求”开关，开启后<span class="colorR">需关闭网络设置>DNS设置中的DNS加速服务</span>。</div>
                                 <div>4、开启“劫持DNS请求”后将其他客户机或路由器DNS设置为本机IP地址即可使AdGuardHome生效。</div>
                             </div>
-                            <div class="h40"></div>
-                        </form>
+                            </form>
                     </div>
                 </div>
             </div>
@@ -202,14 +199,5 @@
             }
         });
     </script>
-    <style scoped>
-        button:disabled {
-            color:#C0C4CC;
-            background-color:#EFEFEF;
-            cursor:not-allowed
-        }
-        .el-radio__label {
-            font-size: 12px;
-        }
-    </style>
+
 </html>

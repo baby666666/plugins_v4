@@ -6,29 +6,44 @@ from pathlib import Path
 from contextlib import contextmanager
 
 DEFAULT_BUILD = "202612161430"
-MOBILE = b"""<style id="ikuai-v4-frame">
-@media (max-width: 760px) {
-html { -webkit-text-size-adjust:100%; }
-body { min-width:0!important; }
-body .wrapper, body #app { min-width:0; max-width:100%; box-sizing:border-box; }
-body .el-dialog { width:min(94vw,640px)!important; max-height:90vh; overflow:auto; }
-body .el-message-box, body .el-select-dropdown, body .el-message { max-width:94vw; min-width:0; }
-body .el-dialog__body, body .readme { overflow-wrap:anywhere; }
-body .el-dialog__body { padding:14px; }
-body .el-input, body .el-select, body .el-textarea { max-width:100%; min-width:0; }
-body .el-button { min-height:32px; line-height:1.35; padding:5px 10px; font-size:13px; }
-body .el-dialog__footer { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
-body .el-dialog__footer .el-button { margin:0; }
+UI_DIR = Path(__file__).resolve().parent / "ui"
+FORM_PAGES = {
+    "adguard", "alist", "clash", "ddnsgo", "gecoos", "lucky", "openp2p",
+    "pppoe-scan", "syslog", "uu", "vidblock", "vnt", "vnts", "vremote",
 }
-</style>"""
+STANDALONE_PAGES = {
+    "frpc", "frps", "linkease", "mds", "npc", "nps", "smartdns", "socat", "socks5",
+    "socks5-extapi", "tailscale", "vlmcsd", "zerotier",
+}
+VIEWPORT = b'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+VIEWPORT_RE = re.compile(br'<meta\b[^>]*\bname\s*=\s*["\x27]viewport["\x27][^>]*>', re.I)
 
-def mobile(data):
-    if b'ikuai-v4-frame' in data:
-        return data
-    if not re.search(br'name\s*=\s*["\x27]viewport',data,re.I):
-        data=re.sub(br'<head\b[^>]*>',lambda m:m[0]+b'<meta name="viewport" content="width=device-width,initial-scale=1">',data,count=1,flags=re.I)
-    data,count=re.subn(br'</head\s*>',lambda m:MOBILE+m[0],data,count=1,flags=re.I)
-    if not count: raise ValueError("Missing HTML head")
+def style_page(data, plugin, name):
+    """Inline styles so an upgraded router cannot reuse a stale shared CSS file."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", plugin):
+        raise ValueError("Invalid plugin directory")
+    if b'ikuai-v4-frame' in data or b'data-ik-plugin=' in data:
+        raise ValueError(f"Duplicate style injection in {plugin}/{name}")
+    layers = ["base"]
+    if name.startswith("html/"):
+        if plugin in FORM_PAGES:
+            layers.append("forms")
+        elif plugin in STANDALONE_PAGES:
+            layers.append("standalone")
+    css = b"\n".join((UI_DIR / (layer + ".css")).read_bytes() for layer in layers)
+    if b"</style" in css.lower():
+        raise ValueError("Invalid style block")
+    style = b'<style id="ikuai-v4-frame">\n' + css + b'\n</style>\n'
+    data = VIEWPORT_RE.sub(b"", data)
+    data, count = re.subn(br'<html\b', lambda m: m[0] + b' data-ik-plugin="' + plugin.encode() + b'"', data, flags=re.I)
+    if count != 1:
+        raise ValueError(f"Missing or duplicate HTML root in {plugin}/{name}")
+    data, count = re.subn(br'<head\b[^>]*>', lambda m: m[0] + b'\n    ' + VIEWPORT, data, flags=re.I)
+    if count != 1:
+        raise ValueError(f"Missing or duplicate head in {plugin}/{name}")
+    data, count = re.subn(br'</head\s*>', lambda m: style + m[0], data, flags=re.I)
+    if count != 1:
+        raise ValueError(f"Invalid head in {plugin}/{name}")
     return data
 
 def safe(name):
@@ -37,7 +52,7 @@ def safe(name):
     return name
 
 @contextmanager
-def archive(path,stamp):
+def archive(path,stamp,plugin=None):
     with path.open('wb') as raw, gzip.GzipFile(filename='',mode='wb',fileobj=raw,mtime=0,compresslevel=6) as gz, tarfile.open(fileobj=gz,mode='w|',bufsize=1024*1024) as tar:
         seen=set()
         def add(name,src):
@@ -47,7 +62,8 @@ def archive(path,stamp):
             if isinstance(src,Path) and (not src.is_file() or src.is_symlink()):
                 raise ValueError(f'Invalid source {src}')
             data=src.read_bytes() if isinstance(src,Path) else src
-            if name=='html/index.html':data=mobile(data)
+            if plugin and name.lower().endswith('.html'):
+                data=style_page(data,plugin,name)
             info=tarfile.TarInfo('./'+name)
             info.size=len(data)
             info.mode=0o755 if data.startswith((b'#!',b'\x7fELF')) or name.endswith(('.sh','.lua')) else 0o644
@@ -80,7 +96,7 @@ def package(root,row,arch,ipk,stamp):
     p=ipk/filename(row,arch)
     meta=json.loads((root/'metadata.json').read_text())
     public={k:row[k] for k in ('name','alias','manufacturer','version','type','description','releasenotes','upgradetype')}
-    with archive(p,stamp) as add:
+    with archive(p,stamp,root.name) as add:
         def include(item):
             src=root/safe(item)
             if src.is_dir():

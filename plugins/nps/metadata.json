@@ -2,7 +2,8 @@
     "name": "nps",
     "alias": "NPS服务端",
     "manufacturer": "iKuai",
-    "version": "1.2.1",
+    "version": "1.2.2",
+    "build": "202612162030",
     "type": "external",
     "description": "NPS 服务端。首次使用请先配置管理账户，保存后手动启动。",
     "arch": [
@@ -21,5 +22,5 @@
             "bins/nps-x86_64": "bin/nps"
         }
     },
-    "releasenotes": "更新至 yisier/nps 0.26.41，使用内嵌管理网页，不再预置通用口令或证书。停用保留配置。"
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。更新至 yisier/nps 0.26.41，使用内嵌管理网页，不再预置通用口令或证书。停用保留配置。"
 }

@@ -1,4 +1,5 @@
-<html>
+<!doctype html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -6,124 +7,36 @@
         <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
         <link rel="stylesheet" href="../../static/css/element.css">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <style>
-            .status-started {
-                color: green;
-            }
-            .status-stopped {
-                color: red;
-            }
-            .status-unknown {
-                color: gray;
-            }
-            .status-value {
-                color: green;
-            }
-		.input-field {
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-        }
-        .input-label {
-            display: inline-block;
-            width: 80px;
-        }
-        .input-box {
-            width: 250px;
-            padding: 6px;
-            border: 1px solid blue;
-            border-radius: 4px;
-            height: 34px;
-            margin-right: 10px;
-        }
-        .submit-button {
-            height: 34px;
-            padding: 6px 12px;
-            background-color: green;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        </style>
     </head>
-    <body>
-        <div id="app">
-            <div>
- 
-                <div class="status">
-
-				服务状态：<span :class="statusClass">{{ statusMessage }}</span>
-                </div>
-
-				<div style="height: 20px;"></div>
-				<div class="status">
-				连接状态：<span class="status-value">{{ BackendState }}</span>
-            </div>
-
-			 <div style="height: 20px;"></div>
-            <div class="status">
-               设备名称：<span class="status-value">{{ Name }}</span>
-            </div>
-			 <div style="height: 20px;"></div>
-            <div class="status">
-               IPV4地址：<span class="status-value">{{ IPv4 }}</span>
-            </div>
-			 <div style="height: 20px;"></div>
-            <div class="status">
-               IPV6地址：<span class="status-value">{{ IPv6 }}</span>
-            </div>
-				<div style="height: 30px;"></div>
-				<div>绑定设备：<a :href="AuthURL" target="_blank">访问链接</a></div>
-                <div style="height: 30px;"></div>
-			 <div class="status">
-               绑定账号：<span class="status-value">{{ DisplayName }}</span>
-            </div>
-			 <div style="height: 30px;"></div>
-                <button @click="start" class="btn btn_green btn_confirm margin-l-10" type="button">
-                    {{ statusclick }}
-                </button>
-				
-				 <button @click="logout" class="btn btn_green btn_confirm margin-l-10" type="button">
-                   解绑
-                </button>
-				
-                <button @click="stop" class="btn btn_red btn_confirm margin-l-10" type="button">
-                    禁用
-                </button>
-				<div style="height: 20px;"></div>
-				<div class="readme"><span class="note" style="left: 20px;">功能说明：</span>
-				<div>1、首次启动，或解绑，连接状态：NeedsLogin，则需要绑定；</div> 
-				</div>
-				<div style="height: 30px;"></div>
-				
-				
-				
-			<!-- 服务器和密钥输入框 -->
-            <div class="input-field">
-                <label class="input-label" for="server">服务地址:</label>
-                <input type="text" id="server" v-model="serverInput" class="input-box" :placeholder="server" required>
-            </div>
-            <div class="input-field">
-                <label class="input-label" for="vkey">组网令牌:</label>
-                <input type="text" id="vkey" v-model="tokenInput" class="input-box" :placeholder="token" required>
-            </div>
-            <div class="input-field">
-                <label class="input-label" for="target">设备名称:</label>
-                <input type="text" id="target" v-model="dev_nameInput" class="input-box" :placeholder="Name">
-            </div>
-            <div class="input-field">
-                <label class="input-label" for="local_type">公开网段:</label>
-                <input type="text" id="local_type" v-model="accept_routes" class="input-box" :placeholder="advertiseRoutes">
-            </div>
-            <!-- 空行 -->
-            <div style="height: 20px;"></div>
-            <button @click="submitConfig" class="btn btn_green btn_confirm margin-l-10">提交</button>
-            <!-- 空行 -->
-
-            </div>
-        </div> 
-    </body>
+    <body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>连接状态</span><div>{{ BackendState }}</div></div>
+    <div class="ik-row"><span>设备名称</span><div>{{ Name }}</div></div>
+    <div class="ik-row"><span>IPv4 地址</span><div>{{ IPv4 }}</div></div>
+    <div class="ik-row"><span>IPv6 地址</span><div>{{ IPv6 }}</div></div>
+    <div class="ik-row"><span>绑定设备</span><div><a :href="AuthURL" target="_blank" rel="noopener noreferrer">访问链接</a></div></div>
+    <div class="ik-row"><span>绑定账号</span><div>{{ DisplayName }}</div></div>
+    <p class="ik-info">首次启动或解绑后，若连接状态为 NeedsLogin，请绑定设备。</p>
+    <div class="ik-actions">
+      <button type="button" @click="start" class="ik-primary">{{ statusclick }}</button>
+      <button type="button" @click="logout">解绑</button>
+      <button type="button" @click="stop" class="ik-danger">禁用</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <div class="ik-field"><label for="server">服务地址</label><input type="text" id="server" v-model="serverInput" :placeholder="server" required></div>
+    <div class="ik-field"><label for="vkey">组网令牌</label><input type="text" id="vkey" v-model="tokenInput" :placeholder="token" required></div>
+    <div class="ik-field"><label for="target">设备名称</label><input type="text" id="target" v-model="dev_nameInput" :placeholder="Name"></div>
+    <div class="ik-field"><label for="local_type">公开网段</label><input type="text" id="local_type" v-model="accept_routes" :placeholder="advertiseRoutes"></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+</main>
+</body>
     <script type="module">
         var app = new Vue({
             el: '#app',

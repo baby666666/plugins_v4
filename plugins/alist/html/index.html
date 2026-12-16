@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,54 +12,54 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开机自启动：</span> 
+                        <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开机自启动</span>
                             <div  class="input_group">
-                                <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">Alist状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">Alist状态</span>
                             <div  class="input_group">
-                                <span :class="statusClass">{{ statusMessage }}
+                                <span :class="statusClass">{{ statusMessage }}</span>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">管理面板：</span> 
+                        <div class="line_edit ik-info">
+                            <span class="input_tit">管理面板</span>
                             <div class="input_group">
                                 <a :href="managerUrl" target="_blank">{{ managerUrl }}</a>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit" :disabled="true">登录用户名：</span> 
+                        <h2 class="ik-section ik-settings">登录设置</h2>
+                        <div class="line_edit ik-info">
+                            <span class="input_tit">登录用户名</span>
                             <div  class="input_group">
                                 <span>admin</span>
                                 <!-- <input type="text" class="inptText w200" v-model="username" >  -->
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit">登录密码：</span> 
+                        <div class="line_edit ik-compound">
+                            <label class="input_tit" for="ik-password">登录密码</label>
                             <div  class="input_group">
-                                <input type="password" autocomplete="new-password" class="inptText w200" v-model="password" > 
+                                <input id="ik-password" type="password" autocomplete="new-password" class="inptText w200" v-model="password" >
                                 <button type="button" @click="setpwd" :disabled="status !== 1" class="btn btn_green rounded height26 w50">设置密码</button>
                             </div>
                         </div>
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
-                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动Alist</button>
-                                <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止Alist</button>
+                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
+                                <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <!-- <div>2、装载新的存储设备后需要重新启动一下Alist即可识别。</div>
                             <div>3、本机存储设备的本地路径和“系统设置-磁盘管理-文件管理”中设置的路径一致。</div> -->
                             <div>1、首次使用请先启动 AList，再在这里设置登录密码。已有密码会保留。</div>
                             <div>2、更多详细使用方法请访问官方网站：<a target="_blank" href="https://github.com/AlistGo/alist">https://github.com/AlistGo/alist</a>。</div>
                         </div>
-                        <div class="h40"></div>
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>

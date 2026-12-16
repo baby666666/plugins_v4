@@ -13,60 +13,60 @@
         <div class="box clearfix">
             <div class="box_block">
                 <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                    <div  class="line_edit">
-                        <span  class="input_tit">开机自启动：</span> 
+                    <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                        <span class="input_tit">开机自启动</span>
                         <div  class="input_group">
-                            <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                            <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                         </div>
                     </div>
-                    <div  class="line_edit">
-                        <span  class="input_tit">DDNSTO状态：</span> 
+                    <div  class="line_edit ik-status">
+                        <span class="input_tit">DDNSTO状态</span>
                         <div  class="input_group">
                             <span :class="statusClass">{{ statusMessage }}</span>
                         </div>
                     </div>
-                    <div class="line_edit">
-                        <span class="input_tit">访问控制台：</span> 
+                    <div class="line_edit ik-info">
+                        <span class="input_tit">访问控制台</span>
                         <div class="input_group">
-                            <a href="https://www.ddnsto.com/app/#/login" target="_blank" style="color: blue; text-decoration: underline;">www.ddnsto.com</a>
+                            <a href="https://www.ddnsto.com/app/#/login" target="_blank" >www.ddnsto.com</a>
                         </div>
                     </div>
-                    <div  class="line_edit">
-                        <span  class="input_tit">用户Token:</span> 
+                    <h2 class="ik-section ik-settings">连接设置</h2>
+                        <div  class="line_edit ik-field">
+                        <label class="input_tit" for="ik-token">用户 Token</label>
                         <div  class="input_group">
-                            <input type="password" autocomplete="new-password" class="inptText" v-model="token" :placeholder="configured ? '已保存，留空保持不变' : '请输入用户 Token'" > 
+                            <input id="ik-token" type="password" autocomplete="new-password" class="inptText" v-model="token" :placeholder="configured ? '已保存，留空保持不变' : '请输入用户 Token'" >
                         </div>
                     </div>
-                    <div class="line_edit">
+                    <div class="line_edit ik-action">
                         <div class="input_group">
                             <button type="submit" @click="save" :disabled="this.status === 2" class="btn btn_blue btn_confirm">保存配置</button>
-                            <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动DDNSTO</button>
-                            <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止DDNSTO</button>
+                            <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
+                            <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                         </div>
                     </div>
-                    <div class="h20"></div>
                     <div class="readme col-lg-11 col-xs-12">
-                        <span class="note">帮助提示：</span>
+                        <span class="note">使用提示</span>
                         <div>1、详细说明查看<a target="_blank" href="https://doc.linkease.com/zh/guide/ddnsto/">官方帮助文档 </a>。</div>
                         <div>2、从官网获取token后填入保存后即可启动。</div>
                     </div>
-                    <div class="h40"></div>
-                </div>
+                    </div>
             </div>
         </div>
     </div>
-            
+
     <script type="module">
         var app = new Vue({
             el: '#app',
             data: {
-                configured: false, 
+                configured: false,
                 autostart:false,
-                status: 1, 
+                status: 1,
                 statusMessage: "",
                 statusClass: "",
                 loading:false,
-                loading_text: "", 
+                loading_text: "",
                 token : "",
 				devId :  "",
             },

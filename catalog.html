@@ -25,14 +25,26 @@ article{padding:16px 18px;gap:14px 20px}article+article{border-top:1px solid #e4
 .downloads{gap:8px;font-size:13px}.downloads a{border-radius:8px;padding:7px 11px;background:#edf5fe;font-weight:600}
 #empty{padding:24px;text-align:center}footer{padding:18px 0;font-size:13px;color:#52677a}
 @media(max-width:610px){main{padding:20px 12px}article{padding:14px}.source{gap:8px}code{flex-basis:100%}.info{flex-basis:100%;min-width:0}.filters{margin-top:18px}#count{flex-basis:100%}input{width:45%}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:2px solid #1677dc;outline-offset:2px}
+@media(max-width:1024px),(any-pointer:coarse){input,select{font-size:16px;padding-block:7px}}
+@media(max-width:610px){
+  .filters{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .filters input{width:100%}
+  .filters select{max-width:124px}
+  .filters #count{grid-column:1/-1;font-size:13px}
+  .downloads{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .downloads a{text-align:center;padding:7px 3px}
+  .source button{width:100%;padding-block:6px}
+}
 </style></head>
 <body><main>
 <header><b>iKuai · 4.0.318</b><nav><a href="plugins.json">软件源索引</a><a href="SHA256SUMS">SHA-256</a><a href="https://github.com/baby666666/plugins_v4">仓库与测试记录</a></nav></header>
 <h1>插件下载</h1>
 <p>在「插件管理 → 控制面板 → 软件源管理」中添加下方地址，启用后返回插件市场刷新。</p>
 <div class="source"><code id="url">https://baby666666.github.io/plugins_v4</code><button type="button" id="copy">复制源地址</button></div>
-<p><small>离线安装请下载对应的 IPK。实际安装测试覆盖 x86_64 的 10001、10002。升级前请备份配置和持久化数据。</small></p>
-<p><small>Docker 安装请先安装或更新「Docker 安装助手 1.0.1」并刷新管理页，再由助手安装 Docker 1.1.25。在线下载失败时，可在助手中选择本地 IPK。</small></p>
+<p><small>离线安装请下载对应的 IPK。适用于带插件管理的 4.0.318 x86_64（10001、10002）。升级前请备份配置和持久化数据。</small></p>
+<p><small>Docker 安装请先安装或更新「Docker 安装助手 1.0.2」并刷新管理页，再由助手安装 Docker 1.1.26。在线下载失败时，可在助手中选择本地 IPK。</small></p>
 <div class="filters"><input id="q" type="search" aria-label="搜索插件" placeholder="搜索插件名称"><select aria-label="架构" id="cpu"><option value="">全部架构</option><option>x86_64</option><option>arm64</option><option>mipsle</option></select><span aria-live="polite" id="count"></span></div>
 <section>
 <!--PACKAGES-->

@@ -1,0 +1,166 @@
+{
+  "target": "iKuai 4.0.318 x86_64",
+  "build": "202612162030",
+  "plugin_count": 31,
+  "checks": {
+    "release": {
+      "engine": "Chromium",
+      "touch": false,
+      "widths": [
+        320,
+        390,
+        844,
+        1280
+      ],
+      "views": 196,
+      "field_observations": 432,
+      "minimum_mobile_editable_px": 16,
+      "issues": 0
+    },
+    "releaseTouch": {
+      "engine": "Chromium",
+      "touch": true,
+      "widths": [
+        320,
+        390,
+        844
+      ],
+      "views": 147,
+      "field_observations": 324,
+      "minimum_mobile_editable_px": 16,
+      "issues": 0
+    },
+    "releaseWebkit": {
+      "engine": "WebKit",
+      "touch": true,
+      "widths": [
+        320,
+        390,
+        844
+      ],
+      "views": 147,
+      "field_observations": 324,
+      "minimum_mobile_editable_px": 16,
+      "issues": 0
+    }
+  },
+  "scope": [
+    "Built IPKs with 4.0.318 static assets and offline example responses.",
+    "Layout, text and button bounds, focus movement and computed size of editable fields.",
+    "No physical iOS or Android device, real keyboard or live-router service operations. Other architectures have package-only checks."
+  ],
+  "pages_by_directory": {
+    "adguard": [
+      "main"
+    ],
+    "alist": [
+      "main"
+    ],
+    "clash": [
+      "file",
+      "main"
+    ],
+    "ddnsgo": [
+      "main"
+    ],
+    "docker": [
+      "advanced",
+      "containers",
+      "images",
+      "main",
+      "networks",
+      "new-container",
+      "settings"
+    ],
+    "dockerentry": [
+      "main"
+    ],
+    "frpc": [
+      "main"
+    ],
+    "frps": [
+      "main"
+    ],
+    "gecoos": [
+      "main"
+    ],
+    "lanroute": [
+      "add",
+      "batch",
+      "import",
+      "main",
+      "node"
+    ],
+    "linkease": [
+      "main"
+    ],
+    "lucky": [
+      "main"
+    ],
+    "mds": [
+      "main"
+    ],
+    "npc": [
+      "main"
+    ],
+    "nps": [
+      "main"
+    ],
+    "openp2p": [
+      "legacy",
+      "main"
+    ],
+    "pppoe-scan": [
+      "main"
+    ],
+    "smartdns": [
+      "custom",
+      "main",
+      "secondary"
+    ],
+    "socat": [
+      "main"
+    ],
+    "socks5": [
+      "addresses",
+      "domains",
+      "main",
+      "nodes"
+    ],
+    "socks5-extapi": [
+      "main"
+    ],
+    "syslog": [
+      "main"
+    ],
+    "tailscale": [
+      "main"
+    ],
+    "Ttyd": [
+      "main"
+    ],
+    "uu": [
+      "main"
+    ],
+    "vidblock": [
+      "main"
+    ],
+    "vlmcsd": [
+      "main"
+    ],
+    "vnt": [
+      "expert",
+      "main"
+    ],
+    "vnts": [
+      "main"
+    ],
+    "vremote": [
+      "main"
+    ],
+    "zerotier": [
+      "main"
+    ]
+  },
+  "installer_mock_cases": 83
+}

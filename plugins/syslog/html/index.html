@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,48 +12,50 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开启日志推送：</span> 
+                        <h2 class="ik-section ik-settings">日志推送</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开启日志推送</span>
                             <div  class="input_group">
-                                <el-switch @change="set_log_enable" v-model="logEnable"  ></el-switch>
+                                <el-switch aria-label="开启日志推送" @change="set_log_enable" v-model="logEnable"  ></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">服务器IP/域名:</span> 
+                        <div  class="line_edit ik-field">
+                            <label class="input_tit" for="ik-serverIp">服务器 IP / 域名</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="serverIp" > 
+                                <input id="ik-serverIp" type="text" class="inptText" v-model="serverIp" >
                             </div>
                         </div>
-                        <div class="line_edit" >
-                            <span  class="input_tit">端口：</span> 
+                        <div class="line_edit ik-field" >
+                            <label class="input_tit" for="ik-port">端口</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="port" > 
+                                <input id="ik-port" type="text" class="inptText" v-model="port" >
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">协议类型：</span> 
+                        <h2 class="ik-section ik-settings">日志选项</h2>
+                        <div class="line_edit ik-options">
+                            <span class="input_tit">协议类型</span>
                             <div class="input_group">
-                                <el-radio-group v-model="protocol">
+                                <el-radio-group aria-label="协议类型" v-model="protocol">
                                     <el-radio label="tcp" >TCP</el-radio>
                                     <el-radio label="udp">UDP</el-radio>
                                 </el-radio-group>
                             </div>
                         </div>
-                        
-                        <div class="line_edit" >
-                            <span  class="input_tit">分隔符类型：</span> 
+
+                        <div class="line_edit ik-options" >
+                            <span class="input_tit">分隔符类型</span>
                             <div  class="input_group">
-                                <el-radio-group v-model="separator">
+                                <el-radio-group aria-label="分隔符类型" v-model="separator">
                                     <el-radio label="r">回车符(\r)</el-radio>
                                     <el-radio label="n" >换行符(\n)</el-radio>
                                     <el-radio label="o">移位符(\o)</el-radio>
                                 </el-radio-group>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit">发送日志：</span> 
+                        <div class="line_edit ik-options">
+                            <span class="input_tit">发送日志</span>
                             <div  class="input_group">
-                                <el-checkbox-group v-model="logTypes">
+                                <el-checkbox-group aria-label="发送日志" v-model="logTypes">
                                     <el-checkbox label="open_im">IM记录</el-checkbox>
                                     <el-checkbox label="open_pppauth">认证日志</el-checkbox>
                                     <el-checkbox label="open_iktimerd_ac">无线终端日志</el-checkbox>
@@ -74,21 +76,18 @@
                                 </el-checkbox-group>
                             </div>
                         </div>
-                        <div class="h20"></div>
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
                                 <button type="submit" @click="save" class="btn btn_blue btn_confirm">保存配置</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <div>第一步：设置服务器IP/域名、端口、协议类型、分隔符后点击“保存配置”。</div>
                             <div>第二步：打开顶部“开启日志推送”开关。</div>
                             <div class="colorR">注意：NAT和DNS请求日志将产生大量日志记录，请谨慎开启。</div>
                         </div>
-                        <div class="h40"></div>
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>
@@ -198,24 +197,5 @@
             }
         });
     </script>
-    <style scoped>
-        button:disabled {
-            color:#C0C4CC;
-            background-color:#EFEFEF;
-            cursor:not-allowed
-        }
-        .el-radio__label {
-            font-size: 12px;
-        }
-        .el-checkbox-group .el-checkbox {
-            width: 120px;
-            /* margin-right: 50px; */
-        }
-        .el-radio-group {
-            margin-top: 5px;
-        }
-        .el-radio {
-            width: 80px;
-        }
-    </style>
+
 </html>

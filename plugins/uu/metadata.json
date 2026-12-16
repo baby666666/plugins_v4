@@ -2,7 +2,8 @@
     "name": "uu",
     "alias": "UU加速器",
     "manufacturer": "iKuai",
-    "version": "2.0.1",
+    "version": "2.0.2",
+    "build": "202612162030",
     "type": "external",
     "description": "网易UU网游加速器是由网易公司推出的游戏加速工具，于2013年3月正式上线。网易UU网游加速器提供游戏加速服务，支持3000余款手游加速，涵盖吃鸡类、MOBA类等多种游戏，可一键加速。",
     "scripts": [
@@ -14,5 +15,5 @@
         "mipsle",
         "x86_64"
     ],
-    "releasenotes": "4.0.318 插件管理页及打包适配。改用 HTTPS 读取厂商分发清单。"
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。4.0.318 插件管理页及打包适配。改用 HTTPS 读取厂商分发清单。"
 }

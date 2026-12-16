@@ -7,126 +7,40 @@
     <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
     <link rel="stylesheet" href="../../static/css/element.css">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <style>
-        .status-started {
-            color: green;
-        }
-        .status-stopped {
-            color: red;
-        }
-        .status-unknown {
-            color: gray;
-        }
-        .status-value {
-            color: green;
-        }
-        .input-field {
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-        }
-        .input-label {
-            display: inline-block;
-            width: 80px;
-        }
-        .input-box {
-            width: 250px;
-            padding: 6px;
-            border: 1px solid blue;
-            border-radius: 4px;
-            height: 34px;
-            margin-right: 10px;
-        }
-        .submit-button {
-            height: 34px;
-            padding: 6px 12px;
-            background-color: green;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-    </style>
 </head>
-<body>
-    <div id="app">
-        <div>
-            <!-- 空行 -->
-            <div style="height: 20px;"></div>
-            <div class="status">
-               服务状态：<span :class="statusClass">{{ statusMessage }}</span>
-            </div>
-            <div style="height: 20px;"></div>
-            <div class="status">
-               连接状态：<span class="status-value">{{ link_status }}</span>
-            </div>
-			  <div style="height: 20px;"></div>
-            <div class="status">
-               连接类型：<span class="status-value">{{ link_type }}</span>
-            </div>
-			 <div style="height: 20px;"></div>
-            <div class="status">
-               网络名称：<span class="status-value">{{ networks_name }}</span>
-            </div>
-			 <div style="height: 20px;"></div>
-            <div class="status">
-               硬件地址：<span class="status-value">{{ dev_mac }}</span>
-            </div>
-			  <div style="height: 20px;"></div>
-            <div class="status">
-               网络地址：<span class="status-value">{{ network_maks }}</span>
-            </div>
-			 <div style="height: 20px;"></div>
-            <div class="status">
-               网络配置：<span class="status-value">{{ server }}</span>
-            </div>
-
-            <div style="height: 40px;"></div>
-
-            <!-- 服务器和密钥输入框 -->
-            <div class="input-field">
-                <label class="input-label" for="server">网络ID:</label>
-                <input type="text" id="server" v-model="serverInput" class="input-box" placeholder="网络ID" required>
-				 <button @click="submitConfig" class="btn btn_green btn_confirm margin-l-10">提交</button>
-            </div>
-            <!-- 空行 -->
-            <div style="height: 20px;"></div>
-           
-            <div style="height: 20px;"></div>
-            <button @click="zerotier_start" class="btn btn_green btn_confirm margin-l-10" type="button">
-                 {{ statusclick }}
-            </button>
-            <button @click="zerotier_disable" class="btn btn_red btn_confirm margin-l-10" type="button">
-                禁用
-            </button>
-        </div>
-
-		<div style="height: 40px;"></div>
-			<!-- 文件选择和上传按钮 -->
-				<div>
-				 <input type="text" id="fileName" readonly style="background-color: white; border: 1px solid blue; padding: 6px; border-radius: 4px;" >
-				<!-- 自定义的选择文件按钮 -->
-				<label for="fileUpload" class="btn btn_blue btn_confirm margin-l-10">
-					选择文件
-				</label>
-				
-				<!-- 隐藏的文件输入框 -->
-				<input type="file" id="fileUpload" style="display: none;" onchange="document.getElementById('fileName').value = this.files[0].name;">
-				
-				<!-- 上传 EEPROM 按钮 -->
-				<button @click="uploadFile" class="btn btn_green btn_confirm margin-l-10" type="button">
-					上传配置
-				</button>
-				<div style="height: 20px;"></div>
-				<div class="readme"><span class="note" style="left: 20px;">功能说明：</span>
-				<div>1、自定义planet，请上传正确文件，如果上传错误重新上传就行了，或禁用启用恢复。</div>
-
-				</div>
-			</div>
-			
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>连接状态</span><div>{{ link_status }}</div></div>
+    <div class="ik-row"><span>连接类型</span><div>{{ link_type }}</div></div>
+    <div class="ik-row"><span>网络名称</span><div>{{ networks_name }}</div></div>
+    <div class="ik-row"><span>硬件地址</span><div>{{ dev_mac }}</div></div>
+    <div class="ik-row"><span>网络地址</span><div>{{ network_maks }}</div></div>
+    <div class="ik-row"><span>网络配置</span><div>{{ server }}</div></div>
+    <div class="ik-actions">
+      <button type="button" @click="zerotier_start" class="ik-primary">{{ statusclick }}</button>
+      <button type="button" @click="zerotier_disable" class="ik-danger">禁用</button>
     </div>
-    
-    <script type="module">
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <div class="ik-field"><label for="server">网络 ID</label><input type="text" id="server" v-model="serverInput" placeholder="网络ID" required></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传配置</h2>
+    <div class="ik-upload">
+      <input type="text" id="fileName" aria-label="已选文件" placeholder="未选择文件" readonly>
+      <label class="ik-picker" for="fileUpload">选择文件<input type="file" id="fileUpload" onchange="document.getElementById('fileName').value = this.files[0].name;"></label>
+      <button type="button" @click="uploadFile" class="ik-primary">上传配置</button>
+    </div>
+    <p>自定义 Planet 请上传正确的文件。如需更正，可重新上传，或禁用后再启用以恢复。</p>
+  </section>
+</main>
+<script type="module">
         var app = new Vue({
             el: '#app',
             data: { 

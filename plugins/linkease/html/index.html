@@ -1,4 +1,5 @@
-<html>
+<!doctype html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -6,50 +7,24 @@
         <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
         <link rel="stylesheet" href="../../static/css/element.css">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <style>
-            .status-started {
-                color: green;
-            }
-            .status-stopped {
-                color: red;
-            }
-            .status-unknown {
-                color: gray;
-            }
-        </style>
     </head>
-    <body>
-        <div id="app">
-            <div>
-                <!-- 空行 -->
-                <div style="height: 20px;"></div>
-                <div class="status">
-                    易有云-状态：<span :class="statusClass">{{ statusMessage }}</span>
-                </div>
-                <!-- 空行 -->
-				<div style="height: 40px;"></div>
-				 <div>易有云-面板：<a :href="adGuardUrl" target="_blank">点击访问</a></div> 
-                <div style="height: 20px;"></div>
-                <!-- 删除了检查状态按钮 -->
-                <!-- <button @click="AD_status" class="btn btn_blue btn_confirm margin-l-10" type="button">检查状态</button> -->
-                <div style="height: 60px;"></div>
-                <button @click="start" class="btn btn_green btn_confirm margin-l-10" type="button">
-                    {{ statusclick }}
-                </button>
-				 <button @click="stop" class="btn btn_red btn_confirm margin-l-10" type="button">
-                    禁用
-                </button>
-            </div>
-            <div style="height: 20px;"></div>			 
-			<div class="readme">
-                <span class="note" style="left: 20px;">功能说明：</span>
-                <div>1、易有云-启动后，请访问:面板,扫码绑定。</a></div> 
-				 <div style="height: 10px;"></div>			
-				<div>2、私有网盘位置，请点更多设置,展开,在/root/user_disk目录中找到您的硬盘挂载即可。</a></div> 
-			
-            </div>
-        </div> 
-    </body>
+    <body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>易有云面板</span><div><a :href="adGuardUrl" target="_blank" rel="noopener noreferrer">点击访问</a></div></div>
+    <div class="ik-actions">
+      <button type="button" @click="start" class="ik-primary">{{ statusclick }}</button>
+      <button type="button" @click="stop" class="ik-danger">禁用</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-info-title">使用说明</h2>
+    <p>启动服务后，请打开易有云面板扫码绑定。</p>
+    <p>需要设置私有网盘位置时，展开「更多设置」，在 <code>/root/user_disk</code> 目录中选择挂载的硬盘。</p>
+  </section>
+</main>
+</body>
     <script type="module">
         var app = new Vue({
             el: '#app',

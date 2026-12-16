@@ -1,30 +1,33 @@
-:root{color-scheme:dark;--back:#10161e;--surface:#1b2531;--stroke:#304050;--mint:#71e2c2;--muted:#a6b6c9;--ink:#e1eaf4;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
-body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{color-scheme:light;--back:#f4f7fb;--surface:#1b2531;--stroke:#304050;--mint:#71e2c2;--muted:#a6b6c9;--ink:#e1eaf4;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--back);color:#203149;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #ttydMain{box-sizing:border-box;max-width:1180px;margin:auto;padding:16px 18px max(10px,env(safe-area-inset-bottom))}
 .tt-head,.tt-brand,.tt-actions,.tt-keys,.tt-tools,.tt-tools>div,.tt-foot,#commandForm{display:flex;align-items:center;gap:7px}
 .tt-head,.tt-tools,.tt-foot{justify-content:space-between;flex-wrap:wrap}
 .tt-head{margin-bottom:14px}
 .tt-brand{gap:9px}
-.tt-brand svg,#commandForm label{color:var(--mint)}
+.tt-brand svg{color:#1677dc}
+#commandForm label{color:var(--mint)}
 .tt-brand h1{font-size:17px;font-weight:600;letter-spacing:.2px;margin:0}
-#status{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
+#status{display:inline-flex;align-items:center;gap:5px;color:#5b6e85;font-size:12px;white-space:nowrap}
 #status::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
-#status[data-state="ready"]{color:var(--mint)}
-#status[data-state="error"],#notice[data-error="true"]{color:#ffb7a9}
-.tt-head button,#readConsole button{box-sizing:border-box;line-height:1.35;font-family:inherit;font-size:13px;font-weight:500;color:#d4e2f0;background:var(--surface);border:1px solid var(--stroke);border-radius:7px;min-height:34px;padding:5px 13px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+#status[data-state="ready"]{color:#08795a}
+#status[data-state="error"],#notice[data-error="true"]{color:#c13242}
+.tt-head button,#readConsole button{box-sizing:border-box;line-height:1.35;font-family:inherit;font-size:13px;font-weight:500;color:#203149;background:#fff;border:1px solid #dce5ef;border-radius:7px;min-height:34px;padding:5px 13px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .tt-head button:disabled,#readConsole button:disabled{opacity:.48;cursor:default}
 .tt-head button:focus-visible,#readConsole button:focus-visible,#terminal:focus-visible{outline:2px solid #8bc2ff;outline-offset:-2px}
-#readConsole button:hover:not(:disabled),.tt-head button:hover:not(:disabled){background:#2b4054}
-#ttydMain #guestOpen,#readConsole #run{background:var(--mint);color:#092d25;border-color:var(--mint);font-weight:600}
-#ttydMain #toggle[data-active="true"]{background:#2b2026;color:#ffbaaf;border-color:#694343}
+#readConsole button:hover:not(:disabled),.tt-head button:hover:not(:disabled){background:#eef6ff;border-color:#bad8ff;color:#1264b8}
+#ttydMain #guestOpen,#readConsole #run{background:#1677dc;color:#fff;border-color:#1677dc;font-weight:500}
+#ttydMain #guestOpen:hover,#readConsole #run:hover:not(:disabled){background:#0865c4;border-color:#0865c4;color:white}
+#ttydMain #toggle[data-active="true"]{background:#fff4f3;color:#c13242;border-color:#f7cecd}
 .tt-keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:12px}
 #readConsole .tt-keys button{min-width:0;padding:4px}
-#readConsole .tt-keys button[aria-pressed="true"],#readConsole #watch[aria-pressed="true"]{background:#163b39;color:var(--mint);border-color:#327c70}
-.tt-console{border:1px solid var(--stroke);border-radius:11px;background:#0a1017;overflow:hidden}
+#readConsole .tt-keys button[aria-pressed="true"]{background:#e8f3ff;color:#0865c4;border-color:#b3d8ff}
+#readConsole #watch[aria-pressed="true"]{background:#163b39;color:var(--mint);border-color:#327c70}
+.tt-console{border:1px solid var(--stroke);border-radius:10px;background:#0a1017;overflow:hidden;color-scheme:dark;color:var(--ink)}
 .tt-tools{padding:6px 12px;background:#151f2b;border-bottom:1px solid #283647}
 .tt-mode{font-size:12px;color:var(--muted);flex:none}
 .tt-tools>div{gap:4px;flex-wrap:wrap}
-#readConsole .tt-tools button{background:transparent;border-color:transparent;color:#b5c9df;padding:4px 9px;min-height:31px}
+#readConsole .tt-tools button{background:#1b2837;border-color:transparent;color:#c4d6eb;padding:4px 9px;min-height:31px}
 .tt-screen{position:relative}
 #terminal{box-sizing:border-box;padding:14px 16px;overflow:auto;overscroll-behavior:contain;height:clamp(232px,calc(100vh - 236px),780px);height:clamp(232px,calc(100dvh - 236px),780px);scrollbar-color:#354557 #0a1017}
 #terminal pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;font:13px/1.64 var(--mono);color:#d6e0eb}
@@ -36,10 +39,10 @@ body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 -apple-syste
 #commandForm{border-top:1px solid #283647;padding:9px 12px;background:#101822}
 #commandForm:focus-within{border-color:#529e94}
 #commandForm label{font:700 24px var(--mono)}
-#cmd{font:15px/1.35 var(--mono);flex:1;min-width:0;padding:6px 1px;background:transparent;color:#f1f6ff;outline:0;border:0;caret-color:var(--mint)}
+#cmd{font:16px/1.35 var(--mono);flex:1;min-width:0;padding:6px 1px;background:transparent;color:#f1f6ff;outline:0;border:0;caret-color:var(--mint)}
 #cmd::placeholder{color:#8da0b7}
-.tt-foot{padding-top:8px;font-size:12px;color:var(--muted)}
-#notice{color:var(--mint)}
+.tt-foot{padding-top:8px;font-size:12px;color:#5b6e85;overflow-wrap:anywhere}
+#notice{color:#08795a}
 @media(max-width:640px){
   #ttydMain{padding:9px 9px max(8px,env(safe-area-inset-bottom))}
   .tt-head{gap:8px;margin-bottom:10px}
@@ -66,10 +69,10 @@ body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 -apple-syste
 }
 #sshArea:empty{display:none}
 #sshArea{margin-bottom:12px;font-size:13px}
-#sshArea .ssh-info,#sshArea .ssh-tools,#sshArea .ssh-keys{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;background:#1b2531;border-radius:8px}
+#sshArea .ssh-info,#sshArea .ssh-tools,#sshArea .ssh-keys{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;background:white;border:1px solid #dce5ef;border-radius:9px}
 #sshArea .ssh-info span,#sshArea .ssh-tools span{flex:1 1 170px;overflow-wrap:anywhere}
-#sshArea button,#sshArea a{font:inherit;color:#cfdae6;border-radius:6px;background:#233142;border:1px solid #3a4a5e;padding:6px 9px;text-align:center;cursor:pointer;line-height:1.45;text-decoration:none}
-#sshArea a{color:#71e2c2}
+#sshArea button,#sshArea a{font:inherit;color:#203149;border-radius:7px;background:#f4f7fb;border:1px solid #dce5ef;padding:6px 9px;text-align:center;cursor:pointer;line-height:1.45;text-decoration:none}
+#sshArea a{color:#1264b8}
 #sshArea .ssh-keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 #sshArea .ssh-keys button{padding:6px 1px;min-width:0;white-space:nowrap}
 @media(max-width:710px){#sshArea .ssh-keys{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -82,18 +85,18 @@ body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 -apple-syste
 #guestArea{font-size:13px;min-width:0}
 .guestToolbar,#guestInfo,#guestConfirm{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .guestToolbar strong{font-weight:600;font-size:16px;margin-right:auto}
-#guestInfo,.guestNote{color:var(--muted);font-size:12px;line-height:1.5}
+#guestInfo,.guestNote{color:#5b6e85;font-size:12px;line-height:1.5}
 #guestInfo{margin:8px 0;justify-content:space-between}
-#guestStatus{color:var(--mint)}
-#guestStatus[data-state="error"]{color:#ffb3a5}
+#guestStatus{color:#08795a}
+#guestStatus[data-state="error"]{color:#be3047}
 .guestNote{margin-top:7px}
-#guestArea button{background:var(--surface);border:1px solid var(--stroke);color:var(--ink);font:inherit;padding:5px 10px;min-height:34px;cursor:pointer;border-radius:7px;touch-action:manipulation}
+#guestArea button{background:white;border:1px solid #dce5ef;color:#203149;font:inherit;padding:5px 10px;min-height:34px;cursor:pointer;border-radius:7px;touch-action:manipulation}
 #guestArea button:disabled{opacity:.5;cursor:default}
-#guestArea button:hover:not(:disabled){background:#263848}
+#guestArea button:hover:not(:disabled){background:#e6f2ff}
 #guestArea button:focus-visible{outline:2px solid #8bc2ff}
-#guestArea #guestSwitch{color:var(--mint)}
-#guestArea #guestClose,#guestArea #guestEnd{color:#ffbbaf}
-#guestConfirm{padding:7px;background:#30232a;border-radius:8px;margin-bottom:5px;font-size:12px}
+#guestArea #guestSwitch{color:#156ac4}
+#guestArea #guestClose,#guestArea #guestEnd{color:#ba3342}
+#guestConfirm{padding:7px;background:#fff2ed;border-radius:8px;margin-bottom:5px;font-size:12px}
 #guestCancel{margin-left:auto}
 #guestScreen{height:clamp(185px,calc(100vh - 198px),760px);height:clamp(185px,calc(100dvh - 198px),760px);padding:9px 6px;box-sizing:border-box;background:#0a1017;border:1px solid var(--stroke);border-radius:9px;overflow:hidden}
 #guestKeys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:8px}
@@ -119,4 +122,29 @@ body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 -apple-syste
  #guestKeys{grid-template-columns:repeat(10,minmax(0,1fr))}
  #guestScreen{height:max(112px,calc(100dvh - 143px))}
  #guestInfo{margin:3px 0}
+}
+
+/* Keep terminal sizing independent of the application toolbar. */
+#guestScreen,#sshScreen{color-scheme:dark;color:var(--ink)}
+#sshScreen{border-radius:10px;margin:6px 0}
+#readConsole .tt-tools button:hover:not(:disabled){color:#fff;background:#2b4054;border-color:#3f5266}
+#ttydMain .xterm-helper-textarea{font-size:16px!important}
+#ttydMain :is(.tt-line,.tt-foot)>*{min-width:0;overflow-wrap:anywhere}
+#ttydMain :is(.tt-head,.tt-keys) button{min-height:34px}
+#ttydMain .tt-brand{flex-wrap:wrap}
+@media(max-width:640px){
+  .tt-tools>div{flex:1;justify-content:flex-end}
+  .tt-tools>div button{min-width:0}
+  #readConsole .tt-tools button{padding-inline:clamp(3px,1.5vw,7px)}
+  .guestToolbar{gap:5px}
+  #guestArea .guestToolbar button{padding-inline:7px}
+  #ttydMain .tt-head button{font-size:13px}
+  #ttydMain #cmd{font-size:16px!important}
+  #readConsole #run{padding-inline:14px}
+}
+@media(max-height:460px) and (min-width:600px){
+  #ttydMain{padding-top:8px}
+  .tt-head{margin-bottom:7px}
+  .tt-keys{grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:7px}
+  #terminal{height:clamp(125px,calc(100dvh - 219px),245px)}
 }

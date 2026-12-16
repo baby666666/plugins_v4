@@ -1,4 +1,4 @@
-<html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -12,75 +12,75 @@
             <div class="box clearfix">
                 <div class="box_block">
                     <div class="clearfix margin_phone col-lg-11 col-lg-offset-1 ">
-                        <div  class="line_edit">
-                            <span  class="input_tit">开机自启动：</span> 
+                        <h2 class="ik-section ik-summary">服务概览</h2>
+                        <div  class="line_edit ik-switch">
+                            <span class="input_tit">开机自启动</span>
                             <div  class="input_group">
-                                <el-switch @change="set_auto_start" v-model="autostart"  ></el-switch>
+                                <el-switch aria-label="开机自启动" @change="set_auto_start" v-model="autostart"  ></el-switch>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">VNTS状态：</span> 
+                        <div  class="line_edit ik-status">
+                            <span class="input_tit">VNTS状态</span>
                             <div  class="input_group">
-                                <span :class="statusClass">{{ statusMessage }}
+                                <span :class="statusClass">{{ statusMessage }}</span>
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span class="input_tit">管理面板：</span> 
+                        <div class="line_edit ik-info">
+                            <span class="input_tit">管理面板</span>
                             <div class="input_group">
                                 <a :href="managerUrl" target="_blank">{{ managerUrl }}</a>
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">网关地址：</span> 
+                        <h2 class="ik-section ik-settings">服务设置</h2>
+                        <div  class="line_edit ik-field">
+                            <label class="input_tit" for="ik-gateway">网关地址</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="gateway" > 
+                                <input id="ik-gateway" type="text" class="inptText" v-model="gateway" >
                             </div>
                         </div>
-                        <div  class="line_edit">
-                            <span  class="input_tit">子网掩码：</span> 
+                        <div  class="line_edit ik-field">
+                            <label class="input_tit" for="ik-mask">子网掩码</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="mask" > 
+                                <input id="ik-mask" type="text" class="inptText" v-model="mask" >
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit">服务端口：</span> 
+                        <div class="line_edit ik-field">
+                            <label class="input_tit" for="ik-serviceport">服务端口</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="serviceport" > 
+                                <input id="ik-serviceport" type="text" class="inptText" v-model="serviceport" >
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit">Web管理端口：</span> 
+                        <div class="line_edit ik-field">
+                            <label class="input_tit" for="ik-webport">Web 管理端口</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="webport" > 
+                                <input id="ik-webport" type="text" class="inptText" v-model="webport" >
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit">Web管理用户名：</span> 
+                        <div class="line_edit ik-field">
+                            <label class="input_tit" for="ik-username">Web 管理用户名</label>
                             <div  class="input_group">
-                                <input type="text" class="inptText" v-model="username" > 
+                                <input id="ik-username" type="text" class="inptText" v-model="username" >
                             </div>
                         </div>
-                        <div class="line_edit">
-                            <span  class="input_tit">Web管理密码：</span> 
+                        <div class="line_edit ik-field">
+                            <label class="input_tit" for="ik-password">Web 管理密码</label>
                             <div  class="input_group">
-                                <input type="password" class="inptText" v-model="password" autocomplete="new-password" :placeholder="configured?'留空保留原密码':'请设置独立密码'" > 
+                                <input id="ik-password" type="password" class="inptText" v-model="password" autocomplete="new-password" :placeholder="configured?'留空保留原密码':'请设置独立密码'" >
                             </div>
                         </div>
-                        <div class="line_edit">
+                        <div class="line_edit ik-action">
                             <div class="input_group">
                                 <button type="button" @click="save" :disabled="this.status === 2" class="btn btn_blue btn_confirm">保存配置</button>
-                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动VNTS</button>
-                                <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止VNTS</button>
+                                <button type="button" @click="start" :disabled="this.status === 2" class="btn btn_green btn_confirm">启动服务</button>
+                                <button type="button" @click="stop"  :disabled="this.status === 2" class="btn btn_red btn_confirm margin-l-10">停止服务</button>
                             </div>
                         </div>
-                        <div class="h20"></div>
                         <div class="readme col-lg-11 col-xs-12">
-                            <span class="note">帮助提示：</span>
+                            <span class="note">使用提示</span>
                             <div>1、详细说明查看<a target="_blank" href="https://rustvnt.com/guide/server.html">官方帮助文档 </a>。</div>
                             <div>2、VNT支持PC和手机端应用，可访问<a target="_blank" href="https://github.com/vnt-dev/VntApp/releases">官方下载链接</a>下载。</div>
                         </div>
-                        <div class="h40"></div>
-                    </div>
+                        </div>
                 </div>
             </div>
         </div>

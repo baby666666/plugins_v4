@@ -1,4 +1,5 @@
-<html>
+<!doctype html>
+<html lang="zh-CN">
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="../../static/js/plugin.js"></script>
@@ -6,219 +7,43 @@
         <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
         <link rel="stylesheet" href="../../static/css/element.css">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <style>
-            .status-started {
-                color: green;
-            }
-            .status-stopped {
-                color: red;
-            }
-            .status-unknown {
-                color: gray;
-            }
-            .status-value {
-                color: green;
-            }
-		.input-field {
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-        }
-        .input-label {
-            display: inline-block;
-            width: 80px;
-        }
-		.input-a {
-            width: 80px;
-        }
-        .input-box {
-            width: 250px;
-            padding: 6px;
-            border: 1px solid blue;
-            border-radius: 4px;
-            height: 34px;
-            margin-right: 10px;
-        }
-        .submit-button {
-            height: 34px;
-            padding: 6px 12px;
-            background-color: green;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-		       .status-value {
-            color: green;
-        }
-        /* 自定义 Switch 样式（调整按钮大小） */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 40px;  /* 调小按钮的宽度 */
-            height: 20px; /* 调小按钮的高度 */
-        }
-
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 20px;  /* 较小的按钮圆角 */
-        }
-
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;  /* 调小滑块的高度 */
-            width: 16px;   /* 调小滑块的宽度 */
-            left: 2px;
-            bottom: 2px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-        input:checked + .slider {
-            background-color: #2196F3;
-        }
-
-        input:checked + .slider:before {
-            transform: translateX(20px); /* 调整滑块滑动的距离 */
-        }
-		/* 新增的布局样式 */
-        .line_edit {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .input_tit {
-            margin-right: 10px; /* 控制文本和按钮之间的间距 */
-        }
-        
-        @media (max-width: 600px) {
-            #app .line_edit { box-sizing: border-box; width: 100%; gap: 12px; padding-right: 6px; }
-            #app .line_edit .input_tit { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; text-align: left; }
-            #app .line_edit .switch { flex: 0 0 40px; width: 40px; min-width: 40px; }
-            #app .input-field { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; }
-            #app .input-field .input-box { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; }
-            #app .input-field .btn { margin: 0; min-height: 34px; width: auto; text-align: center; }
-            #app .input-field .input-a, #app .input-field .input-label { width: auto; min-width: 5em; }
-            #app .readme { box-sizing: border-box; width: 100%; white-space: normal; }
-        }
-    </style>
     </head>
-    <body>
-        <div id="app">
-            <div>
-                <!-- 空行 -->
-                <div style="height: 20px;"></div>
-                <div class="status">
-                    服务状态：<span :class="statusClass">{{ statusMessage }}</span>
-                </div>
-				<div style="height: 30px;"></div>
-
-			 <div class="line_edit">
-                <span class="input_tit">绑定线程到CPU：</span>
-                <!-- 使用自定义 Switch 组件 -->
-                <custom-switch v-model="fBindToCPU" @change="BindToCPU"></custom-switch>
-            </div>
-		   
-			<div style="height: 10px;"></div>
-			
-			 <div class="line_edit">
-                <span class="input_tit">断开慢速客户：</span>
-                <!-- 使用自定义 Switch 组件 -->
-                <custom-switch v-model="fDropSlowClients" @change="Clients"></custom-switch>
-			</div>
-
-			<div style="height: 30px;"></div>
-			 <!-- 服务器和密钥输入框 -->
-            <div class="input-field">
-                <label class="input-label" for="bridge_port">服务端口:</label>
-                <input type="text" id="bridge_port" v-model="bridge_port" class="input-box" :placeholder="bridge_port" required>
-            </div>
-			            <div class="input-field">
-                <label class="input-label" for="ifName">服务接口:</label>
-                <input type="text" id="ifName" v-model="ifName" class="input-box" :placeholder="ifName" required>
-            </div>
-			     <div class="input-field">
-                <label class="input-label" for="threadsCountMax">工作线程:</label>
-                <input type="text" id="threadsCountMax" v-model="threadsCountMax" class="input-box" :placeholder="threadsCountMax" required>
-            </div>
-			     <div class="input-field">
-                <label class="input-label" for="precache">默认缓存:</label>
-                <input type="text" id="precache" v-model="precache" class="input-box" :placeholder="precache" required>
-            </div>
-						     <div class="input-field">
-                <label class="input-label" for="ringBufSize">环形缓冲:</label>
-                <input type="text" id="ringBufSize" v-model="ringBufSize" class="input-box" :placeholder="ringBufSize" required>
-            </div>
-						     <div class="input-field">
-                <label class="input-label" for="rcvBuf">接收缓冲:</label>
-                <input type="text" id="rcvBuf" v-model="rcvBuf" class="input-box" :placeholder="rcvBuf" required>
-            </div>
-						     <div class="input-field">
-                <label class="input-label" for="rcvTimeout">超时接收:</label>
-                <input type="text" id="rcvTimeout" v-model="rcvTimeout" class="input-box" :placeholder="rcvTimeout" required>
-            </div>
-			
-			
-            <div class="input-field">
-                <label class="input-label" for="rejoinTime">重新加入:</label>
-                <input type="text" id="rejoinTime" v-model="rejoinTime" class="input-box" :placeholder="rejoinTime" required>
-				 <button @click="submitConfig" class="btn btn_green btn_confirm margin-l-10">提交</button>
-            </div>
-
-
-				
-				<div style="height: 40px;"></div>
-			<!-- 文件选择和上传按钮 -->
-				<div class="input-field">
-				<a class="input-a">配置上传:</a>
-				 <input type="text" id="fileName" class="input-box" >
-				<!-- 自定义的选择文件按钮 -->
-				<label for="fileUpload" class="btn btn_blue btn_confirm margin-l-10">
-					选择文件
-				</label>
-				
-				<!-- 隐藏的文件输入框 -->
-				<input type="file" id="fileUpload" style="display: none;" onchange="document.getElementById('fileName').value = this.files[0].name;">
-				
-				<!-- 上传 EEPROM 按钮 -->
-				<button @click="uploadFile" class="btn btn_green btn_confirm margin-l-10" type="button">
-					上传配置
-				</button>
-
-			</div>
-				<div style="height: 30px;"></div>
-				<div class="readme"><span class="note" style="left: 20px;">功能说明：</span>
-				<div>1、上传请确认您的配置文件可用，上传错误重传即可，文本内容请查看官方文档，</div>
-				</div>
-			
-			      <div style="height: 40px;"></div>
-                <button @click="app_start" class="btn btn_green btn_confirm margin-l-10" type="button">
-                    {{ statusclick }}
-                </button>
-				<div style="height: 20px;"></div>
-				<div class="readme"><span class="note" style="left: 20px;">功能说明：</span>
-				<div>1、停止则不开机启动；</div> 
-				</div>
-				<div style="height: 40px;"></div>
-			
-            </div>
-        </div> 
-    </body>
+    <body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <p>停止服务后，将不再随系统启动。</p>
+    <div class="ik-actions">
+      <button type="button" @click="app_start" class="ik-primary">{{ statusclick }}</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <div class="ik-field ik-toggle"><span>绑定线程到 CPU</span><custom-switch aria-label="绑定线程到 CPU" v-model="fBindToCPU" @change="BindToCPU"></custom-switch></div>
+    <div class="ik-field ik-toggle"><span>断开慢速客户端</span><custom-switch aria-label="断开慢速客户端" v-model="fDropSlowClients" @change="Clients"></custom-switch></div>
+    <div class="ik-field"><label for="bridge_port">服务端口</label><input type="text" id="bridge_port" v-model="bridge_port" :placeholder="bridge_port" required></div>
+    <div class="ik-field"><label for="ifName">服务接口</label><input type="text" id="ifName" v-model="ifName" :placeholder="ifName" required></div>
+    <div class="ik-field"><label for="threadsCountMax">工作线程</label><input type="text" id="threadsCountMax" v-model="threadsCountMax" :placeholder="threadsCountMax" required></div>
+    <div class="ik-field"><label for="precache">默认缓存</label><input type="text" id="precache" v-model="precache" :placeholder="precache" required></div>
+    <div class="ik-field"><label for="ringBufSize">环形缓冲</label><input type="text" id="ringBufSize" v-model="ringBufSize" :placeholder="ringBufSize" required></div>
+    <div class="ik-field"><label for="rcvBuf">接收缓冲</label><input type="text" id="rcvBuf" v-model="rcvBuf" :placeholder="rcvBuf" required></div>
+    <div class="ik-field"><label for="rcvTimeout">超时接收</label><input type="text" id="rcvTimeout" v-model="rcvTimeout" :placeholder="rcvTimeout" required></div>
+    <div class="ik-field"><label for="rejoinTime">重新加入</label><input type="text" id="rejoinTime" v-model="rejoinTime" :placeholder="rejoinTime" required></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传配置</h2>
+    <div class="ik-upload">
+      <input type="text" id="fileName" aria-label="已选文件" placeholder="未选择文件" readonly>
+      <label class="ik-picker" for="fileUpload">选择文件<input type="file" id="fileUpload" onchange="document.getElementById('fileName').value = this.files[0].name;"></label>
+      <button type="button" @click="uploadFile" class="ik-primary">上传配置</button>
+    </div>
+    <p>请先检查配置文件内容。上传错误时可重新上传，格式请参考官方文档。</p>
+  </section>
+</main>
+</body>
     <script type="module">
 			// 自定义 Switch 组件
 		Vue.component('custom-switch', {

@@ -7,78 +7,28 @@
     <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
     <link rel="stylesheet" href="../../static/css/element.css">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <style>
-        .status-started {
-            color: green;
-        }
-        .status-stopped {
-            color: red;
-        }
-        .status-unknown {
-            color: gray;
-        }
-        .status-value {
-            color: green;
-        }
-        .input-field {
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-        }
-        .input-label {
-            display: inline-block;
-            width: 80px;
-        }
-        .input-box {
-            width: 250px;
-            padding: 6px;
-            border: 1px solid blue;
-            border-radius: 4px;
-            height: 34px;
-            margin-right: 10px;
-        }
-        .submit-button {
-            height: 34px;
-            padding: 6px 12px;
-            background-color: green;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-    </style>
 </head>
-<body>
-    <div id="app">
-        <div>
-            <!-- 空行 -->
-            <div style="height: 20px;"></div>
-            <div class="status">
-                服务状态：<span :class="statusClass">{{ statusMessage }}</span>
-            </div>
-            <div style="height: 20px;"></div>
-            <div class="status">程序版本：<span class="status-value">{{ version }}</span></div>
-            <div class="status">服务端口：<span class="status-value">{{ server_port }}</span></div>
-            <div class="status" v-if="configured && admin_port">
-                面板端口：<span class="status-value">{{ admin_port }}</span>
-                <a v-if="statusMessage==='已启动'" :href="LocalUrlmb + admin_port" target="_blank" rel="noopener noreferrer">访问面板</a>
-            </div>
-            <p v-if="!configured">首次启动前请先上传自己的配置文件。没有预置管理账户。</p>
-            <p v-else>已配置。上传新文件将覆盖原配置，下次启动时生效。</p>
-            <button @click="frps_start" :disabled="!configured && statusMessage!=='已启动'" class="btn btn_green btn_confirm margin-l-10" type="button">
-               {{ statusclick }}
-            </button>
-            <button @click="frps_status" class="btn btn_blue btn_confirm" type="button">刷新</button>
-        </div>
-        <div style="height: 20px;"></div>
-        <div>
-            <input type="file" id="fileUpload" accept=".ini,.toml,.yaml,.yml,.json" aria-label="选择配置文件" style="max-width:100%">
-            <button @click="uploadFile" class="btn btn_green btn_confirm margin-l-10" type="button">上传配置</button>
-            <p>请使用小于 512 KiB 的文件，并自行保存备份。</p>
-            <a href="https://gofrp.org/zh-cn/" target="_blank" rel="noopener noreferrer">frp 官方文档</a>
-        </div>
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>程序版本</span><div>{{ version }}</div></div>
+    <div class="ik-row"><span>服务端口</span><div>{{ server_port }}</div></div>
+    <div class="ik-row" v-if="configured && admin_port"><span>面板端口</span><div>{{ admin_port }} <a v-if="statusMessage==='已启动'" :href="LocalUrlmb + admin_port" target="_blank" rel="noopener noreferrer">访问面板</a></div></div>
+    <p v-if="!configured">首次启动前请先上传自己的配置文件。没有预置管理账户。</p>
+    <p v-else>上传新文件将覆盖原配置，下次启动时生效。</p>
+    <div class="ik-actions">
+      <button type="button" @click="frps_start" class="ik-primary" :disabled="!configured && statusMessage!=='已启动'">{{ statusclick }}</button>
+      <button type="button" @click="frps_status">刷新</button>
     </div>
-    <script type="module">
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传配置</h2>
+    <div class="ik-native-upload"><input type="file" id="fileUpload" accept=".ini,.toml,.yaml,.yml,.json" aria-label="选择配置文件"><button type="button" @click="uploadFile" class="ik-primary">上传配置</button></div>
+    <p>请选择小于 512 KiB 的文件，并自行保存备份。<a href="https://gofrp.org/zh-cn/" target="_blank" rel="noopener noreferrer">frp 官方文档</a></p>
+  </section>
+</main>
+<script type="module">
         var app = new Vue({
             el:'#app',
             data:{

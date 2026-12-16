@@ -2,7 +2,8 @@
     "name": "frpc",
     "alias": "frpc客户端",
     "manufacturer": "iKuai",
-    "version": "1.2.1",
+    "version": "1.2.2",
+    "build": "202612162030",
     "type": "external",
     "description": "FRPC 客户端用于连接 FRP 服务器（FRPS），将本地服务（如 Web 服务、SSH、RDP 等）暴露给外部网络。FRPC 会主动连接 FRPS，并通过隧道将内网的流量转发到 FRPS",
     "arch": [
@@ -21,5 +22,5 @@
             "bins/frpc-x86_64": "bin/frpc"
         }
     },
-    "releasenotes": "更新 frp 核心至 0.72.1，保留现有 INI 配置，版本显示读取本插件的程序。"
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。更新 frp 核心至 0.72.1，保留现有 INI 配置，版本显示读取本插件的程序。"
 }

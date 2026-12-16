@@ -75,7 +75,18 @@ def verify(out, arch=None):
                 internal = json.loads(read("html/metadata.json"))
                 for field in ("name", "version", "alias", "type", "manufacturer", "description"):
                     check(internal[field] == row[field] == meta[field], rel + " " + field)
-                check(b"ikuai-v4-frame" in read("html/index.html"), rel)
+                for member in members:
+                    if not member.endswith(".html"):
+                        continue
+                    page = read(member)
+                    check(page.count(b'id="ikuai-v4-frame"') == 1 and
+                          page.count(b'name="viewport"') == 1 and
+                          b'width=device-width, initial-scale=1' in page and
+                          b'font-size: 16px !important' in page and
+                          b'(any-pointer: coarse)' in page,
+                          f"Missing responsive controls in {rel}/{member}")
+                    check(not re.search(rb'(maximum-scale|minimum-scale|user-scalable)\s*=', page, re.I),
+                          f"Restricted viewport in {rel}/{member}")
                 check(images[name + ".png"] == read("html/logo.png"), rel)
                 if name == "lanroute":
                     check(cpus == ["x86_64"] and {"bin/lanroute", "script/service.sh", "uninstall.sh",

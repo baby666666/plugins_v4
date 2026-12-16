@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-
+<html lang="zh-CN">
 <head>
     <script src="../../static/js/vue.js"></script>
     <script src="../../static/js/plugin.js"></script>
@@ -11,45 +11,42 @@
 
 <body>
     <div id="app" class="wrapper row">
-        <div class="h20"></div>
-
         <!-- 扫描参数输入 -->
-        <div class="line_edit">
-            <label class="input_tit">接口:</label>
+        <h2 class="ik-section ik-settings">检测参数</h2>
+        <div class="line_edit ik-field">
+            <label class="input_tit" for="ik-interface">接口<small class="is-required" aria-label="必填">*</small></label>
             <div class="input_group">
-                <select v-model="interface" class="selects w420">
+                <select id="ik-interface" v-model="interface" class="selects w420">
                     <option v-for="iface in interfaces" :key="iface" :value="iface">{{ iface }}</option>
                 </select>
-                <em>*</em>
+
             </div>
         </div>
-        <div class="line_edit">
-            <label class="input_tit">尝试次数:</label>
+        <div class="line_edit ik-field">
+            <label class="input_tit" for="ik-attempts">尝试次数<small class="is-required" aria-label="必填">*</small></label>
             <div class="input_group">
-                <input type="number" v-model.number="attempts" class="inptText w420">
-                <em>*</em>
+                <input id="ik-attempts" type="number" v-model.number="attempts" class="inptText w420">
+
             </div>
         </div>
-        <div class="line_edit">
-            <label class="input_tit">超时时间(秒):</label>
+        <div class="line_edit ik-field">
+            <label class="input_tit" for="ik-timeout">超时时间（秒）<small class="is-required" aria-label="必填">*</small></label>
             <div class="input_group">
-                <input type="number" v-model.number="timeout" class="inptText w420">
-                <em>*</em>
+                <input id="ik-timeout" type="number" v-model.number="timeout" class="inptText w420">
+
             </div>
         </div>
 
         <!-- 扫描结果 -->
-        <div class="line_edit">
-            <span class="input_tit">检测结果：</span>
+        <div class="line_edit ik-field">
+            <span class="input_tit">检测结果</span>
             <div class="input_group">
-                <textarea readonly="readonly" class="inptText w420" style="height: 180px;">{{ result }}</textarea>
+                <textarea aria-label="检测结果" readonly="readonly" class="inptText w420" style="height: 180px;">{{ result }}</textarea>
             </div>
         </div>
 
-        <div class="h20"></div>
-
         <!-- 控制按钮 -->
-        <div class="line_edit">
+        <div class="line_edit ik-action">
             <button @click="startDiscovery" v-if="!running" class="btn btn_green btn_confirm">开始扫描</button>
             <button @click="stopDiscovery" v-else class="btn btn_red btn_confirm">停止扫描</button>
         </div>

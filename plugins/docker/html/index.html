@@ -2,42 +2,9 @@
     <head>
         <script src="../../static/js/vue.js"></script>
         <script src="js/docter.js"></script>
-        <link rel="stylesheet" href="css/docker.css" type="text/css">
+        <link rel="stylesheet" href="css/docker.css?v=318-ui2" type="text/css">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>
-        #app .service-bar, #app .service-state, #app .service-actions {
-            display:flex; align-items:center; flex-wrap:wrap; gap:8px;
-        }
-        #app .service-bar { justify-content:space-between; padding:10px 12px; font-size:14px; }
-        #app .service-state .checkbox_power { flex:none; margin:0; }
-        #app .service-state .checkbox_power:focus-within { outline:2px solid #3e8cd4; }
-        #app .service-actions { margin-left:auto; justify-content:flex-end; }
-        #app .service-actions button {
-            min-height:34px; padding:4px 12px; margin:0; background:#fff; border:1px solid #ccd8e4;
-            font-size:13px; border-radius:5px; cursor:pointer; line-height:1.4; white-space:nowrap;
-        }
-        #app .service-actions .market-return { color:#1673bd; border-color:#3e8cd4; }
-        #app .service-actions button:disabled { cursor:wait; opacity:.65; }
-        #app .service-actions button:focus-visible { outline:2px solid #1673bd; outline-offset:2px; }
-        #app .market-message { margin:0 12px 10px; font-size:13px; line-height:1.6; color:#5b6878; }
-        #app .market-message.warning { color:#a2520b; }
-        @media (max-width:560px) {
-            #app .service-bar { padding:10px; }
-            #app .service-actions { width:100%; }
-            #app .service-actions button { flex:1 1 auto; padding:5px 8px; white-space:normal; }
-            #app .market-message { margin:0 10px 10px; }
-        }
-        @media (max-width: 767px) {
-            #app .jqmWindow { width:94vw; min-width:0; left:3vw; margin-left:0; max-height:90vh; overflow:auto; }
-            #app .jqmWindow_box { padding:14px!important; overflow-wrap:anywhere; }
-            #app .jqmWindow_foot button { margin:4px; }
-            #app .table_box { max-width:100%; overflow-x:auto; }
-            #app .line_edit { padding-left:0; }
-            #app .line_edit .input_tit { width:auto; position:static; }
-            #app .input_group, #app .input_group > * { max-width:100%; }
-        }
-        </style>
     </head>
     <body>
         <div id="app" class="initstyle">
@@ -91,9 +58,9 @@
                                     <div class="table_refresh fr">
                                         <a class="btn btn_green" @click="newTableRow()">{{ Language.Add[LanguageIndex] }}</a>
                                     </div>
-                                    <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <table class="table dk-cards dk-dockerList table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                                         <tbody >
-                                        <tr>
+                                        <tr :data-empty="['暂无数据','暫無資料','No data'][LanguageIndex]">
                                             <th>{{ Language.name[LanguageIndex] }}</th>
                                             <th>{{ Language.Mirror[LanguageIndex] }}</th>
                                             <th>{{ Language.CPU_usage[LanguageIndex] }}</th>
@@ -107,25 +74,25 @@
                                             <th class="td_check tc tm">
                                                 <label class="checkbox input_opera" >
                                                     <input type="checkbox" value=""  id="check" class="chk_all" @click="dockerChecked()"/>
-                                                    <span></span>
+                                                    <span></span><b class="dk-select-all">{{ ['全选','全選','Select all'][LanguageIndex] }}</b>
                                                 </label>
                                             </th>
                                         </tr>
                                         <tr v-for="(item,index) in dockerList">
-                                            <td>{{item.name}}</td>
-                                            <td>{{item.image}}</td>
-                                            <td>{{item.cpu_used}}</td>
-                                            <td>{{formatBytes(item.memused)}}/{{formatBytes(item.memory)}}</td>
-                                            <td>{{item.interface}}</td>
-                                            <td>{{item.ipaddr}}</td>
+                                            <td :data-label="Language.name[LanguageIndex]">{{item.name}}</td>
+                                            <td :data-label="Language.Mirror[LanguageIndex]">{{item.image}}</td>
+                                            <td :data-label="Language.CPU_usage[LanguageIndex]">{{item.cpu_used}}</td>
+                                            <td :data-label="Language.Memory_footprint[LanguageIndex]">{{formatBytes(item.memused)}}/{{formatBytes(item.memory)}}</td>
+                                            <td :data-label="Language.Network_Interface[LanguageIndex]">{{item.interface}}</td>
+                                            <td data-label="IP">{{item.ipaddr}}</td>
                                             <!-- <td>{{item.status}}</td> -->
-                                            <td>{{item.auto_start  == 1? Language.open[LanguageIndex]:Language.close[LanguageIndex]}}</td>
-                                            <td>
-                                                <span v-if="item.state == 'running'" style="color:#59CBA0"> {{ Language.activated[LanguageIndex] }} </span>
-                                                <span v-if="item.state == 'exited'" style="color:#FE6F73"> {{ Language.terminated[LanguageIndex] }} </span>
+                                            <td :data-label="Language.Self_start[LanguageIndex]">{{item.auto_start  == 1? Language.open[LanguageIndex]:Language.close[LanguageIndex]}}</td>
+                                            <td :data-label="Language.status[LanguageIndex]">
+                                                <span v-if="item.state == 'running'" class="dk-live"> {{ Language.activated[LanguageIndex] }} </span>
+                                                <span v-if="item.state == 'exited'" class="dk-off"> {{ Language.terminated[LanguageIndex] }} </span>
                                                 <span v-if="item.state == 'created'">{{ Language.Created[LanguageIndex] }}</span>
                                             </td>
-                                            <td>
+                                            <td class="dk-actions">
                                                 <a v-if="item.state == 'running'" @click="ConsoleIump(item)"> {{ Language.Console[LanguageIndex] }} </a> 
                                                 <a v-if="item.state != 'running'" @click="enableContainer(item)"> {{ Language.Enable[LanguageIndex] }} </a>
                                                 <a v-if="item.state == 'running'" @click="disableContainer(item)"> {{ Language.Deactivate[LanguageIndex] }} </a> 
@@ -134,7 +101,7 @@
                                                 <a  @click="dockerLog(item)"> {{ Language.Log[LanguageIndex] }} </a> 
                                                 <a v-if="item.state != 'running'" @click="deleteTip(item,index,'DeleteDockerlist')"> {{ Language.delete[LanguageIndex] }} </a> 
                                             </td>
-                                            <td class="tc tm">
+                                            <td class="tc tm dk-check">
                                                 <label class="checkbox input_opera">
                                                     <input type="checkbox" value="" name="user" class="chk_list" @click="dockerSinglechoice(item,index)"/>
                                                     <span></span>
@@ -162,9 +129,9 @@
                                 <div class="table_refresh fr">
                                     <a class="btn btn_green" style="margin-bottom: 10px;" @click="uploadFileDialog">{{ Language.Add[LanguageIndex] }}</a>
                                 </div>
-                                <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <table class="table dk-cards dk-ImageManagementList table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                                     <tbody >
-                                        <tr>
+                                        <tr :data-empty="['暂无数据','暫無資料','No data'][LanguageIndex]">
                                             <th>{{ Language.Image_name[LanguageIndex] }}</th>
                                             <th>{{ Language.Image_size[LanguageIndex] }}</th>
                                             <th>{{ Language.Change_time[LanguageIndex] }}</th>
@@ -172,20 +139,20 @@
                                             <th class="td_check tc tm">
                                                 <label class="checkbox input_opera" >
                                                     <input type="checkbox" value=""  id="check" class="chk_all" @click="dockerChecked()"/>
-                                                    <span></span>
+                                                    <span></span><b class="dk-select-all">{{ ['全选','全選','Select all'][LanguageIndex] }}</b>
                                                 </label>
                                             </th>
                                         </tr>
                                         <tr v-for="(item,index) in ImageManagementList">
-                                            <td>{{item.name}}</td>
-                                            <td>{{item.size}}</td>
-                                            <td>{{item.create}}</td>
-                                            <td> 
+                                            <td :data-label="Language.Image_name[LanguageIndex]">{{item.name}}</td>
+                                            <td :data-label="Language.Image_size[LanguageIndex]">{{item.size}}</td>
+                                            <td :data-label="Language.Change_time[LanguageIndex]">{{item.create}}</td>
+                                            <td class="dk-actions">
                                                 <a  @click="deleteTip(item,index,'deleteImage')"> {{ Language.delete[LanguageIndex] }} </a> 
                                                 <a  @click="exportMirror(item)"> {{ Language.Export[LanguageIndex] }} </a> 
                                                 <a  @click="detailRow(item)"> {{ Language.Details[LanguageIndex] }} </a> 
                                             </td>
-                                            <td class="tc tm">
+                                            <td class="tc tm dk-check">
                                                 <label class="checkbox input_opera">
                                                     <input type="checkbox" value="" name="user" class="chk_list" @click="dockerSinglechoice(item,index)"/>
                                                     <span></span>
@@ -212,19 +179,19 @@
                                 <div class="table_refresh fr">
                                     <a class="btn btn_green" style="margin-bottom: 10px;" @click="InterfaceAdd">{{ Language.Add[LanguageIndex] }}</a>
                                 </div>
-                                    <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <table class="table dk-cards dk-InterfaceManagementList table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                                         <tbody >
-                                            <tr>
+                                            <tr :data-empty="['暂无数据','暫無資料','No data'][LanguageIndex]">
                                                 <th>{{ Language.Interface_name[LanguageIndex] }}</th>
                                                 <th>{{ Language.network_segment[LanguageIndex] }}</th>
                                                 <th>{{ Language.Gateway[LanguageIndex] }}</th>
                                                 <th>{{ Language.operating[LanguageIndex] }}</th>
                                             </tr>
                                             <tr v-for="(item,index) in InterfaceManagementList">
-                                                <td><input type="text" v-model="item.name" disabled="true" style='width:100%;background-color:transparent;border:1px solid;border-color:transparent;'></td>
-                                                <td><input type="text" v-model="item.subnet" disabled="true" style='width:100%;background-color:transparent;border:1px solid;border-color:transparent;'></td>
-                                                <td><input type="text" v-model="item.gateway" disabled="true" style='width:100%;background-color:transparent;border:1px solid;border-color:transparent;'></td>
-                                                <td>
+                                                <td :data-label="Language.Interface_name[LanguageIndex]">{{item.name}}</td>
+                                                <td :data-label="Language.network_segment[LanguageIndex]">{{item.subnet}}</td>
+                                                <td :data-label="Language.Gateway[LanguageIndex]">{{item.gateway}}</td>
+                                                <td class="dk-actions">
                                                     <span>
                                                         <a @click="dockerEdit(item,index)">{{ Language.edit[LanguageIndex] }}</a> 
                                                         <a @click="deleteTip(item,index,'deleteInterface')">{{ Language.delete[LanguageIndex] }}</a>
@@ -265,7 +232,7 @@
                 <div id="detailImage" style="white-space: pre;">{{josnData}}</div>
             </div>
             <!-- docker添加 -->
-            <div  v-if="dockerdetails == 'details'">
+            <div class="dk-form" v-if="dockerdetails == 'details'">
                 <div  class="switch row"> 
                     <div class="h20"></div>
                     <div class="h20"></div>
@@ -426,7 +393,7 @@
                                                         <div class="fr table_refresh">
                                                             <a class="btn btn_green" @click="addPortmapping('Mount_directory')" style="margin-bottom: 10px;" :style="{ 'pointer-events' : dockereditstatus ? 'none':'auto'}">{{ Language.Add[LanguageIndex] }}</a>
                                                         </div>
-                                                        <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                        <table class="table dk-cards dk-DirectoryList table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                                                             <tbody>
                                                                 <tr>
                                                                     <th>{{ Language.Source_path[LanguageIndex] }}</th>
@@ -434,9 +401,9 @@
                                                                     <th>{{ Language.operating[LanguageIndex] }}</th>
                                                                 </tr>
                                                                 <tr v-for="(item,index) in DirectoryList">
-                                                                    <td><input type="text"  v-model="item.source_path"  :disabled="item.id != Directoryid" :style="{'border': item.id != Directoryid ?'0px':''}"></td>
-                                                                    <td><input type="text"  v-model="item.target_path"  :disabled="item.id != Directoryid" :style="{'border': item.id != Directoryid ?'0px':''}"></td>
-                                                                    <td> 
+                                                                    <td :data-label="Language.Source_path[LanguageIndex]"><span v-if="item.id != Directoryid">{{item.source_path}}</span><input type="text"  v-model="item.source_path"  :disabled="item.id != Directoryid" :style="{'border': item.id != Directoryid ?'0px':''}"></td>
+                                                                    <td :data-label="Language.Target_path[LanguageIndex]"><span v-if="item.id != Directoryid">{{item.target_path}}</span><input type="text"  v-model="item.target_path"  :disabled="item.id != Directoryid" :style="{'border': item.id != Directoryid ?'0px':''}"></td>
+                                                                    <td class="dk-actions">
                                                                         <span v-if="item.id != Directoryid">
                                                                             <a @click="portmappingEdit(item,'Mount_directory')" :style="{ 'pointer-events' : dockereditstatus ? 'none':'auto'}">{{ Language.edit[LanguageIndex] }}</a> 
                                                                             <a @click="deleteRowinterface(item)" :style="{ 'pointer-events' : dockereditstatus ? 'none':'auto'}">{{ Language.delete[LanguageIndex] }}</a> 
@@ -461,7 +428,7 @@
                                                         <div class="fr table_refresh">
                                                             <a class="btn btn_green" @click="addPortmapping('Environment_variable')" style="margin-bottom: 10px;" :style="{ 'pointer-events' : dockereditstatus ? 'none':'auto'}">{{ Language.Add[LanguageIndex] }}</a>
                                                         </div>
-                                                        <table class="table table_w checkbox_checked"    width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                        <table class="table dk-cards dk-environmentVariable table_w checkbox_checked"    width="100%" cellspacing="0" cellpadding="0" border="0">
                                                             <tbody>
                                                                 <tr>
                                                                     <th>{{ Language.variable_name[LanguageIndex] }}</th>
@@ -469,9 +436,9 @@
                                                                     <th>{{ Language.operating[LanguageIndex] }}</th>
                                                                 </tr>
                                                                 <tr v-for="(item,index) in environmentVariable">
-                                                                    <td><input type="text"  v-model="item.variable_name" :style="{'border': item.id != environmentid ?'0px':''}" :disabled="item.id != environmentid"></td>
-                                                                    <td><input type="text"  v-model="item.variable_value" :style="{'border': item.id != environmentid ?'0px':''}" :disabled="item.id != environmentid"></td>
-                                                                    <td> 
+                                                                    <td :data-label="Language.variable_name[LanguageIndex]"><span v-if="item.id != environmentid">{{item.variable_name}}</span><input type="text"  v-model="item.variable_name" :style="{'border': item.id != environmentid ?'0px':''}" :disabled="item.id != environmentid"></td>
+                                                                    <td :data-label="Language.Value[LanguageIndex]"><span v-if="item.id != environmentid">{{item.variable_value}}</span><input type="text"  v-model="item.variable_value" :style="{'border': item.id != environmentid ?'0px':''}" :disabled="item.id != environmentid"></td>
+                                                                    <td class="dk-actions">
                                                                         <span v-if="item.id != environmentid">
                                                                             <a @click="portmappingEdit(item,'Environment_variable')" :style="{ 'pointer-events' : dockereditstatus ? 'none':'auto'}">{{ Language.edit[LanguageIndex] }}</a> 
                                                                             <a @click="deleteRowVariable(item)" :style="{ 'pointer-events' : dockereditstatus ? 'none':'auto'}">{{ Language.delete[LanguageIndex] }}</a> 
@@ -574,7 +541,7 @@
                 </div>
             </div>
             <!-- 镜像添加 -->
-            <div v-if="uploadfilestate">
+            <div class="dk-form" v-if="uploadfilestate">
                 <div class="h40"></div>
                 <div class="clearfix">
                     <div class="box margin_phone clearfix">
@@ -679,7 +646,7 @@
                                             <!-- <button class="fr btn btn_blue">{{ Language.Mirro_settings[LanguageIndex] }}</button> -->
                                         </div><div class="h10"></div>
                                         <div v-if="searchtablestatus">    
-                                            <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <table class="table dk-cards dk-MirrorseachList table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tbody >
                                                 <tr>
                                                     <th>{{ Language.Image_name[LanguageIndex] }}</th>
@@ -689,11 +656,11 @@
                                                     <th>{{ Language.operating[LanguageIndex] }}</th>
                                                 </tr>
                                                 <tr v-for="(item,index) in MirrorseachList">
-                                                    <td>{{item.name}}</td>
-                                                    <td>{{item.description}}</td>
-                                                    <td>{{item.is_official == true? Language.official[LanguageIndex]:Language.unofficial[LanguageIndex]}}</td>
-                                                    <td>{{item.star_count}}</td>
-                                                    <td>
+                                                    <td :data-label="Language.Image_name[LanguageIndex]">{{item.name}}</td>
+                                                    <td :data-label="Language.description[LanguageIndex]">{{item.description}}</td>
+                                                    <td :data-label="Language.Attributes[LanguageIndex]">{{item.is_official == true? Language.official[LanguageIndex]:Language.unofficial[LanguageIndex]}}</td>
+                                                    <td :data-label="Language.Star_rating[LanguageIndex]">{{item.star_count}}</td>
+                                                    <td class="dk-actions">
                                                         <a @click="downloadTip=true;upload_method2_tag='latest';upload_method2_file=item.name;"
                                                             style="margin-right: 10px;">
                                                             {{ Language.download[LanguageIndex] }}</a>
@@ -717,22 +684,22 @@
                                                         </select>
                                                         {{ Language.Article[LanguageIndex] }}
                                                     </div>
-                                                    <a class="firstpage fl pager_divs"  @click="seachPage(1)"> << </a>
+                                                    <div class="dk-navigation"><a class="firstpage fl pager_divs"  @click="seachPage(1)"> << </a>
                                                     <a class="fpage_l fl pager_divs" v-if="cur > 1" @click="seachback()"> < </a>
                                                     <a class="fpage_l fl pager_divs" v-if="cur == 1"> < </a>
                                                     <a class="page_a fl pager_divs" v-for="item in pagenum" :class="{'cur':item == cur}" @click="seachPage(item)">{{item}}</a>
                                                     <a class="fpage_r fl pager_divs" v-if="cur != all" @click="seachnext()"> > </a>
                                                     <a class="fpage_r fl pager_divs" v-if="cur == all"> > </a>
-                                                    <a class="lastpage fl pager_divs" @click="seachPage(all)"> >> </a>
+                                                    <a class="lastpage fl pager_divs" @click="seachPage(all)"> >> </a></div><div class="dk-jump">
                 
                                                     <input type="text" class="num_pager fl" v-model="seachnum" :disabled="all <= 1"/>
                                                     <p class="fl pager_l">/{{all}} {{ Language.page[LanguageIndex] }}</p>
-                                                    <input type="button" :value="Language.Jump[LanguageIndex]" class="jump_go" @click="seachJump" :disabled="all <= 1" />
+                                                    <input type="button" :value="Language.Jump[LanguageIndex]" class="jump_go" @click="seachJump" :disabled="all <= 1" /></div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div v-if="!searchtablestatus">
-                                            <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <table class="table dk-cards dk-PluginDownloadList table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tbody >
                                                     <tr>
                                                         <th>TAG</th>
@@ -742,19 +709,19 @@
                                                         <th>{{ Language.operating[LanguageIndex] }}</th>
                                                     </tr>
                                                     <tr v-for="(item,index) in PluginDownloadList">
-                                                        <td>{{item.name}}</td>
-                                                        <td>
+                                                        <td data-label="TAG">{{item.name}}</td>
+                                                        <td :data-label="Language.Check_code[LanguageIndex]">
                                                             <span v-for="w in item.images">
                                                                 <a>{{ w.digest ? w.digest.substring(0,12) : '' }}</a><br/>
                                                             </span>
                                                         </td>
-                                                        <td>
+                                                        <td :data-label="Language.System[LanguageIndex]">
                                                             <span v-for="t in item.images">
                                                                 {{t.os}}/{{t.architecture}}{{ t.features !=''? '/' + t.features:''}}<br/>
                                                             </span>
                                                         </td>
-                                                        <td>{{ formatBytes(item.full_size) }}</td>
-                                                        <td> 
+                                                        <td :data-label="Language.File_size[LanguageIndex]">{{ formatBytes(item.full_size) }}</td>
+                                                        <td class="dk-actions">
                                                             <a v-if="downloadStatus(item.images)" @click="downloadDocker(item,index)" class="imageId">{{Language.download[LanguageIndex]}}</a>
                                                             <span v-if="!downloadStatus(item.images)" class="colorR">{{Language.tip20[LanguageIndex]}}</span>
                                                         </td>
@@ -777,7 +744,7 @@
                                                         </select>
                                                         {{ Language.Article[LanguageIndex] }}
                                                     </div>
-                                                    <a class="firstpage fl pager_divs" @click="jumpPage(1)"> << </a>
+                                                    <div class="dk-navigation"><a class="firstpage fl pager_divs" @click="jumpPage(1)"> << </a>
                                                     <a class="fpage_l fl pager_divs" v-if="pagenow > 1" @click="banckpage"> < </a>
                                                     <a class="fpage_l fl pager_divs" v-if="pagenow == 1"> < </a>
                                                     <a class="page_a fl pager_divs" v-for="w in indexs" :class="{'cur': w == pagenow}">
@@ -785,11 +752,11 @@
                                                     </a>
                                                     <a class="fpage_r fl pager_divs" v-if="pagenow != totalPage" @click="nextpage"> > </a>
                                                     <a class="fpage_r fl pager_divs" v-if="pagenow == totalPage"> > </a>
-                                                    <a class="lastpage fl pager_divs" @click="jumpPage(totalPage)"> >> </a>
+                                                    <a class="lastpage fl pager_divs" @click="jumpPage(totalPage)"> >> </a></div><div class="dk-jump">
                 
                                                     <input type="text" class="num_pager fl" v-model="jumpNum" :disabled="totalPage <= 1"/>
                                                     <p class="fl pager_l">/{{totalPage}} {{ Language.page[LanguageIndex] }}</p>
-                                                    <input type="button" :value="Language.Jump[LanguageIndex]" class="jump_go" @click="jumpGo()" :disabled="totalPage <= 1"/>
+                                                    <input type="button" :value="Language.Jump[LanguageIndex]" class="jump_go" @click="jumpGo()" :disabled="totalPage <= 1"/></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -804,7 +771,8 @@
                 </div>
             </div>
             <!-- 服务设置 -->
-            <div v-if="Mirrosetstatus">
+            <div class="dk-form" v-if="Mirrosetstatus">
+                <h3>{{ Language.Service_settings[LanguageIndex] }}</h3>
                 <div class="h40"></div>
                 <div class="h40"></div>
                 <div class="clearfix" >
@@ -1004,11 +972,11 @@
                 </div>
             </div>
             <!-- 日志 -->
-            <div v-if="dockerlogstatus">
+            <div class="dk-form" v-if="dockerlogstatus">
                 <!--内容宽-->
                 <div class="wrapper row">
                     <div class="table_box clearfix" >
-                        <table class="table table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
+                        <table class="table dk-log table_w checkbox_checked"   width="100%" cellspacing="0" cellpadding="0" border="0">
                             <tbody >
                                 <tr>
                                     <!-- <th>{{ Language.time[LanguageIndex] }}</th>
@@ -1035,17 +1003,17 @@
                                 </select>
                                 {{ Language.Article[LanguageIndex] }}
                             </div>
-                            <a class="firstpage fl pager_divs"  @click="logFirst(1)"> << </a>
+                            <div class="dk-navigation"><a class="firstpage fl pager_divs"  @click="logFirst(1)"> << </a>
                             <a class="fpage_l fl pager_divs" v-if="logcur > 1" @click="logback()"> < </a>
                             <a class="fpage_l fl pager_divs" v-if="logcur == 1"> < </a>
                             <a class="page_a fl pager_divs" v-for="item in logpagenum" :class="{'logcur':item == logcur}" @click="logFirst(item)">{{item}}</a>
                             <a class="fpage_r fl pager_divs" v-if="logcur != logtotal" @click="lognext()"> > </a>
                             <a class="fpage_r fl pager_divs" v-if="logcur == logtotal"> > </a>
-                            <a class="lastpage fl pager_divs" @click="logFirst(logtotal)"> >> </a>
+                            <a class="lastpage fl pager_divs" @click="logFirst(logtotal)"> >> </a></div><div class="dk-jump">
 
                             <input type="text" class="num_pager fl" v-model="seachlognum" :disabled="logtotal <= 1"/>
                             <p class="fl pager_l">/{{logtotal}} {{ Language.page[LanguageIndex] }}</p>
-                            <input type="button" :value="Language.Jump[LanguageIndex]" class="jump_go" @click="seachlogJump" :disabled="logtotal <= 1" />
+                            <input type="button" :value="Language.Jump[LanguageIndex]" class="jump_go" @click="seachlogJump" :disabled="logtotal <= 1" /></div>
                         </div>
                     </div>
                     <div class="h20"></div>
@@ -1053,7 +1021,7 @@
                 <!--内容宽-end-->  
             </div>
             <!-- 接口添加 -->
-            <div v-if="interfaceaddstatus">
+            <div class="dk-form" v-if="interfaceaddstatus">
                 <div  class="switch row"> 
                     <div class="h20"></div>
                     <div class="h20"></div>
@@ -1085,7 +1053,7 @@
                                                     :style="{border:subnetValidator ? '1px solid red':''}">
                                                     <em>*</em>
                                                     <br/>
-                                                    <span style="color: #ccc;">{{ Language.format[LanguageIndex] }} ：192.168.10.0/24</span>
+                                                    <span class="remark">{{ Language.format[LanguageIndex] }} ：192.168.10.0/24</span>
                                                 </div>
                                                 <div class="input_P">
                                                     <div class="input_P">
@@ -1126,7 +1094,7 @@
                                                             @blur="IPV6Validator = !IPV6Validators(interfaceobj.subnet6,1)"
                                                             :style="{border:IPV6Validator ? '1px solid red':''}">
                                                         <br/>
-                                                        <span style="color: #ccc;">{{ Language.format[LanguageIndex] }}：2001:1001:8000:e6f4::/64</span>
+                                                        <span class="remark">{{ Language.format[LanguageIndex] }}：2001:1001:8000:e6f4::/64</span>
                                                     </div>
                                                     <div class="input_P">
                                                         <p class="error_tip" v-if="IPV6Validator">{{ Language.tip38[LanguageIndex] }}</p>
