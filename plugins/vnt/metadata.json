@@ -1,0 +1,26 @@
+{
+    "name": "vnt",
+    "alias": "VNT客户端",
+    "manufacturer": "iKuai",
+    "version": "1.2.17",
+    "build": "202612162030",
+    "type": "external",
+    "description": "VNT是一个简便高效的异地组网、内网穿透工具。<br>详情访问：<a>https://rustvnt.com/</a>",
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。更新 VNT 客户端至兼容现有配置的稳定版 1.2.16。VNT 2.x 与 1.x 不互通。",
+    "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+    ],
+    "bin": {
+        "arm64": {
+            "bins/vnt-cli-arm64": "bin/vnt-cli"
+        },
+        "mipsle": {
+            "bins/vnt-cli-mipsle": "bin/vnt-cli"
+        },
+        "x86_64": {
+            "bins/vnt-cli-x86_64": "bin/vnt-cli"
+        }
+    }
+}

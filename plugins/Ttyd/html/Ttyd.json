@@ -1,0 +1,13 @@
+{
+    "name": "Ttyd",
+    "alias": "Ttyd终端",
+    "manufacturer": "Naixi",
+    "version": "1.1.14",
+    "type": "external",
+    "description": "在插件页一键打开独立 Linux，无需系统密码。管理页仍可查看真实路由状态。",
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。独立 Linux 在浏览器中离线运行，可执行 Shell 脚本，文件仅在本次会话中保留。主机登录仍需系统账号，无需开启远程 SSH。",
+    "compatibility": [
+        "x86_64"
+    ],
+    "upgradetype": "upgrade"
+}

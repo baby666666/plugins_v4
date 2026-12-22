@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+	<script src="../../static/js/vue.js"></script>
+	<script src="../../static/js/plugin.js"></script>
+	<script src="../../static/js/element.js"></script>
+	<link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+	<link rel="stylesheet" href="../../static/css/element.css">
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <div class="ik-tabs tabs" aria-label="SmartDNS 设置">
+    <button type="button" class="tab" :aria-pressed="activeTab === 1" @click="changeTab(1)">常规设置</button>
+    <button type="button" class="tab" :aria-pressed="activeTab === 2" @click="changeTab(2)">第二 DNS</button>
+    <button type="button" class="tab" :aria-pressed="activeTab === 3" @click="changeTab(3)">自定义设置</button>
+  </div>
+  <div v-show="activeTab === 1" class="ik-stack">
+    <form class="ik-card" @submit.prevent="submitConfig">
+      <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+      <div class="ik-field"><label for="serverName">服务器名称</label><input type="text" id="serverName" v-model="formData.serverName" placeholder="smartdns" required></div>
+      <div class="ik-field"><label for="localPort">本地端口</label><input type="number" id="localPort" v-model="formData.localPort" placeholder="6353" required></div>
+      <div class="ik-field ik-toggle"><label for="tcpServer">TCP 服务器</label><input type="checkbox" id="tcpServer" v-model="formData.tcpServer"></div>
+      <div class="ik-field ik-toggle"><label for="ipv6Server">IPv6 服务器</label><input type="checkbox" id="ipv6Server" v-model="formData.ipv6Server"></div>
+      <div class="ik-field ik-toggle"><label for="dualStackIP">双栈 IP 优选</label><input type="checkbox" id="dualStackIP" v-model="formData.dualStackIP"></div>
+      <div class="ik-field ik-toggle"><label for="domainPreload">域名预加载</label><input type="checkbox" id="domainPreload" v-model="formData.domainPreload"></div>
+      <div class="ik-field ik-toggle"><label for="cacheExpire">缓存过期服务</label><input type="checkbox" id="cacheExpire" v-model="formData.cacheExpire"></div>
+      <div class="ik-field"><label for="cacheSize">缓存大小</label><input type="number" id="cacheSize" v-model="formData.cacheSize" placeholder="请输入缓存大小"></div>
+      <div class="ik-field ik-toggle"><label for="resolveLocalHost">解析本地主机名</label><input type="checkbox" id="resolveLocalHost" v-model="formData.resolveLocalHost"></div>
+      <div class="ik-field ik-toggle"><label for="autoDnsmasq">自动设置 Dnsmasq</label><input type="checkbox" id="autoDnsmasq" v-model="formData.autoDnsmasq"></div>
+      <div class="ik-field ik-toggle"><label for="disableIpv6">停用 IPv6 地址解析</label><input type="checkbox" id="disableIpv6" v-model="formData.disableIpv6"></div>
+      <div class="ik-field ik-toggle"><label for="disableHttps">停用 HTTPS 地址解析</label><input type="checkbox" id="disableHttps" v-model="formData.disableHttps"></div>
+      <div class="ik-field"><label for="domainTTL">域名 TTL</label><input type="number" id="domainTTL" v-model="formData.domainTTL" placeholder="请输入域名 TTL"></div>
+      <div class="ik-field"><label for="domainTTLMin">域名 TTL 最小值</label><input type="number" id="domainTTLMin" v-model="formData.domainTTLMin" placeholder="600"></div>
+      <div class="ik-field"><label for="domainTTLMax">域名 TTL 最大值</label><input type="number" id="domainTTLMax" v-model="formData.domainTTLMax" placeholder="请输入域名 TTL 最大值"></div>
+      <div class="ik-field"><label for="responseTTLMax">回应的域名 TTL 最大值</label><input type="number" id="responseTTLMax" v-model="formData.responseTTLMax" placeholder="请输入回应的域名 TTL 最大值"></div>
+      <div class="ik-actions">
+      <button class="ik-primary" type="submit">保存配置</button>
+      <button type="button" @click="app_start">{{ statusclick }}</button>
+    </div>
+    </form>
+  <section class="ik-card">
+    <h2>上游服务器</h2>
+    <table class="ik-table ik-dns"><thead><tr><th scope="col">DNS 服务器地址</th><th scope="col">协议类型</th><th scope="col">端口</th><th scope="col">服务器组</th><th scope="col">IP 黑名单过滤</th><th scope="col">额外的服务器参数</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        <tr v-for="(server, index) in servers" :key="index">
+          <td data-field="DNS 服务器地址"><input aria-label="DNS 服务器地址" type="text" v-model="server.dnsIp" placeholder="请输入DNS服务器名称" /></td>
+          <td data-field="协议类型"><select aria-label="协议类型" v-model="server.protocol"> <option value="UDP">UDP</option> <option value="TCP">TCP</option> <option value="TLS">TLS</option> <option value="HTTPS">HTTPS</option> <option value="DOH">DOH</option> </select></td>
+          <td data-field="端口"><input aria-label="端口" type="text" v-model="server.dnsPort" placeholder="请输入端口" /></td>
+          <td data-field="服务器组"><input aria-label="服务器组" type="text" v-model="server.group" placeholder="服务组" /></td>
+          <td data-field="IP 黑名单过滤"><input aria-label="IP 黑名单过滤" type="checkbox" v-model="server.ipBlacklist" /></td>
+          <td data-field="额外的服务器参数"><input aria-label="额外的服务器参数" type="text" v-model="server.extraParams" placeholder="请输入额外的服务器参数" /></td>
+          <td data-field="操作">
+            <button type="button" v-if="index === servers.length - 1" @click="addServer(index)" class="ik-primary">添加</button>
+            <button type="button" v-if="index !== servers.length - 1" @click="deleteRow(index)" class="ik-danger">删除</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  </div>
+  <div v-show="activeTab === 2" class="ik-stack">
+    <form class="ik-card" @submit.prevent="submitConfig">
+      <h2>第二 DNS 服务器</h2>
+      <div class="ik-field ik-toggle"><label for="enable">启用</label><input type="checkbox" id="enable" v-model="formDataSecond.enable"></div>
+      <div class="ik-field"><label for="localPort2">本地端口</label><input type="number" id="localPort2" v-model="formDataSecond.localPort2" placeholder="6363"></div>
+      <div class="ik-field ik-toggle"><label for="tcpServer2">TCP 服务器</label><input type="checkbox" id="tcpServer2" v-model="formDataSecond.tcpServer2"></div>
+      <div class="ik-field"><label for="serverGroup">服务器组</label><input type="text" id="serverGroup" v-model="formDataSecond.serverGroup" placeholder="Default"></div>
+      <div class="ik-field ik-toggle"><label for="skipTest">跳过测速</label><input type="checkbox" id="skipTest" v-model="formDataSecond.skipTest"></div>
+      <div class="ik-field ik-toggle"><label for="skipAddressRule">跳过 Address 规则</label><input type="checkbox" id="skipAddressRule" v-model="formDataSecond.skipAddressRule"></div>
+      <div class="ik-field ik-toggle"><label for="skipNameserverRule">跳过 Nameserver 规则</label><input type="checkbox" id="skipNameserverRule" v-model="formDataSecond.skipNameserverRule"></div>
+      <div class="ik-field ik-toggle"><label for="skipIPsetRule">跳过 IPset 规则</label><input type="checkbox" id="skipIPsetRule" v-model="formDataSecond.skipIPsetRule"></div>
+      <div class="ik-field ik-toggle"><label for="skipAddressSOARule">跳过 Address SOA(#) 规则</label><input type="checkbox" id="skipAddressSOARule" v-model="formDataSecond.skipAddressSOARule"></div>
+      <div class="ik-field ik-toggle"><label for="skipDualStack">跳过双栈优选</label><input type="checkbox" id="skipDualStack" v-model="formDataSecond.skipDualStack"></div>
+      <div class="ik-field ik-toggle"><label for="skipCache">跳过 Cache</label><input type="checkbox" id="skipCache" v-model="formDataSecond.skipCache"></div>
+      <div class="ik-field ik-toggle"><label for="disableIPv62">停用 IPv6 地址解析</label><input type="checkbox" id="disableIPv62" v-model="formDataSecond.disableIPv62"></div>
+      <div class="ik-actions">
+      <button class="ik-primary" type="submit">保存配置</button>
+    </div>
+    </form>
+  </div>
+  <div v-show="activeTab === 3" class="ik-stack">
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传规则</h2>
+    <div class="ik-upload">
+      <input type="text" id="fileName" aria-label="已选文件" placeholder="未选择文件" readonly v-model="uploadedFileName">
+      <label class="ik-picker" for="fileUpload">选择文件<input type="file" id="fileUpload" @change="handleFileChange"></label>
+      <button type="button" @click="uploadFile" class="ik-primary">上传规则</button>
+    </div>
+    <p class="ik-info">请确认文件名和内容正确。若上传有误，请重新上传正确的文件。上传完成后，需要停止并重新启动服务。</p>
+  </section>
+  <section class="ik-card">
+    <h2><label for="fileContent">当前配置文件内容</label></h2>
+    <textarea id="fileContent" rows="12" v-model="fileContent" placeholder="文件内容将显示在此"></textarea>
+  </section>
+  </div>
+</main>
+</body>
+<script type="module">
+	// 自定义 Switch 组件
+	Vue.component('custom-switch', {
+		props: {
+			value: Boolean
+		},
+		template: '<label class="switch">' +
+			'<input type="checkbox" :checked="localValue" @change="emitChange">' +
+			'<span class="slider"></span>' +
+			'</label>',
+		data() {
+			return {
+				localValue: this.value
+			};
+		},
+		watch: {
+			value(newValue) {
+				this.localValue = newValue;
+			}
+		},
+		methods: {
+			emitChange(event) {
+				this.localValue = event.target.checked;
+				this.$emit('input', this.localValue);
+				this.$emit('change');  // 触发 change 事件
+			}
+		}
+	});
+
+	var app = new Vue({
+		el: '#app',
+		data: {
+			servers: [],
+			activeTab: 1,  // 默认显示选项卡1
+			result: "",
+			statusMessage: "未知",
+			statusclick: "安装",
+			statusClass: "status-unknown",
+			//LocalUrl: "",
+			//npsUrl: "", 
+			fileContent: '',  // 用于存储文件内容
+			uploadedFileName: "", // 存储上传的文件名
+			statusDetails: {},  // 初始化为对象，而不是 null
+			servers: [
+				{
+					//dnsName: '',
+					dnsIp: '',
+					dnsPort: '',
+					protocol: 'UDP',
+					group: '',
+					ipBlacklist: false,
+					extraParams: '',
+					isAdded: false // 是否已经添加到后台
+				}
+			],
+
+			formData: {
+				serverName: 'smartdns',            // 服务器名称
+				localPort: '6353',             // 本地端口，默认53
+				tcpServer: false,          // TCP 服务器
+				ipv6Server: false,         // IPV6 服务器
+				dualStackIP: false,        // 双栈 IP 优选
+				domainPreload: false,      // 域名预加载
+				cacheExpire: false,        // 缓存过期服务
+				cacheSize: '',             // 缓存大小
+				resolveLocalHost: false,   // 解析本地主机名
+				autoDnsmasq: false,        // 自动设置 Dnsmasq
+				disableIpv6: false,        // 停用 IPV6 地址解析
+				disableHttps: false,       // 停用 HTTPS 地址解析
+				domainTTL: '',             // 域名 TTL
+				domainTTLMin: '',          // 域名 TTL 最小值
+				domainTTLMax: '',          // 域名 TTL 最大值
+				responseTTLMax: ''         // 回应的域名 TTL 最大值
+			},
+			formDataSecond: {
+				enable: false,
+				localPort2: '6363',
+				tcpServer2: false,
+				serverGroup: 'default',
+				skipTest: false,
+				skipAddressRule: false,
+				skipNameserverRule: false,
+				skipIPsetRule: false,
+				skipAddressSOARule: false,
+				skipDualStack: false,
+				skipCache: false,
+				disableIPv62: false
+			}
+
+		},
+
+		mounted() {
+			this.app_status();
+			//this.setLocalUrl();
+		},
+		methods: {
+			changeTab(tabIndex) {
+				this.activeTab = tabIndex;
+			},
+			addServer(index) {
+				const server = this.servers[index];
+				if (!server.dnsIp) {
+					alert("请填写字段，服务器不能为空！");
+					return;  // 如果有字段为空，阻止继续执行
+				}
+				//	if (!server.dnsPort) {
+				//	server.dnsPort = '53';
+				//}
+				// 构建payload数据
+
+				if (server.protocol == "UDP") {
+					server.protocol = 'server';
+				}
+				if (server.protocol == "TCP") {
+					server.protocol = 'server-tcp';
+				}
+				if (server.protocol == "TLS") {
+					server.protocol = 'server-tls';
+				}
+				if (server.protocol == "HTTPS") {
+					server.protocol = 'server-https';
+				}
+
+				if (server.protocol == "DOH") {
+					server.protocol = 'nameserver';
+				}
+
+				const payload = {
+					func_name: 'plugin_smartdns',
+					action: 'update_server',  // 使用正确的 action，假设是 update_server
+					param: {
+						//dnsName: server.dnsName,
+						dnsIp: server.dnsIp,
+						dnsPort: server.dnsPort,
+						protocol: server.protocol,
+						group: server.group,
+						ipBlacklist: server.ipBlacklist,
+						extraParams: server.extraParams
+					}
+				};
+
+				// 使用 AjaxPost 提交数据
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response && response.Result % 10000 === 0) {
+						this.app_status();
+					}
+
+				});
+			},
+			deleteRow(index) {
+				const server = this.servers[index];
+
+				// 获取该行的数据
+				const dnsIp = server.dnsIp;
+
+				const protocol = server.protocol;
+
+
+				// 如果 dnsPort 是 "默认"，则设置为空值
+				const dnsPort = server.dnsPort === "默认" ? "" : server.dnsPort;
+
+				// 构建删除的数据：传递行号和其他信息
+				const rowIndex = index + 1;  // 行号，后台要求从1开始
+				const payload = {
+					func_name: 'plugin_smartdns',
+					action: 'delete_server',  // 后台的删除动作
+					param: {
+						rowIndex: rowIndex,     // 传递当前行的索引
+						dnsIp: dnsIp,           // 服务器地址
+						protocol: protocol,     // 协议
+						dnsPort: dnsPort        // 端口号
+					}
+				};
+
+				// 发送删除请求给后台
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response && response.Result % 10000 === 0) {
+						this.app_status();
+					}
+				});
+			},
+			app_start() {
+				var payload = {
+					func_name: 'plugin_smartdns',
+					action: 'app_start',
+					param: {}
+				};
+				if (this.statusclick == "安装") {
+					alert('安装中');
+					AjaxPost('/Action/call', payload)
+					this.status();
+					return;
+				};
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response.Result % 10000 == 0) {
+
+						if (this.statusMessage == "已启动") {
+							this.statusMessage = "已停止";
+							this.statusClass = "status-stopped"; // 设置状态类
+							alert('停止成功');
+							this.statusclick = "启动";
+						} else {
+							this.statusMessage = "已启动";
+							this.statusClass = "status-started"; // 设置状态类
+							alert('启动成功');
+							MessageTip("NPS启动成功", "green");
+							this.statusclick = "停止";
+						}
+					}
+				});
+			},
+			submitConfig() {
+
+				if (!this.formDataSecond.localPort2) {
+					this.formDataSecond.localPort2 = 6363;  // 默认本地端口
+				}
+
+				if (!this.formDataSecond.serverGroup) {
+					this.formDataSecond.serverGroup = 'default';  // 默认服务器组
+				}
+				const payload = {
+					func_name: 'plugin_smartdns',
+					action: 'update_config',
+					param: {
+
+						//this.formData
+						//this.formDataSecond
+						...this.formData,      // 展开 formData 对象的属性
+						...this.formDataSecond // 展开 formDataSecond 对象的属性
+					} // 将表单数据传递到后台
+				};
+
+				// 使用 AjaxPost 提交数据
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response && response.Result % 10000 === 0) {
+						alert('配置已成功更新');
+					} else {
+						alert('配置更新失败');
+					}
+					this.app_status();
+				});
+			},
+			// 提交第二个配置
+			submitSecondDNSConfig() {
+				const payload = {
+					func_name: 'plugin_smartdns',
+					action: 'update_config2',  // 假设的 action
+					param: this.formDataSecond  // 提交第二 DNS 配置的数据
+				};
+
+				// 提交请求
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response && response.Result % 10000 === 0) {
+						alert('第二配置已成功更新');
+					} else {
+						alert('第二配置更新失败');
+					}
+					this.app_status();
+				});
+			},
+			utf8ToBase64(str) {
+				var utf8Bytes = new TextEncoder().encode(str); // 将 UTF-8 字符串转换为字节数组
+				return btoa(String.fromCharCode.apply(null, utf8Bytes)); // 将字节数组转换为 Base64 编码字符串
+			},
+			app_stop() {
+				var payload = {
+					func_name: 'plugin_smartdns',
+					action: 'stop',
+					param: {}
+				};
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response.Result % 10000 == 0) {
+						this.statusMessage = "已停止";
+						this.statusClass = "status-stopped";
+						alert('停止成功');
+						MessageTip("停止成功", "red");
+					}
+				});
+			},
+			base64ToUtf8(base64) {
+				var binary_string = atob(base64); // 解码 Base64 内容
+				var len = binary_string.length;
+				var bytes = new Uint8Array(len);
+
+				for (var i = 0; i < len; i++) {
+					bytes[i] = binary_string.charCodeAt(i);
+				}
+
+				// 将字节数据解码成 UTF-8 字符串
+				return new TextDecoder('utf-8').decode(bytes);
+			},
+			app_status() {
+				var payload = {
+					func_name: 'plugin_smartdns',
+					action: 'show',
+					param: {
+						TYPE: 'status'
+					}
+				};
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response.Result % 10000 == 0 && response.Data) {
+						const data = response.Data;
+						// 转换布尔值函数
+						const toBoolean = (value) => value === 'true';
+
+						// 获取后台返回的数据，并转换成数组形式
+						const serverData = [];
+						for (let key in data) {
+							if (key.startsWith("id")) {
+								serverData.push(data[key]);
+							}
+						}
+
+						// 将获取到的数据赋值给 servers 数组
+						this.servers = serverData;
+
+						// 在最后添加一行空数据，用于用户输入
+						this.servers.push({
+							dnsIp: '',
+							dnsPort: '',
+							protocol: 'UDP', // 默认协议
+							group: '',
+							ipBlacklist: false,
+							extraParams: '',
+							isAdded: false // 新行默认未添加
+						});
+
+						// 获取后台返回的数据并更新 formData
+						this.formData.serverName = data.serverName; // 更新服务器名称
+
+						this.formData.cacheSize = data.cacheSize; // 更新缓存大小
+						this.formData.domainTTL = data.domainTTL
+						this.formData.domainTTLMin = data.domainTTLMin
+						this.formData.domainTTLMax = data.domainTTLMax
+						this.formData.responseTTLMax = data.responseTTLMax
+						this.formData.localPort = data.localPort
+
+						// 将返回的字符串转换为布尔值
+						this.formData.dualStackIP = toBoolean(data.dualStackIP);
+						this.formData.ipv6Server = toBoolean(data.ipv6Server);
+						this.formData.tcpServer = toBoolean(data.tcpServer);
+
+
+
+						this.formData.domainPreload = toBoolean(data.domainPreload);
+						this.formData.cacheExpire = toBoolean(data.cacheExpire);
+						this.formData.resolveLocalHost = toBoolean(data.resolveLocalHost);
+						this.formData.autoDnsmasq = toBoolean(data.autoDnsmasq);
+						this.formData.disableIpv6 = toBoolean(data.disableIpv6);
+						this.formData.disableHttps = toBoolean(data.disableHttps);
+
+						this.formDataSecond.enable = toBoolean(data.enable);
+						this.formDataSecond.skipTest = toBoolean(data.skipTest);
+						this.formDataSecond.skipAddressRule = toBoolean(data.skipAddressRule);
+						this.formDataSecond.skipNameserverRule = toBoolean(data.skipNameserverRule);
+						this.formDataSecond.skipIPsetRule = toBoolean(data.skipIPsetRule);
+						this.formDataSecond.skipAddressSOARule = toBoolean(data.skipAddressSOARule);
+						this.formDataSecond.skipDualStack = toBoolean(data.skipDualStack);
+						this.formDataSecond.skipCache = toBoolean(data.skipCache);
+
+
+						this.formDataSecond.disableIPv62 = toBoolean(data.ipv6Server2);
+						this.formDataSecond.localPort2 = data.localPort2;
+						this.formDataSecond.serverGroup = data.serverGroup;
+						this.formDataSecond.tcpServer2 = toBoolean(data.tcpServer2);
+
+
+						// 解码 `encoded_content` 并更新 `fileContent`
+						//	if (data.encoded_content) {
+						//		this.fileContent = atob(data.encoded_content); // Base64 解码
+						//	}
+						// 如果有 encoded_content 字段，解码它
+						if (data.encoded_content) {
+							this.fileContent = this.base64ToUtf8(data.encoded_content);  // 解码并赋值给 fileContent
+						}
+
+						//ipBlacklist: server.ipBlacklist.toString(), // 转换布尔值为字符串
+
+
+						if (data.status == 1) {
+							this.statusMessage = "已启动";
+							this.statusClass = "status-started";
+							this.statusclick = "停止";
+						} else {
+							this.statusMessage = "已停止";
+							this.statusClass = "status-stopped";
+							this.statusclick = "启动";
+						}
+
+						this.statusDetails = data;
+						console.log('状态信息:', this.statusDetails);
+
+					} else {
+						console.error('Status is undefined in the response', response);
+						this.statusMessage = "状态未知";
+						this.statusClass = "status-unknown";
+						this.statusclick = "安装";
+					}
+				});
+			},
+			setLocalUrl() {
+				var host = window.location.hostname;
+				this.LocalUrl = `http://${host}/nps.conf`;
+			},
+			handleFileChange(event) {
+				var file = event.target.files[0];
+				if (file) {
+					this.uploadedFileName = file.name; // 将文件名保存到Vue实例中
+				}
+			},
+			uploadFile() {
+				var fileInput = document.getElementById('fileUpload');
+				var file = fileInput.files[0];
+
+				if (!file) {
+					alert('请先选择一个文件');
+					return;
+				}
+
+				var formData = new FormData();
+				formData.append('file', file);
+
+				var xhr = new XMLHttpRequest();
+				xhr.open('POST', '/Action/upload', true);
+				xhr.onload = function () {
+					if (xhr.status == 200) {
+						alert('文件上传成功');
+						this.uploadedFileName = file.name; // 上传成功后保存文件名
+						app.app_config();
+					} else {
+						alert('上传失败');
+					}
+				};
+				xhr.send(formData);
+			},
+			app_config() {
+				var payload = {
+					func_name: 'plugin_smartdns',
+					action: 'config',
+					param: {
+						Filename: this.uploadedFileName // 使用保存的文件名
+					}
+				};
+				AjaxPost('/Action/call', payload, (response) => {
+					if (response.Result % 10000 == 0) {
+						alert('配置成功');
+					} else {
+						alert('配置失败');
+					}
+				});
+			}
+		}
+	});
+</script>
+
+</html>

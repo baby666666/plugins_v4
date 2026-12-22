@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <script src="../../static/js/vue.js"></script>
+        <script src="../../static/js/plugin.js"></script>
+        <script src="../../static/js/element.js"></script>
+        <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+        <link rel="stylesheet" href="../../static/css/element.css">
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    </head>
+    <body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <p>停止服务后，将不再随系统启动。</p>
+    <div class="ik-actions">
+      <button type="button" @click="app_start" class="ik-primary">{{ statusclick }}</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <div class="ik-field ik-toggle"><span>绑定线程到 CPU</span><custom-switch aria-label="绑定线程到 CPU" v-model="fBindToCPU" @change="BindToCPU"></custom-switch></div>
+    <div class="ik-field ik-toggle"><span>断开慢速客户端</span><custom-switch aria-label="断开慢速客户端" v-model="fDropSlowClients" @change="Clients"></custom-switch></div>
+    <div class="ik-field"><label for="bridge_port">服务端口</label><input type="text" id="bridge_port" v-model="bridge_port" :placeholder="bridge_port" required></div>
+    <div class="ik-field"><label for="ifName">服务接口</label><input type="text" id="ifName" v-model="ifName" :placeholder="ifName" required></div>
+    <div class="ik-field"><label for="threadsCountMax">工作线程</label><input type="text" id="threadsCountMax" v-model="threadsCountMax" :placeholder="threadsCountMax" required></div>
+    <div class="ik-field"><label for="precache">默认缓存</label><input type="text" id="precache" v-model="precache" :placeholder="precache" required></div>
+    <div class="ik-field"><label for="ringBufSize">环形缓冲</label><input type="text" id="ringBufSize" v-model="ringBufSize" :placeholder="ringBufSize" required></div>
+    <div class="ik-field"><label for="rcvBuf">接收缓冲</label><input type="text" id="rcvBuf" v-model="rcvBuf" :placeholder="rcvBuf" required></div>
+    <div class="ik-field"><label for="rcvTimeout">超时接收</label><input type="text" id="rcvTimeout" v-model="rcvTimeout" :placeholder="rcvTimeout" required></div>
+    <div class="ik-field"><label for="rejoinTime">重新加入</label><input type="text" id="rejoinTime" v-model="rejoinTime" :placeholder="rejoinTime" required></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传配置</h2>
+    <div class="ik-upload">
+      <input type="text" id="fileName" aria-label="已选文件" placeholder="未选择文件" readonly>
+      <label class="ik-picker" for="fileUpload">选择文件<input type="file" id="fileUpload" onchange="document.getElementById('fileName').value = this.files[0].name;"></label>
+      <button type="button" @click="uploadFile" class="ik-primary">上传配置</button>
+    </div>
+    <p>请先检查配置文件内容。上传错误时可重新上传，格式请参考官方文档。</p>
+  </section>
+</main>
+</body>
+    <script type="module">
+			// 自定义 Switch 组件
+		Vue.component('custom-switch', {
+			props: {
+				value: Boolean
+			},
+			template: '<label class="switch">' +
+						'<input type="checkbox" :checked="localValue" @change="emitChange">' +
+						'<span class="slider"></span>' +
+					  '</label>',
+			data() {
+				return {
+					localValue: this.value
+				};
+			},
+			watch: {
+				value(newValue) {
+					this.localValue = newValue;
+				}
+			},
+			methods: {
+				emitChange(event) {
+					this.localValue = event.target.checked;
+					this.$emit('input', this.localValue);
+					this.$emit('change');  // 触发 change 事件
+				}
+			}
+		});
+	
+        var app = new Vue({
+            el: '#app',
+            data: { 
+                result: "",
+                statusMessage: "未知",
+				statusclick: "安装",
+                statusClass: "status-unknown",
+				//LocalUrl: "",
+				//npsUrl: "",
+				bridge_port: "7088", 
+				ifName: "lan1",  
+				threadsCountMax: "1", 
+				fDropSlowClients:false,
+				fBindToCPU:false, 
+			//	fSocketHalfClosed: "", 
+				fSocketTCPNoDelay: "", 
+				fSocketTCPNoPush: "", 
+				precache: "4096", 
+				ringBufSize: "1024", 
+				sndBuf: "", 
+				rcvBuf: "512", 
+				sndLoWatermark: "", 
+				congestionControl: "", 
+				rcvLoWatermark: "", 
+				rcvTimeout: "2", 
+				rejoinTime: "0", 
+                statusDetails: {}  // 初始化为对象，而不是 null
+            },
+            mounted() {
+                this.app_status();
+				//this.setLocalUrl();
+            },
+            methods: {
+                app_start() {
+                    var payload = {
+                        func_name: 'plugin_msd_lite',
+                        action: 'app_start',
+                        param: {}
+                    };
+					if (this.statusclick == "安装") {
+						alert('安装中');
+						AjaxPost('/Action/call', payload)
+						this.status();
+						return;
+					};
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+						
+						if(this.statusMessage == "已启动") {
+						this.statusMessage = "已停止";
+						this.statusClass = "status-stopped"; // 设置状态类
+						 alert('停止成功');
+						 this.statusclick = "启动";
+						} else {
+                            this.statusMessage = "已启动";
+                            this.statusClass = "status-started"; // 设置状态类
+                            alert('启动成功');
+                            MessageTip("NPS启动成功", "green");
+							this.statusclick = "停止";
+						  }
+                        }
+                    });
+                },
+				submitConfig() {
+					var payload = {
+						func_name: 'plugin_msd_lite',
+						action: 'update_config',
+						param: {
+							bridge_port: this.bridge_port, 
+							ifName: this.ifName, 
+							threadsCountMax: this.threadsCountMax, 
+							precache: this.precache, 
+							ringBufSize: this.ringBufSize, 
+							rcvBuf: this.rcvBuf, 
+							rcvTimeout: this.rcvTimeout, 
+							rejoinTime: this.rejoinTime
+						}
+					};
+
+					AjaxPost('/Action/call', payload, (response) => {
+						if (response && response.Result % 10000 == 0) {
+							alert('配置已成功更新');
+							this.NPS_status(); // 重新获取状态，更新显示的 NPS 配置信息
+						} else {
+							alert('配置更新失败');
+						}
+					});
+				},
+                app_stop() {
+                    var payload = {
+                        func_name: 'plugin_msd_lite',
+                        action: 'stop',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('停止成功');
+                            MessageTip("停止成功", "red");
+                        }
+                    });
+                },
+                app_status() {
+                    var payload = {
+                        func_name: 'plugin_msd_lite',
+                        action: 'show',
+                        param: {
+                            TYPE: 'status'
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 == 0 && response.Data) {
+                            const data = response.Data;
+
+                            if (data.status == 1) {
+                                this.statusMessage = "已启动";
+                                this.statusClass = "status-started";
+								this.statusclick = "停止";
+                            } else {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "启动";
+                            }
+                            if (data.status == 2) {
+                                this.statusMessage = "安装中";
+                                this.statusClass = "status-started";
+                            }
+							
+							if (data.status == 3) {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "安装";
+                            }
+							
+						//	this.web_username = data.web_username ? data.web_username : "未获取";
+						//	this.web_password = data.web_password ? data.web_password : "未获取";
+							
+						//	this.web_port = data.web_port ? data.web_port : "未获取";
+						//	this.bridge_port = data.bridge_port ? data.bridge_port : "未获取";
+						
+							this.bridge_port = data.bridge_port; 
+							this.ifName = data.ifName;
+							this.threadsCountMaxt = data.threadsCountMax;
+							this.precache = data.precache;
+							this.ringBufSize = data.ringBufSize;
+							this.rcvBuft = data.rcvBuf;
+							this.rcvTimeout = data.rcvTimeout;
+							this.rejoinTim = data.rejoinTim;
+							
+						if (data.fDropSlowClients === "yes") {
+                            this.fDropSlowClients = true;
+                        } else {
+                            this.fDropSlowClients = false;
+                        }
+						
+						if (data.fBindToCPU === "yes") {
+                            this.fBindToCPU = true;
+                        } else {
+                            this.fBindToCPU = false;
+                        }
+
+						//	this.npsweb = data.npsweb
+						//	var host = window.location.hostname; // 获取当前访问的主机名
+						//	this.npsUrl = `http://${host}:${this.npsweb}`; // 设置 AdGuard URL
+                            // 将 data 存储到 statusDetails 中
+                            this.statusDetails = data;
+                            console.log('状态信息:', this.statusDetails);
+
+                        } else {
+                            console.error('Status is undefined in the response', response);
+                            this.statusMessage = "状态未知";
+                            this.statusClass = "status-unknown";
+							this.statusclick = "安装";
+                        }
+                    });
+                },
+		 setLocalUrl() {
+                    var host = window.location.hostname;
+                    this.LocalUrl = `http://${host}/nps.conf`;
+                },
+			uploadFile() {
+                var fileInput = document.getElementById('fileUpload');
+                var file = fileInput.files[0];
+
+                if (!file) {
+                    alert('请先选择一个文件');
+                    return;
+                }
+
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/Action/upload', true);
+                xhr.onload = function () {
+                    if (xhr.status == 200) {
+                        alert('文件上传成功');
+                        app.app_config();
+                    } else {
+                        alert('上传失败');
+                    }
+                };
+                xhr.send(formData);
+            },
+		BindToCPU(){
+                var payload = {
+                    func_name: 'plugin_msd_lite',
+                    action: 'BindToCPU',
+                    param: {status:this.fBindToCPU}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        // 执行成功后确保状态与实际保持同步
+						if (!this.fBindToCPU == false) {
+						
+						 this.fBindToCPU = true;
+
+						} else {
+						this.fBindToCPU = false;
+						
+						}
+						
+						
+                    } else {
+                        // 如果出错，恢复之前的状态
+                        alert('操作失败，请重试');
+                    }
+		
+                });
+            },
+			Clients(){
+                var payload = {
+                    func_name: 'plugin_msd_lite',
+                    action: 'DropSlowClients',
+                    param: {status:this.fDropSlowClients}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        // 执行成功后确保状态与实际保持同步
+						if (!this.fDropSlowClients == false) {
+						
+						 this.fDropSlowClients = true;
+
+						} else {
+						this.fDropSlowClients = false;
+						
+						}
+						
+						
+                    } else {
+                        // 如果出错，恢复之前的状态
+                        alert('操作失败，请重试');
+                    }
+		
+                });
+            },
+		 app_config() {
+                var payload = {
+                    func_name: 'plugin_msd_lite',
+                    action: 'config',
+                    param: {}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        alert('配置成功');
+                    } else {
+                        alert('配置失败');
+                    }
+                });
+            }
+            }
+        });
+    </script>
+</html>

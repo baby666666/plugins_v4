@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <script src="../../static/js/vue.js"></script>
+    <script src="../../static/js/plugin.js"></script>
+    <script src="../../static/js/element.js"></script>
+    <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+    <link rel="stylesheet" href="../../static/css/element.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-actions">
+      <button type="button" @click="startSocat" class="ik-primary">启动 Socat</button>
+      <button type="button" @click="stopSocat" class="ik-danger">停止 Socat</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>添加配置</h2>
+    <div class="ik-port">
+      <label>外部端口<input type="text" v-model="newConfig.externalPort" placeholder="外部端口" class="input-box"></label>
+      <label>内部地址<input type="text" v-model="newConfig.internalAddress" placeholder="内部地址" class="input-box"></label>
+      <label>内部端口<input type="text" v-model="newConfig.internalPort" placeholder="内部端口" class="input-box"></label>
+      <label>协议<select v-model="newConfig.protocol" class="input-box">
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                </select></label>
+    </div>
+    <div class="ik-actions">
+      <button type="button" @click="addConfig" class="ik-primary">添加配置</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>当前配置</h2>
+    <table class="ik-table ik-socat"><thead><tr><th scope="col">ID</th><th scope="col">外部端口</th><th scope="col">内部地址</th><th scope="col">内部端口</th><th scope="col">协议</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        <tr v-for="config in configs" :key="config.id">
+          <td data-field="ID">{{ config.id }}</td>
+          <td data-field="外部端口">{{ config.externalPort }}</td>
+          <td data-field="内部地址">{{ config.internalAddress }}</td>
+          <td data-field="内部端口">{{ config.internalPort }}</td>
+          <td data-field="协议">{{ config.protocol }}</td>
+          <td data-field="操作"><button type="button" @click="deleteConfig(config.id)" class="ik-danger">删除</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="ik-empty" v-if="!configs || !configs.length">暂无配置</p>
+  </section>
+</main>
+</body>
+
+    <script type="module">
+        var app = new Vue({
+            el: '#app',
+            data: { 
+                statusMessage: "未知",
+                statusClass: "status-unknown",
+                configs: [],  // 用于存储后端返回的配置信息
+                newConfig: {
+                    externalPort: "",
+                    internalAddress: "",
+                    internalPort: "",
+                    protocol: "TCP"
+                }
+            },
+            mounted() {
+                this.getSocatStatus();
+            },
+            methods: {
+                startSocat() {
+                    var payload = {
+                        func_name: 'plugin_socat',
+                        action: 'start',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 === 0) {
+                            this.statusMessage = "已启动";
+                            this.statusClass = "status-started";
+                            alert('Socat启动成功');
+                        } else {
+                            alert('Socat启动失败');
+                        }
+                    });
+                },
+				 deleteConfig(id) {
+					var payload = {
+						func_name: 'plugin_socat',
+						action: 'delete_config',
+						param: { id: id }
+					};
+					AjaxPost('/Action/call', payload, (response) => {
+						if (response.Result % 10000 === 0) {
+							alert('删除成功');
+							this.getSocatStatus();  // 刷新配置
+						} else {
+							alert('删除失败');
+						}
+					});
+				},
+                stopSocat() {
+                    var payload = {
+                        func_name: 'plugin_socat',
+                        action: 'stop',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 === 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('Socat停止成功');
+                        } else {
+                            alert('Socat停止失败');
+                        }
+                    });
+                },
+				getSocatStatus() {
+					var payload = {
+						func_name: 'plugin_socat',
+						action: 'show',
+						param: {
+							TYPE: 'status,configs'
+						}
+					};
+					AjaxPost('/Action/call', payload, (response) => {
+						if (response.Result % 10000 === 0) {
+							const data = response.Data;
+
+							// 解析状态
+							const status = data.status;
+							if (status === 1) {
+								this.statusMessage = "已启动";
+								this.statusClass = "status-started";
+							} else {
+								this.statusMessage = "已停止";
+								this.statusClass = "status-stopped";
+							}
+
+							// 初始化 configs 数组
+							this.configs = [];
+
+							// 遍历 Data 对象中以 "id" 开头的字段，提取配置
+							Object.keys(data).forEach(key => {
+								if (key.startsWith("id")) {
+									this.configs.push(data[key]);
+								}
+							});
+
+						} else {
+							this.statusMessage = "状态未知";
+							this.statusClass = "status-unknown";
+						}
+					});
+				},
+                addConfig() {
+                    if (this.newConfig.externalPort === "" || this.newConfig.internalAddress === "" || this.newConfig.internalPort === "") {
+                        alert("请填写完整的配置");
+                        return;
+                    }
+
+                    var payload = {
+                        func_name: 'plugin_socat',
+                        action: 'add_config',
+                        param: {
+                            protocol: this.newConfig.protocol,
+                            externalPort: this.newConfig.externalPort,
+                            internalAddress: this.newConfig.internalAddress,
+                            internalPort: this.newConfig.internalPort
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 === 0) {
+                            alert('配置添加成功');
+                            this.getSocatStatus();  // 重新获取状态和配置
+                        } else {
+                            alert('配置添加失败');
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</html>

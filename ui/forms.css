@@ -1,0 +1,173 @@
+/* Vue / Element forms shipped with the 4.0.318 plugin manager. */
+html { background: var(--ik-bg); }
+body {
+  color: var(--ik-ink); background: var(--ik-bg); font: 14px/1.55 var(--ik-font);
+  padding: 14px 14px max(20px,env(safe-area-inset-bottom));
+  box-sizing: border-box; width: 100%;
+}
+#app, #app *, #app *::before, #app *::after { box-sizing: border-box; }
+#app.wrapper {
+  width: 100%; max-width: 860px; min-width: 0; margin: 0 auto;
+  padding: 20px 24px 22px; background: white; border-radius: var(--ik-radius);
+  border: 1px solid #e6edf5; box-shadow: 0 2px 7px #213c6105;
+  text-align: left; color: var(--ik-ink); font: inherit;
+}
+#app :is(.box, .box_block, .margin_phone, form) {
+  display: block; position: relative; width: auto; min-width: 0; margin: 0; float: none;
+  background: transparent; padding: 0; border: none; height: auto; overflow: visible;
+}
+#app .ik-section {
+  display: flex; align-items: center; gap: 9px;
+  color: var(--ik-ink); font: 600 15px/1.4 var(--ik-font);
+  margin: 0 0 9px; padding: 0;
+}
+#app .line_edit + .ik-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid #e9eff6; }
+.ik-section::before, .readme .note::before {
+  display: inline-block; width: 18px; height: 18px;
+  content: ""; flex-shrink: 0; background: center/contain no-repeat;
+}
+.ik-summary::before {
+  background-image: var(--ik-summary-icon);
+}
+.ik-settings::before {
+  background-image: var(--ik-settings-icon);
+}
+#app .line_edit {
+  display: grid; grid-template-columns: 156px minmax(0,1fr);
+  align-items: center; gap: 8px 16px;
+  position: static; padding: 7px 0; margin: 0; min-height: 40px;
+}
+#app .line_edit::before, #app .line_edit::after { content: none; }
+#app .input_tit {
+  width: auto; position: static; display: block; margin: 0; padding: 0; float: none;
+  color: #425671; font: 500 14px/1.5 var(--ik-font); text-align: left; white-space: normal;
+}
+#app .input_tit small { margin-left: 6px; font-weight: 400; color: var(--ik-muted); font-size: 12px; }
+#app .input_tit small.is-required { color: var(--ik-danger); }
+#app .input_group, #app .input_P {
+  display: block; min-width: 0; max-width: 100%; width: auto; padding: 0;
+  margin: 0; float: none; position: static; min-height: 0; overflow-wrap: anywhere;
+  white-space: normal; line-height: 1.55; color: var(--ik-ink);
+}
+#app .input_group a, #app .readme a, #app .el-button--text {
+  color: #1568bd; text-decoration: none; text-underline-offset: 3px; overflow-wrap: anywhere;
+}
+#app a:hover { text-decoration: underline; }
+#app .colorG { color: var(--ik-success); }
+#app .colorR { color: var(--ik-danger); }
+#app .ik-status .input_group > span:not(:empty) {
+  display: inline-block; padding: 3px 10px; color: #526679; background: #eff3f7;
+  border-radius: 6px; font-size: 13px; font-weight: 500; vertical-align: middle;
+}
+#app .ik-status .input_group > span.colorG { color: var(--ik-success); background: #e4f7ef; }
+#app .ik-status .input_group > span:not(:empty)::before {
+  display: inline-block; vertical-align: 2px; content: ""; background: currentColor; border-radius: 50%;
+  width: 6px; height: 6px; margin-right: 7px;
+}
+#app :is(.ik-info, .ik-status) .input_group > :is(a, span):only-child:empty::before {
+  content: "—"; color: var(--ik-muted); font-weight: 400;
+}
+#app .ik-info .input_group > a:empty { pointer-events: none; }
+#app .ik-switch .el-switch { vertical-align: middle; }
+#app .ik-switch .el-switch.is-checked .el-switch__core { border-color: var(--ik-accent); background: var(--ik-accent); }
+#app :is(.inptText, select, textarea) {
+  width: 100%; max-width: 100%; min-width: 0; height: 38px; padding: 7px 11px;
+  float: none; margin: 0; background: #fff; color: var(--ik-ink); border: 1px solid #cfdae8;
+  border-radius: 7px; font: 14px/1.4 var(--ik-font);
+  transition: border-color .15s, box-shadow .15s;
+}
+#app :is(.inptText, select, textarea):focus {
+  outline: none; border-color: var(--ik-accent); box-shadow: var(--ik-focus);
+}
+#app :is(.inptText, select, textarea):disabled, #app textarea:read-only { background: #f5f8fc; }
+#app .inptText::placeholder { color: #7889a0; opacity: 1; font-size: 13px; }
+#app textarea.inptText { height: 128px; resize: vertical; display: block; min-height: 96px; }
+#app :is(.ik-field,.ik-compound,.ik-upload) .input_group { max-width: 540px; }
+#app .ik-compound .input_group {
+  display: grid !important; grid-template-columns: minmax(0,1fr) auto; gap: 8px;
+}
+#app .ik-options .el-radio-group { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+#app .ik-options .el-checkbox-group {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,149px),1fr));
+  gap: 4px 8px;
+}
+#app .ik-options br { display: none; }
+#app :is(.el-radio,.el-checkbox) {
+  margin: 0; display: flex; align-items: center; padding: 6px 0;
+  width: auto; min-height: 34px; white-space: normal;
+}
+#app :is(.el-radio__label,.el-checkbox__label) { padding-left: 7px; font: 13px/1.45 var(--ik-font); }
+#app .ik-options .checkbox { display: block; white-space: normal; width: auto; margin: 0; line-height: 1.65; }
+#app .checkbox + br + .inptText { margin-top: 8px; }
+#app .ik-action {
+  display: block; margin: 14px 0 0; padding: 16px 0 0; min-height: 0;
+  border-top: 1px solid #e9eff6;
+}
+#app .ik-action .input_group { display: flex !important; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+#app .btn {
+  display: inline-flex; justify-content: center; align-items: center; margin: 0; padding: 7px 15px;
+  font: 500 13px/1.4 var(--ik-font); min-width: 0; min-height: 36px; width: auto; height: auto; float: none;
+  white-space: normal; border-radius: 7px; background: var(--ik-accent); border: 1px solid var(--ik-accent);
+  color: white; text-shadow: none; box-shadow: none; cursor: pointer;
+  transition: filter .15s;
+}
+#app .btn.btn_red { color: var(--ik-danger); border-color: #f4cbd0; background: #fff; }
+#app .btn.btn_blue + .btn_green, #app .ik-compound .btn { color: #1264bb; background: var(--ik-light); border-color: #cfe2fb; }
+#app .btn:not(:disabled):hover { filter: brightness(.96); }
+#app .btn:not(:disabled):active { filter: brightness(.9); }
+#app .btn:disabled { color: #7d8b9c; background: #f2f5f9; border-color: #e2e8f0; cursor: not-allowed; }
+#app .readme {
+  float: none; width: auto; color: var(--ik-muted); font: 13px/1.68 var(--ik-font);
+  margin: 18px 0 0; padding: 12px 14px; overflow-wrap: anywhere; border: 0;
+  background: #f4f8fd; border-radius: 8px;
+}
+#app .readme .note {
+  color: #36506f; position: static; display: flex; gap: 6px; align-items: center;
+  margin: 0 0 4px; font-weight: 600;
+}
+#app .readme .note::before {
+  width: 15px; height: 15px;
+  background-image: var(--ik-help-icon);
+}
+#app .readme div { margin: 3px 0 0; }
+#app .readme div:first-of-type { margin-top: 0; }
+#app .ik-upload > :not(.input_tit) { grid-column: 2; }
+#app .ik-upload br { display: none; }
+#app .ik-upload .type_file {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px;
+  width: 100%; max-width: none; position: relative; margin: 0; padding: 0; float: none; height: auto;
+}
+#app .ik-upload .type_file_button { position: static; }
+#app .ik-upload .fileField {
+  position: absolute; display: block; inset: 0; opacity: 0; width: 100%; height: 100%;
+  cursor: pointer; margin: 0; padding: 0;
+}
+#app .ik-upload .type_file:focus-within { box-shadow: var(--ik-focus); border-radius: 7px; }
+@media (max-width: 620px) {
+  body { padding: 9px 8px max(16px,env(safe-area-inset-bottom)); }
+  #app.wrapper { padding: 15px 13px; }
+  #app .ik-section { font-size: 15px; margin-bottom: 7px; }
+  #app .line_edit + .ik-section { margin: 13px 0 4px; padding-top: 15px; }
+  #app .line_edit { grid-template-columns: minmax(88px,max-content) minmax(0,1fr); gap: 6px 12px; }
+  #app .line_edit:is(.ik-field,.ik-options,.ik-compound,.ik-upload) { grid-template-columns: minmax(0,1fr); }
+  #app .ik-upload > :not(.input_tit) { grid-column: 1; width: 100%; }
+  #app .ik-upload .input_P > input.btn { width: 100%; }
+  #app .ik-upload .type_file_button { background: var(--ik-light); border-color: #cfe2fb; color: #1264bb; }
+  #app :is(.ik-info,.ik-status,.ik-switch) .input_group { text-align: right; }
+  #app .input_tit { font-size: 13px; }
+  #app .ik-options .el-checkbox-group { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #app .ik-options .el-radio-group { gap: 2px 12px; }
+  #app .ik-options .el-radio__label { font-size: 13px; padding-left: 5px; }
+  #app .ik-field .input_group, #app .ik-compound .input_group { max-width: 100%; }
+  #app :is(input.inptText, select) { height: 40px; }
+  #app .ik-action { padding-top: 13px; margin-top: 10px; }
+  #app .ik-action .input_group { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
+  #app .btn { padding: 7px 8px; }
+  #app .ik-action > .btn { width: 100%; }
+  #app .readme { margin-top: 15px; padding: 11px 12px; }
+}
+@media (max-width: 355px) {
+  #app .ik-action .input_group { gap: 6px; }
+  #app .ik-action .btn { padding-inline: 3px; }
+  #app .ik-options .el-radio-group { gap: 1px 9px; }
+}

@@ -1,0 +1,173 @@
+{
+  "Ttyd": {
+    "package": "1.1.13",
+    "previous_package": "1.1.9",
+    "core_changed": true,
+    "core": "ttyd 1.7.7, v86 0.5.494, Linux 6.18.68 i686, BusyBox 1.37.0-r31",
+    "reference": "https://github.com/tsl0922/ttyd/releases/tag/1.7.7",
+    "notes": "浏览器离线 Linux 无需系统密码。主机登录和路由器只读查询沿用原有权限。",
+    "files": {
+      "plugins/Ttyd/data/busybox.static": "861096954daffbc5ddf1014378eaed564f3a6b734d068f1bc92bbb9eb7ffbed9",
+      "plugins/Ttyd/data/terminal": "5d218bf35f0a9a71a531c1c503ca67c4bc6d0279220cd19251fcab6b39f688f7",
+      "plugins/Ttyd/data/ttyd": "8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55",
+      "plugins/Ttyd/html/console.css": "d5f1513b6fcccd3576ef8534fb4427b0ae610d5c2805e14bde78b1fdbfc86f7c",
+      "plugins/Ttyd/html/console.js": "10c49183d34bd6a713c2d8e1f8a6313c39e8fbb6799dc329fa94c89d643f8fd8",
+      "plugins/Ttyd/html/guest.js": "212c61d44dcdebb3f740bc56b4f8bc7f28ad0a67ec4150c7a4cc1049f281f6aa",
+      "plugins/Ttyd/html/ssh.js": "50c3d32234b99529f46076581069cd52bf5e6f8b5a77156790012ab34c3e8c9b",
+      "plugins/Ttyd/html/vendor/addon-fit.js": "ba3ea256ce0620a0992a197d6c9baea64823fc93d8da07a9e366ca9943c18527",
+      "plugins/Ttyd/html/vendor/nacl-fast.min.js": "3ec535c004aeeb225785d8e93fb33bf99f52e399bd7dfc01969b5629baea5131",
+      "plugins/Ttyd/html/vendor/xterm.css": "854a7c0fb70e8b1a083c16797ab827299fb18744f5ad34f227b48337e33293c6",
+      "plugins/Ttyd/html/vendor/xterm.js": "14903579ff54664cd72f8e8699e6961a6272c21863ec1c3b118cdc8af5d4a972",
+      "plugins/Ttyd/html/vm/COPYING.LESSER": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "plugins/Ttyd/html/vm/LICENSE.v86": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+      "plugins/Ttyd/html/vm/guest-worker.js": "8b884cdee3bae0fdbaaceaba4efcda50c884f51516ad887dbd2fe3af27620b39",
+      "plugins/Ttyd/html/vm/init.bin": "02e527bb8e7a063c68fc82d46ecbb34fcd1eb6501d97bd5d34b8a1dbbd82e4a6",
+      "plugins/Ttyd/html/vm/kernel.bin": "336f7e84d83c053544c0e63fb86c15786afeadc0dc30087845549143ec8e30b0",
+      "plugins/Ttyd/html/vm/libv86.js": "512855811e6888bc85dbd3d7a3b0b54f28232d9eb0ec7252bd9f01cc60691d04",
+      "plugins/Ttyd/html/vm/seabios.bin": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98",
+      "plugins/Ttyd/html/vm/v86.wasm": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+      "plugins/Ttyd/html/vm/vgabios.bin": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880",
+      "plugins/Ttyd/install.sh": "a854e0633856655a852db29e232d0abf4cbafb7b6d231ed0993976e82f8e54b4",
+      "plugins/Ttyd/script/Ttyd.sh": "7bb1dfea7519db1a54dfe66f97b18b9511291b753fc93c2e3f55714747e194a8",
+      "plugins/Ttyd/script/login.sh": "85c53d65c110300d0f4c06588a755c51f6811c270dfcfd2044ee07c8d4616802",
+      "plugins/Ttyd/uninstall.sh": "79e79b4ad812857798b6f7e0ad70ccde56ff517e69a6d9e8fbc1b7dd560fbd10"
+    }
+  },
+  "gecoos": {
+    "package": "2.0.2",
+    "previous_package": "2.0.1",
+    "core_changed": false,
+    "core": "集客 AC V2.2 · 202509121818",
+    "reference": "",
+    "notes": "未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。",
+    "files": {
+      "plugins/gecoos/bins/ac_linux_amd64_V2.2_202509121818": "02a446d3c138708792f29500480980c4041a3a4c9f9d232c80b6ff63bc02a61d",
+      "plugins/gecoos/bins/ac_linux_arm64_V2.2_202509121818": "d1234fc6460d6776fd435175c21eff69f862dec8dfa6234e36b04bcec2f770bc",
+      "plugins/gecoos/bins/ac_linux_mipsle_V2.2_202509121818": "5441d7498d595c23a5e5d46377d387b89124e10765d73a948d07054e76a84cff"
+    }
+  },
+  "linkease": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": true,
+    "core": "LinuxStorage 1.7.5",
+    "reference": "https://fw.koolcenter.com/binary/LinkEase/LinuxStorage/",
+    "notes": "修正程序与数据目录。图像和媒体辅助程序与原版相同。未绑定账号。",
+    "files": {
+      "plugins/linkease/bin/heif-converter": "a1644fc2c83434df9f349a929abc6f35236b97cb6eada1d57166ffecf08c7218",
+      "plugins/linkease/bin/linkease": "09af1a0f70a655884d0ebd59d468776c065e1b2eeb06a8920660aef315e9e4e7",
+      "plugins/linkease/bin/linkease-media": "b6374d692deb8d24eed5f12d7ddf0666fbdacdf7d5a6231d6ec260f91c5a172e"
+    }
+  },
+  "msd_lite": {
+    "package": "2.0.1",
+    "previous_package": "2.0.0",
+    "core_changed": false,
+    "core": "msd_lite 1.11.0",
+    "reference": "https://github.com/rozhuk-im/msd_lite",
+    "notes": "核对现有程序版本，修复手机端输入框及开关挤压。未测 IPTV 流量。",
+    "files": {
+      "plugins/mds/bin/msd_lite": "c069108b8792cbb626d84930d20516deba5cb485a6f3434535eb4aacb036d585"
+    }
+  },
+  "pppoe_scan": {
+    "package": "1.0.1",
+    "previous_package": "1.0.0",
+    "core_changed": false,
+    "core": "pppd 2.5.3-dev",
+    "reference": "https://github.com/ppp-project/ppp/releases/tag/v2.5.5",
+    "notes": "上游 PPP 发行线为 2.5.5，保留原仓库的路由器适配程序。未执行网络探测。",
+    "files": {
+      "plugins/pppoe-scan/bin/pppoe-discovery": "0ec5aa6b7116bdc004486f476c1672015d3e849fa6439cf92b911cbf024178c1",
+      "plugins/pppoe-scan/logo.png": "d6e0cbcaf35829d4bb9b4fa07c1f408f331a65a91a10a4f3adf51c981df12117"
+    }
+  },
+  "socat": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": false,
+    "core": "固件自带 1.7.3.4",
+    "reference": "",
+    "notes": "插件仅提供配置入口，调用系统程序。未替换固件文件。",
+    "files": {}
+  },
+  "socks5": {
+    "package": "4.2.2",
+    "previous_package": "4.2.1",
+    "core_changed": true,
+    "core": "mihomo v1.19.35",
+    "reference": "https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35",
+    "notes": "沿用爱快配置格式，手机端规则和节点改为卡片，取消系统账号改写。",
+    "files": {
+      "plugins/socks5/bin/Country.mmdb": "5e709ba0e5f4c1212f9b482e5497699e3092653c89cb20079d6576036c02da46",
+      "plugins/socks5/bin/cn_ip.txt": "ea4a412f88ad0c219c9f9f5c97193bf0bb8fbd317f0337ed423d79b35a53edd7",
+      "plugins/socks5/bin/menu.sh": "1463981ba3e9101ea0f7cb263160af83d02b417c26d15d55414ee04dc5c962fe",
+      "plugins/socks5/bin/start.sh": "e565d61f4b67503d3fe82bb486200dbb24ec862c775b92f89fc345f77ca29075",
+      "plugins/socks5/bin/ui/assets/NotoColorEmoji-flagsonly-CWWDk9km.ttf": "bccb829e97ca446771231993cf5bff3449974851201c497be6d6d52e906aae7b",
+      "plugins/socks5/bin/ui/assets/TwemojiMozilla-flags-B12sb_Bp.woff2": "c030920068cc493d59cc8c21ff29000b7a3676c40414cba7e7a5780d02f41cbf",
+      "plugins/socks5/bin/ui/assets/index-DL9d-iRy.js": "be431983664ff1fbf314e75abc7d731d3f263753844221d48764ac71e9218e39",
+      "plugins/socks5/bin/ui/assets/index-DfY2GB4p.css": "2652e405682c91974fb49ee9fa60d993cad91ea09f20f097b03dd80d545ca7f6",
+      "plugins/socks5/bin/webget.sh": "c6bfac6b6a3f5c7d7ed5379c9056ee4d786a5ad34f7a478553e2facc7acc8669",
+      "plugins/socks5/bins/CrashCore-arm64.tar.gz": "d35f7f0c6439a73bcdd7416b17634f5035e5bbebb7391eba076379c7d4327a6b",
+      "plugins/socks5/bins/CrashCore-mipsle.tar.gz": "c4e34c9c2f5a7c145c806b86e5172f0a9b21acdd7a99dee331111462d075e77d",
+      "plugins/socks5/bins/CrashCore-x86_64.tar.gz": "b23c703a0f7006cad8e606ef1dc37015883949732426581b83c15256208ce639",
+      "plugins/socks5/html/js/main.js": "a66eb66b72588ba30b79d5ec1c40c9a3f655b0e3f54ee2e3284222aa8ab51c4e"
+    }
+  },
+  "extapi": {
+    "package": "1.0.2",
+    "previous_package": "1.0.1",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "依赖 SOCKS5。仅通过已登录的原生插件接口管理。不再改写 Web 管理登录流程，旧外部接口不兼容。",
+    "files": {}
+  },
+  "syslog": {
+    "package": "1.0.2",
+    "previous_package": "1.0.1",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "沿用设备日志转发机制，不覆盖系统脚本。用于原生软件源安装与卸载测试。",
+    "files": {}
+  },
+  "uu": {
+    "package": "2.0.1",
+    "previous_package": "2.0.0",
+    "core_changed": false,
+    "core": "运行时由厂商下发",
+    "reference": "",
+    "notes": "通过 HTTPS 读取分发清单。未下载或运行账号关联组件。",
+    "files": {}
+  },
+  "vidblock": {
+    "package": "2.0.1",
+    "previous_package": "2.0.0",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "沿用原插件脚本。未做真实流量测试。",
+    "files": {}
+  },
+  "vlmcsd": {
+    "package": "1.1.10",
+    "previous_package": "1.1.9",
+    "core_changed": false,
+    "core": "原仓库程序，版本未确认",
+    "reference": "",
+    "notes": "仅做插件生命周期和页面检查，未进行激活或功能验证。",
+    "files": {
+      "plugins/vlmcsd/bin/vlmcsd": "23ea315ffebc491e95d25a2bfee5feceb5e18f60e0ddfd4bb0ec15a323e3d666"
+    }
+  },
+  "vremote": {
+    "package": "1.2.6",
+    "previous_package": "1.2.5",
+    "core_changed": false,
+    "core": "script",
+    "reference": "",
+    "notes": "沿用原插件逻辑，新装默认不开启代理，未绑定手机账号。",
+    "files": {}
+  }
+}

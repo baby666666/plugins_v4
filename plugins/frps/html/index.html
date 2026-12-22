@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../../static/js/vue.js"></script>
+    <script src="../../static/js/plugin.js"></script>
+    <script src="../../static/js/element.js"></script>
+    <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+    <link rel="stylesheet" href="../../static/css/element.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>程序版本</span><div>{{ version }}</div></div>
+    <div class="ik-row"><span>服务端口</span><div>{{ server_port }}</div></div>
+    <div class="ik-row" v-if="configured && admin_port"><span>面板端口</span><div>{{ admin_port }} <a v-if="statusMessage==='已启动'" :href="LocalUrlmb + admin_port" target="_blank" rel="noopener noreferrer">访问面板</a></div></div>
+    <p v-if="!configured">首次启动前请先上传自己的配置文件。没有预置管理账户。</p>
+    <p v-else>上传新文件将覆盖原配置，下次启动时生效。</p>
+    <div class="ik-actions">
+      <button type="button" @click="frps_start" class="ik-primary" :disabled="!configured && statusMessage!=='已启动'">{{ statusclick }}</button>
+      <button type="button" @click="frps_status">刷新</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传配置</h2>
+    <div class="ik-native-upload"><input type="file" id="fileUpload" accept=".ini,.toml,.yaml,.yml,.json" aria-label="选择配置文件"><button type="button" @click="uploadFile" class="ik-primary">上传配置</button></div>
+    <p>请选择小于 512 KiB 的文件，并自行保存备份。<a href="https://gofrp.org/zh-cn/" target="_blank" rel="noopener noreferrer">frp 官方文档</a></p>
+  </section>
+</main>
+<script type="module">
+        var app = new Vue({
+            el:'#app',
+            data:{
+                statusMessage:'正在读取',statusclick:'启动',statusClass:'status-unknown',
+                server_port:'未获取',version:'未获取',configured:false,
+                LocalUrlmb:'http://'+window.location.hostname+':',admin_port:''
+            },
+            mounted(){this.frps_status()},
+            methods:{
+                frps_start(){
+                    if(!this.configured && this.statusMessage!=='已启动')return;
+                    AjaxPost('/Action/call',{func_name:'plugin_frps',action:'frps_start',param:{}},res=>{
+                        if(!res||res.Result%10000)alert('操作未成功，请检查配置文件。');
+                        setTimeout(()=>this.frps_status(),700);
+                    });
+                },
+                uploadFile() {
+                var fileInput = document.getElementById('fileUpload');
+                var file = fileInput.files[0];
+
+                if (!file) {
+                    alert('请先选择一个文件');
+                    return;
+                }
+
+                if (!file.size || file.size >= 524288) {alert('文件为空或超出大小限制。');return}
+                if (this.configured && !confirm('确认覆盖原有配置文件？')) return;
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/Action/upload', true);
+                xhr.onload = function () {
+                    if (xhr.status == 200) {
+
+                        app.frps_config();
+                    } else {
+                        alert('上传失败');
+                    }
+                };
+                xhr.send(formData);
+            },
+			frps_config() {
+                var payload = {
+                    func_name: 'plugin_frps',
+                    action: 'config',
+                    param: {}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        alert('配置已保存，下次启动时生效。');
+                    } else {
+                        alert('frps 配置失败');
+                    }
+					 this.frps_status();
+                });
+            },
+                frps_status() {
+                    var payload = {
+                        func_name: 'plugin_frps',
+                        action: 'show',
+                        param: {
+                            TYPE: 'status,config'
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 == 0 && response.Data) {
+                            const data = response.Data;
+
+                            if (data.status == 1) {
+                                this.statusMessage = "已启动";
+                                this.statusClass = "status-started";
+								this.statusclick = "停止";
+                            } else {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "启动";
+                            }
+							
+							  if (data.status == 2) {
+                                this.statusMessage = "安装中";
+                                this.statusClass = "status-started";
+                            }
+							
+							if (data.status == 3) {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "安装";
+                            }
+
+                            this.configured = Number(data.configured)===1;
+                            this.server_port = data.server_port || '未获取';
+                            this.version = data.version || '未获取';
+                            this.admin_port = /^[0-9]{1,5}$/.test(data.admin_port)?data.admin_port:'';
+                        } else {
+                            
+                            this.statusMessage = "状态未知";
+                            this.statusClass = "status-unknown";
+                        }
+                    });
+                },
+            }
+        });
+    </script>
+</body>
+</html>

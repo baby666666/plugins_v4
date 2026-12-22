@@ -1,0 +1,26 @@
+{
+    "name": "vnts",
+    "alias": "VNT服务端",
+    "manufacturer": "iKuai",
+    "version": "1.2.13",
+    "build": "202612162030",
+    "type": "external",
+    "description": "VNT是一个简便高效的异地组网、内网穿透工具。<br>详情访问：<a>https://rustvnt.com/</a>",
+    "arch": [
+        "arm64",
+        "mipsle",
+        "x86_64"
+    ],
+    "bin": {
+        "arm64": {
+            "bins/vnts-arm64.tar.gz": "bin/vnts.tar.gz"
+        },
+        "mipsle": {
+            "bins/vnts-mipsle.tar.gz": "bin/vnts.tar.gz"
+        },
+        "x86_64": {
+            "bins/vnts-x86_64.tar.gz": "bin/vnts.tar.gz"
+        }
+    },
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。保留 1.x 兼容分支的 VNTS 1.2.12，移除预设管理口令。首次保存需要自行设置账号和密码，修改时密码留空保留原密码。"
+}

@@ -1,0 +1,680 @@
+{
+  "firmware": "4.0.318",
+  "architecture": "x86_64",
+  "environment": "Isolated QEMU with the menu revision, normal administrator sessions. No production router access.",
+  "ipks": {
+    "docker": "bf53448429efa07dea90953477a82fe5583b829733c0a86dce6230666d6e4185",
+    "dockerentry": "0e870aeecf288281437d27f013812d3378db71ee3286cd36a2224689ee2b00c4"
+  },
+  "scope": [
+    "Local Docker plugin and Docker installation assistant, standard management APIs only. No cloud account login, registration or token changes.",
+    "App Market was tested via its local install prompt, upload dialog and verified navigation. The test catalog had no external apps. No third-party application was downloaded or installed.",
+    "10001 used the local IPK picker. 10002 loaded the byte-identical release IPK using a temporary HTTPS file server on loopback. Firmware APIs were not simulated.",
+    "The native conflict and stopped-version upgrade checks ran on the preceding candidate. Its only engine package difference was the shutdown wait in docker_server.sh. Per-target results include that candidate digest. The full lifecycle and market tests used the final packages.",
+    "Static browser tests use simulated states and downloads. The native plugin market used an isolated copy of the catalog. ARM64 packages have static validation only."
+  ],
+  "offline_checks": {
+    "shutdown_simulations": 24,
+    "helper_browser_cases": 47,
+    "helper_test": "tests/dockerentry.cjs",
+    "docker_page_cases": 8,
+    "network_checks": {
+      "owned_empty": "would_release_owned_by_id",
+      "member": "preserved",
+      "member_hidden": "preserved",
+      "unreadable_members": "preserved",
+      "active_or_stopped_container": "preserved",
+      "unknown_container_state": "preserved",
+      "network_in_use": "preserved",
+      "unknown_network_state": "preserved",
+      "different_network_id": "preserved",
+      "different_label": "preserved",
+      "different_pid": "preserved",
+      "pid_reused": "preserved",
+      "different_bridge": "preserved",
+      "missing_bridge": "preserved",
+      "missing_ifindex": "preserved",
+      "different_gateway": "preserved",
+      "missing_marker": "preserved",
+      "linked_marker": "preserved",
+      "managed_existing": "preserved",
+      "unmanaged_existing": "preserved",
+      "orphan_bridge": "preserved",
+      "network_inspect_error": "preserved",
+      "malformed_result": "preserved"
+    }
+  },
+  "targets": {
+    "10001": {
+      "native_file_upload_dialog": true,
+      "entry": {
+        "marketLink": true,
+        "dialogRoute": true,
+        "marketRoute": true,
+        "dockerRoute": true,
+        "back": true,
+        "visibleControls": {
+          "320": {
+            "width": 320,
+            "overflow": 0,
+            "clipped": 0
+          },
+          "390": {
+            "width": 390,
+            "overflow": 0,
+            "clipped": 0
+          },
+          "844": {
+            "width": 844,
+            "overflow": 0,
+            "clipped": 0
+          },
+          "1280": {
+            "width": 1280,
+            "overflow": 0,
+            "clipped": 0
+          }
+        },
+        "downloads": 0,
+        "uploaded": true,
+        "matchesSource": true,
+        "openedDocker": true
+      },
+      "stopped": {
+        "is_running": 0,
+        "is_installed": 1,
+        "cloud_state": "off",
+        "binding_state": "unknown",
+        "package_service": "stopped",
+        "engine_ready": 0,
+        "compose_ready": 1,
+        "storage_ready": 0,
+        "network_ready": 0,
+        "market_ready": 0
+      },
+      "active": {
+        "is_running": 1,
+        "is_installed": 1,
+        "cloud_state": "off",
+        "binding_state": "unknown",
+        "package_service": "stopped",
+        "engine_ready": 1,
+        "compose_ready": 1,
+        "storage_ready": 1,
+        "network_ready": 1,
+        "market_ready": 1
+      },
+      "container_checks": {
+        "sample_digest": "93a84824ce0fc74316a0f7544a21e1b332dbfd1fc6ad71194219a047bef7b4f5",
+        "stage": "running",
+        "single": {
+          "passed": true,
+          "exit": 0,
+          "version": "5.8.1"
+        },
+        "compose": {
+          "passed": true,
+          "exit": 0,
+          "version": "5.8.1"
+        },
+        "runtime": {
+          "passed": true,
+          "exit": 0,
+          "version": "7.70.0"
+        },
+        "engine": {
+          "passed": true,
+          "exit": 0
+        },
+        "containers": {
+          "passed": true,
+          "exit": 0
+        },
+        "images": {
+          "passed": true,
+          "exit": 0
+        },
+        "networks": {
+          "passed": true,
+          "exit": 0
+        },
+        "import": {
+          "passed": true,
+          "exit": 0
+        },
+        "run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": false
+        },
+        "config": {
+          "passed": true,
+          "exit": 0
+        },
+        "compose_run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": true
+        },
+        "remove": {
+          "passed": true,
+          "exit": 0
+        },
+        "market_net": {
+          "passed": true,
+          "exit": 0
+        }
+      },
+      "return_checks": [
+        {
+          "phase": "installed",
+          "embedded": true,
+          "button": true,
+          "phone": {
+            "overflow": 0,
+            "clipped": 0
+          },
+          "warning": true,
+          "stayed": true
+        },
+        {
+          "phase": "active",
+          "embedded": true,
+          "button": true,
+          "phone": {
+            "overflow": 0,
+            "clipped": 0
+          },
+          "returned": true
+        },
+        {
+          "phase": "active",
+          "embedded": false,
+          "button": true,
+          "phone": {
+            "overflow": 0,
+            "clipped": 0
+          },
+          "returned": true
+        }
+      ],
+      "reuse": {
+        "active": {
+          "present": true,
+          "bridge": true,
+          "members": 0,
+          "address": true,
+          "stage": "running",
+          "initially_active": true,
+          "active": true,
+          "initial_socket": true,
+          "socket": true,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.122,
+          "transport_retries": 0,
+          "status": 1,
+          "engine_ready": 1,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 1,
+          "market_ready": 1
+        },
+        "stopped": {
+          "present": false,
+          "bridge": false,
+          "members": 0,
+          "address": false,
+          "stage": "stopped",
+          "initially_active": false,
+          "active": false,
+          "initial_socket": false,
+          "socket": false,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.13,
+          "transport_retries": 0,
+          "stop_request_seconds": 2.593,
+          "status": 0,
+          "engine_ready": 0,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 0,
+          "market_ready": 0
+        },
+        "reactivated": {
+          "present": true,
+          "bridge": true,
+          "members": 0,
+          "address": true,
+          "stage": "running",
+          "initially_active": true,
+          "active": true,
+          "initial_socket": true,
+          "socket": true,
+          "polls": 0,
+          "guest_wait_seconds": 0.02,
+          "probe_elapsed_seconds": 4.805,
+          "transport_retries": 3,
+          "status": 1,
+          "engine_ready": 1,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 1,
+          "market_ready": 1
+        },
+        "success": true,
+        "final": {
+          "present": false,
+          "bridge": false,
+          "members": 0,
+          "address": false,
+          "stage": "stopped",
+          "initially_active": false,
+          "active": false,
+          "initial_socket": false,
+          "socket": false,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.128,
+          "transport_retries": 0,
+          "stop_request_seconds": 2.592,
+          "status": 0,
+          "engine_ready": 0,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 0,
+          "market_ready": 0
+        }
+      },
+      "switch": {
+        "active": {
+          "present": true,
+          "bridge": true,
+          "members": 0,
+          "address": true,
+          "stage": "running",
+          "initially_active": true,
+          "active": true,
+          "initial_socket": true,
+          "socket": true,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.124,
+          "transport_retries": 0,
+          "status": 1,
+          "engine_ready": 1,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 1,
+          "market_ready": 1
+        },
+        "final": {
+          "present": false,
+          "bridge": false,
+          "members": 0,
+          "address": false,
+          "stage": "stopped",
+          "initially_active": false,
+          "active": false,
+          "initial_socket": false,
+          "socket": false,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.13,
+          "transport_retries": 0,
+          "stop_request_seconds": 2.685,
+          "status": 0,
+          "engine_ready": 0,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 0,
+          "market_ready": 0
+        },
+        "success": true
+      },
+      "network_conflict": {
+        "is_running": 1,
+        "is_installed": 1,
+        "cloud_state": "off",
+        "binding_state": "unknown",
+        "package_service": "stopped",
+        "engine_ready": 1,
+        "compose_ready": 1,
+        "storage_ready": 1,
+        "network_ready": 0,
+        "market_ready": 0
+      },
+      "conflict_candidate_sha256": "65685f482a9e3928428735277da832de707bef6147dae9294effa4829e3cbd71",
+      "existing_bridge_preserved": true,
+      "original_ui_restored": true,
+      "native_modules_unmodified": true,
+      "passed": true
+    },
+    "10002": {
+      "native_file_upload_dialog": true,
+      "entry": {
+        "marketLink": true,
+        "dialogRoute": true,
+        "marketRoute": true,
+        "dockerRoute": true,
+        "back": true,
+        "visibleControls": {
+          "320": {
+            "width": 320,
+            "overflow": 0,
+            "clipped": 0
+          },
+          "390": {
+            "width": 390,
+            "overflow": 0,
+            "clipped": 0
+          },
+          "844": {
+            "width": 844,
+            "overflow": 0,
+            "clipped": 0
+          },
+          "1280": {
+            "width": 1280,
+            "overflow": 0,
+            "clipped": 0
+          }
+        },
+        "downloads": 1,
+        "uploaded": true,
+        "matchesSource": true,
+        "openedDocker": true
+      },
+      "stopped": {
+        "is_running": 0,
+        "is_installed": 1,
+        "cloud_state": "off",
+        "binding_state": "unknown",
+        "package_service": "stopped",
+        "engine_ready": 0,
+        "compose_ready": 1,
+        "storage_ready": 0,
+        "network_ready": 0,
+        "market_ready": 0
+      },
+      "active": {
+        "is_running": 1,
+        "is_installed": 1,
+        "cloud_state": "off",
+        "binding_state": "unknown",
+        "package_service": "stopped",
+        "engine_ready": 1,
+        "compose_ready": 1,
+        "storage_ready": 1,
+        "network_ready": 1,
+        "market_ready": 1
+      },
+      "container_checks": {
+        "sample_digest": "93a84824ce0fc74316a0f7544a21e1b332dbfd1fc6ad71194219a047bef7b4f5",
+        "stage": "running",
+        "single": {
+          "passed": true,
+          "exit": 0,
+          "version": "5.8.1"
+        },
+        "compose": {
+          "passed": true,
+          "exit": 0,
+          "version": "5.8.1"
+        },
+        "runtime": {
+          "passed": true,
+          "exit": 0,
+          "version": "7.70.0"
+        },
+        "engine": {
+          "passed": true,
+          "exit": 0
+        },
+        "containers": {
+          "passed": true,
+          "exit": 0
+        },
+        "images": {
+          "passed": true,
+          "exit": 0
+        },
+        "networks": {
+          "passed": true,
+          "exit": 0
+        },
+        "import": {
+          "passed": true,
+          "exit": 0
+        },
+        "run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": false
+        },
+        "config": {
+          "passed": true,
+          "exit": 0
+        },
+        "compose_run": {
+          "passed": true,
+          "exit": 0,
+          "fixed_output": true,
+          "stdout_digest": "2423ea46602bded151143152e0b60a33c1c6afce8d509329e45e16cff145a016",
+          "had_warnings": true
+        },
+        "remove": {
+          "passed": true,
+          "exit": 0
+        },
+        "market_net": {
+          "passed": true,
+          "exit": 0
+        }
+      },
+      "return_checks": [
+        {
+          "phase": "installed",
+          "embedded": true,
+          "button": true,
+          "phone": {
+            "overflow": 0,
+            "clipped": 0
+          },
+          "warning": true,
+          "stayed": true
+        },
+        {
+          "phase": "active",
+          "embedded": true,
+          "button": true,
+          "phone": {
+            "overflow": 0,
+            "clipped": 0
+          },
+          "returned": true
+        },
+        {
+          "phase": "active",
+          "embedded": false,
+          "button": true,
+          "phone": {
+            "overflow": 0,
+            "clipped": 0
+          },
+          "returned": true
+        }
+      ],
+      "reuse": {
+        "active": {
+          "present": true,
+          "bridge": true,
+          "members": 0,
+          "address": true,
+          "stage": "running",
+          "initially_active": true,
+          "active": true,
+          "initial_socket": true,
+          "socket": true,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.128,
+          "transport_retries": 0,
+          "status": 1,
+          "engine_ready": 1,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 1,
+          "market_ready": 1
+        },
+        "stopped": {
+          "present": false,
+          "bridge": false,
+          "members": 0,
+          "address": false,
+          "stage": "stopped",
+          "initially_active": false,
+          "active": false,
+          "initial_socket": false,
+          "socket": false,
+          "polls": 0,
+          "guest_wait_seconds": 0.04,
+          "probe_elapsed_seconds": 0.15,
+          "transport_retries": 0,
+          "stop_request_seconds": 2.584,
+          "status": 0,
+          "engine_ready": 0,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 0,
+          "market_ready": 0
+        },
+        "reactivated": {
+          "present": true,
+          "bridge": true,
+          "members": 0,
+          "address": true,
+          "stage": "running",
+          "initially_active": true,
+          "active": true,
+          "initial_socket": true,
+          "socket": true,
+          "polls": 0,
+          "guest_wait_seconds": 0.02,
+          "probe_elapsed_seconds": 4.836,
+          "transport_retries": 3,
+          "status": 1,
+          "engine_ready": 1,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 1,
+          "market_ready": 1
+        },
+        "success": true,
+        "final": {
+          "present": false,
+          "bridge": false,
+          "members": 0,
+          "address": false,
+          "stage": "stopped",
+          "initially_active": false,
+          "active": false,
+          "initial_socket": false,
+          "socket": false,
+          "polls": 0,
+          "guest_wait_seconds": 0.03,
+          "probe_elapsed_seconds": 0.141,
+          "transport_retries": 0,
+          "stop_request_seconds": 2.827,
+          "status": 0,
+          "engine_ready": 0,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 0,
+          "market_ready": 0
+        }
+      },
+      "switch": {
+        "active": {
+          "present": true,
+          "bridge": true,
+          "members": 0,
+          "address": true,
+          "stage": "running",
+          "initially_active": true,
+          "active": true,
+          "initial_socket": true,
+          "socket": true,
+          "polls": 0,
+          "guest_wait_seconds": 0.02,
+          "probe_elapsed_seconds": 0.121,
+          "transport_retries": 0,
+          "status": 1,
+          "engine_ready": 1,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 1,
+          "market_ready": 1
+        },
+        "final": {
+          "present": false,
+          "bridge": false,
+          "members": 0,
+          "address": false,
+          "stage": "stopped",
+          "initially_active": false,
+          "active": false,
+          "initial_socket": false,
+          "socket": false,
+          "polls": 0,
+          "guest_wait_seconds": 0.04,
+          "probe_elapsed_seconds": 0.135,
+          "transport_retries": 0,
+          "stop_request_seconds": 2.563,
+          "status": 0,
+          "engine_ready": 0,
+          "compose_ready": 1,
+          "storage_ready": 1,
+          "network_ready": 0,
+          "market_ready": 0
+        },
+        "success": true
+      },
+      "network_conflict": {
+        "is_running": 1,
+        "is_installed": 1,
+        "cloud_state": "off",
+        "binding_state": "unknown",
+        "package_service": "stopped",
+        "engine_ready": 1,
+        "compose_ready": 1,
+        "storage_ready": 1,
+        "network_ready": 0,
+        "market_ready": 0
+      },
+      "conflict_candidate_sha256": "65685f482a9e3928428735277da832de707bef6147dae9294effa4829e3cbd71",
+      "existing_bridge_preserved": true,
+      "original_ui_restored": true,
+      "native_modules_unmodified": true,
+      "passed": true,
+      "manual_ipk_upgrade": {
+        "source": "1.1.23",
+        "target": "1.1.24",
+        "before_sha256": "b633bb7c59ad779d2504eca97f3b0e04a2910fe38b494fd0d52ab0e7c18a0a1b",
+        "after_sha256": "65685f482a9e3928428735277da832de707bef6147dae9294effa4829e3cbd71",
+        "beforeStopped": true,
+        "afterStopped": true,
+        "passed": true
+      }
+    }
+  },
+  "latest_docker_install_report": "docker-install-4.0.318.json",
+  "docker_scope": "Docker 1.1.24 and helper 1.0.0 are historical measurements. Current Docker 1.1.25 and installer 1.0.1 are verified in the linked report."
+}

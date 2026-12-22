@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../static/css/plugin.css">
+<script src="../../static/js/plugin.js"></script>
+<title>扩展 API</title></head><body class="ik-tools">
+<main class="ik-page">
+<section class="ik-card"><div class="ik-heading"><h2>服务状态</h2><span class="ik-state" id="state" role="status">正在读取配置…</span><button class="ik-primary" id="toggle" disabled>启用</button></div>
+<p>请先安装 SK5 分流。此版本通过路由器的原生管理接口处理请求，沿用系统身份验证与权限检查。旧版独立令牌入口不再使用。</p>
+</section>
+<section class="ik-card"><h2 class="ik-info-title">插件操作</h2>
+<p>功能名为 <code>plugin_extapi</code>，支持以下操作。</p>
+<ul><li>读取状态 <code>show</code>，参数 <code>TYPE=data</code></li>
+<li>管理节点 <code>addSK5Node</code> 和 <code>delSK5Node</code></li>
+<li>管理规则 <code>addSK5Rule</code> 和 <code>delSK5Rule</code></li></ul>
+</section>
+</main>
+<script>
+const button=document.getElementById("toggle"),message=document.getElementById("state");
+let enabled=false;
+function fail(){message.textContent='读取或保存失败，请刷新重试。';button.disabled=true;}
+function call(action,param){
+ button.disabled=true;
+ AjaxPost('/Action/call',{func_name:'plugin_extapi',action,param},r=>{
+  if(!r||r.Result%10000!==0)return fail();
+  if(action!=='show')return refresh();
+  enabled=Number((r.Data||{}).extapi)===1;
+  button.textContent=enabled?'停用':'启用';
+  button.disabled=false;message.textContent=enabled?'已启用':'已停用';
+ },fail)
+}
+function refresh(){call('show',{TYPE:'data'})}
+button.onclick=()=>call('set_extapi',{extapi:!enabled});refresh();
+</script></body></html>

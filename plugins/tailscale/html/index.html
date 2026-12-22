@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <script src="../../static/js/vue.js"></script>
+        <script src="../../static/js/plugin.js"></script>
+        <script src="../../static/js/element.js"></script>
+        <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+        <link rel="stylesheet" href="../../static/css/element.css">
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    </head>
+    <body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>连接状态</span><div>{{ BackendState }}</div></div>
+    <div class="ik-row"><span>设备名称</span><div>{{ Name }}</div></div>
+    <div class="ik-row"><span>IPv4 地址</span><div>{{ IPv4 }}</div></div>
+    <div class="ik-row"><span>IPv6 地址</span><div>{{ IPv6 }}</div></div>
+    <div class="ik-row"><span>绑定设备</span><div><a :href="AuthURL" target="_blank" rel="noopener noreferrer">访问链接</a></div></div>
+    <div class="ik-row"><span>绑定账号</span><div>{{ DisplayName }}</div></div>
+    <p class="ik-info">首次启动或解绑后，若连接状态为 NeedsLogin，请绑定设备。</p>
+    <div class="ik-actions">
+      <button type="button" @click="start" class="ik-primary">{{ statusclick }}</button>
+      <button type="button" @click="logout">解绑</button>
+      <button type="button" @click="stop" class="ik-danger">禁用</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <div class="ik-field"><label for="server">服务地址</label><input type="text" id="server" v-model="serverInput" :placeholder="server" required></div>
+    <div class="ik-field"><label for="vkey">组网令牌</label><input type="text" id="vkey" v-model="tokenInput" :placeholder="token" required></div>
+    <div class="ik-field"><label for="target">设备名称</label><input type="text" id="target" v-model="dev_nameInput" :placeholder="Name"></div>
+    <div class="ik-field"><label for="local_type">公开网段</label><input type="text" id="local_type" v-model="accept_routes" :placeholder="advertiseRoutes"></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+</main>
+</body>
+    <script type="module">
+        var app = new Vue({
+            el: '#app',
+            data: { 
+                result: "",
+                statusMessage: "未知",
+                statusClass: "status-unknown",
+				LocalUrl: "",
+				statusclick: "启动",
+				Name : "留空则使用设备的名称",
+				TailscaleIPs : "未获取",
+				BackendState : "未获取",
+				AuthURL : "https://login.tailscale.com/admin/machines",
+				DisplayName : "未获取",
+				IPv4 : "未获取",
+				IPv6 : "未获取",
+				advertiseRoutes : "未获取",
+				server : "私有服务器,不使用为空",
+				token : "自定义令牌,不使用为空",
+				serverInput: "",  
+                tokenInput: "",    
+                dev_nameInput: "",    
+                accept_routes: "",
+				
+                statusDetails: {}  // 初始化为对象，而不是 null
+            },
+            mounted() {
+                this.status();
+				this.setLocalUrl();
+            },
+            methods: {
+                start() {
+                    var payload = {
+                        func_name: 'plugin_tailscale',
+                        action: 'tailscale_start',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                    						if(this.statusMessage == "已启动") {
+						this.statusMessage = "已停止";
+						this.statusClass = "status-stopped"; // 设置状态类
+						 alert('停止成功');
+						 this.statusclick = "启动";
+						} else {
+                            this.statusMessage = "已启动";
+                            this.statusClass = "status-started"; // 设置状态类
+                            alert('启动成功');
+                            MessageTip("启动成功", "green");
+							this.statusclick = "停止";
+						  }
+						  this.status();
+                    });
+                },
+				submitConfig() {
+					var payload = {
+						func_name: 'plugin_tailscale',
+						action: 'update_config',
+						param: {
+							server: this.serverInput,
+							authkey: this.tokenInput,
+							dev_name: this.dev_nameInput,
+							accept_routes: this.accept_routes
+						}
+					};
+
+					AjaxPost('/Action/call', payload, (response) => {
+						if (response && response.Result % 10000 == 0) {
+							alert('配置已成功更新');
+							this.status(); // 重新获取状态，更新显示的 配置信息
+						} else {
+							alert('配置更新失败');
+						}
+						 this.status();
+					});
+				},
+                stop() {
+                    var payload = {
+                        func_name: 'plugin_tailscale',
+                        action: 'stop',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('停止成功');
+                            MessageTip("停止成功", "red");
+							this.statusclick = "启动";
+                        }
+						 this.status();
+                    });
+                },
+                status() {
+                    var payload = {
+                        func_name: 'plugin_tailscale',
+                        action: 'show',
+                        param: {
+                            TYPE: 'status'
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 == 0 && response.Data) {
+                            const data = response.Data;
+
+                            if (data.status == 1) {
+                                this.statusMessage = "已启动";
+                                this.statusClass = "status-started";
+								this.statusclick = "停止";
+                            } else {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "启动";
+                            }
+							
+							this.Name = data.Name ? data.Name : "未获取";
+							this.TailscaleIPs = data.TailscaleIPs ? data.TailscaleIPs : "未获取";
+							this.BackendState = data.BackendState ? data.BackendState : "未获取";
+							this.AuthURL = data.AuthURL ? data.AuthURL : "https://login.tailscale.com/admin/machines/";
+							this.DisplayName = data.DisplayName ? data.DisplayName : "未获取";
+							this.IPv4 = data.IPv4 ? data.IPv4 : "未获取";
+							this.IPv6 = data.IPv6 ? data.IPv6 : "未获取";
+							this.advertiseRoutes = data.advertiseRoutes ? data.advertiseRoutes : "未获取";
+							this.server = data.server ? data.server : "私有服务器,不使用为空";
+							this.token = data.token ? data.token : "自定义令牌,不使用为空";
+							this.Name = data.Name ? data.Name : "留空则使用设备的名称";
+						
+
+                            // 将 data 存储到 statusDetails 中
+                            this.statusDetails = data;
+                            console.log('状态信息:', this.statusDetails);
+
+                        } else {
+                            console.error('Status is undefined in the response', response);
+                            this.statusMessage = "状态未知";
+                            this.statusClass = "status-unknown";
+                        }
+                    });
+                },
+		 setLocalUrl() {
+                    var host = window.location.hostname;
+                    this.LocalUrl = `http://${host}/-cli.txt`;
+                },
+			uploadFile() {
+                var fileInput = document.getElementById('fileUpload');
+                var file = fileInput.files[0];
+
+                if (!file) {
+                    alert('请先选择一个文件');
+                    return;
+                }
+
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/Action/upload', true);
+                xhr.onload = function () {
+                    if (xhr.status == 200) {
+                        alert('文件上传成功');
+                        app.config();
+                    } else {
+                        alert('上传失败');
+                    }
+                };
+                xhr.send(formData);
+            },
+		 config() {
+                var payload = {
+                    func_name: 'plugin_tailscale',
+                    action: 'config',
+                    param: {}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        alert('配置成功');
+                    } else {
+                        alert('配置失败');
+                    }
+					 this.status();
+                });
+            },
+		 logout() {
+                var payload = {
+                    func_name: 'plugin_tailscale',
+                    action: 'logout',
+                    param: {}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        alert('解绑成功');
+                    } else {
+                        alert('解绑失败');
+                    }
+					 this.status();
+                });
+            }
+            }
+        });
+    </script>
+</html>

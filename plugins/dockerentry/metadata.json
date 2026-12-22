@@ -1,0 +1,14 @@
+{
+    "name": "dockerentry",
+    "alias": "Docker 安装助手",
+    "manufacturer": "plugins_v4",
+    "version": "1.0.2",
+    "type": "external",
+    "arch": [
+        "x86_64"
+    ],
+    "upgradetype": "upgrade",
+    "description": "为 4.0.318 的应用市场和 Docker 页面添加可卸载的插件入口，可校验和安装本地 Docker。无需爱快云账号。",
+    "releasenotes": "优化手机输入、控件对齐和窄屏显示。安装 Docker 前检查临时空间、插件存储和已有组件，区分下载、上传和安装失败。支持 1.1.23、1.1.24、1.1.25 升级和停用后修复。",
+    "build": "202612162030"
+}

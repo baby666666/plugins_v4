@@ -1,0 +1,88 @@
+name: Build and Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'ui/**'
+      - 'build.py'
+      - 'catalog.html'
+      - 'tests/**'
+      - '.github/compat/**'
+      - '.github/workflows/build-and-deploy.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'ui/**'
+      - 'build.py'
+      - 'catalog.html'
+      - 'tests/**'
+      - '.github/compat/**'
+      - '.github/workflows/build-and-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build plugins
+        run: python build.py plugins build
+
+      - name: Verify package contents against tested build
+        run: python tests/verify.py build --lock tests/verified-contents.json
+
+      # The previous installer pins its engine filename, size and digest.
+      # Retain those two URLs without listing obsolete versions in the feed.
+      - name: Preserve pinned downloads for assistant 1.0.1
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          # The legacy recipe shares the current x86_64 engine files.
+          mkdir -p previous-recipe/plugins/docker/bins
+          tar -xzf .github/compat/docker-202612161900.tar.gz -C previous-recipe
+          cp -R plugins/docker/bins/x86_64 previous-recipe/plugins/docker/bins/
+          python previous-recipe/build.py previous-recipe/plugins legacy --arch x86_64
+          echo "61fb0ce8266cb71dae03ca9760782254411eb1f75ec41c7616df670999a28841  legacy/ipk/plugin-docker-x86_64-v1.1.25-Build202612161900.ipk" | sha256sum -c -
+          echo "75a69941ce7cda5212a92849d058524011ed8dc7d2de9619fa9643edb5ca926b  legacy/ipk/plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk" | sha256sum -c -
+          cp legacy/ipk/plugin-docker-x86_64-v1.1.25-Build202612161900.ipk build/ipk/
+          cp legacy/ipk/plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk build/ipk/
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

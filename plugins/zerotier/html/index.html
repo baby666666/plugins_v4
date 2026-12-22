@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../../static/js/vue.js"></script>
+    <script src="../../static/js/plugin.js"></script>
+    <script src="../../static/js/element.js"></script>
+    <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+    <link rel="stylesheet" href="../../static/css/element.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>连接状态</span><div>{{ link_status }}</div></div>
+    <div class="ik-row"><span>连接类型</span><div>{{ link_type }}</div></div>
+    <div class="ik-row"><span>网络名称</span><div>{{ networks_name }}</div></div>
+    <div class="ik-row"><span>硬件地址</span><div>{{ dev_mac }}</div></div>
+    <div class="ik-row"><span>网络地址</span><div>{{ network_maks }}</div></div>
+    <div class="ik-row"><span>网络配置</span><div>{{ server }}</div></div>
+    <div class="ik-actions">
+      <button type="button" @click="zerotier_start" class="ik-primary">{{ statusclick }}</button>
+      <button type="button" @click="zerotier_disable" class="ik-danger">禁用</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <div class="ik-field"><label for="server">网络 ID</label><input type="text" id="server" v-model="serverInput" placeholder="网络ID" required></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2 class="ik-upload-title">上传配置</h2>
+    <div class="ik-upload">
+      <input type="text" id="fileName" aria-label="已选文件" placeholder="未选择文件" readonly>
+      <label class="ik-picker" for="fileUpload">选择文件<input type="file" id="fileUpload" onchange="document.getElementById('fileName').value = this.files[0].name;"></label>
+      <button type="button" @click="uploadFile" class="ik-primary">上传配置</button>
+    </div>
+    <p>自定义 Planet 请上传正确的文件。如需更正，可重新上传，或禁用后再启用以恢复。</p>
+  </section>
+</main>
+<script type="module">
+        var app = new Vue({
+            el: '#app',
+            data: { 
+                result: "",
+                statusMessage: "未知",
+                statusClass: "status-unknown",
+                server: "未配置", 
+				networks_name : "未获取",
+				dev_mac : "未获取",
+				link_status : "未获取",
+				link_type : "未获取",
+				network_dev : "未获取",
+				network_maks : "未获取",
+				statusclick: "启动",				
+                serverInput: ""  
+            },
+            mounted() {
+                this.zerotier_status();
+            },
+            methods: {
+                validateInput(input, regex) {
+                    return regex.test(input);
+                },
+				submitConfig() {
+					// 过滤正则表达式
+					const serverRegex = /^[a-zA-Z0-9\.]+(:[0-9]+)?$/;  // 允许字母、数字、点，且仅允许服务器中使用冒号
+					const vkeyAndLocalTypeRegex = /^[a-zA-Z0-9\.]+$/; // 仅允许字母、数字、点
+					const targetRegex = /^[a-zA-Z0-9\.\:\s]+$/; // 允许字母、数字、点、冒号和空格，仅目标允许空格
+
+					// 验证服务器
+					if (!this.validateInput(this.serverInput.trim(), serverRegex)) {
+						alert("请输入正确格试网络ID");
+						return;
+					}
+					if (this.serverInput.trim() == this.server) {
+						alert("网络ID相同");
+						return;
+					}
+
+					var payload = {
+						func_name: 'plugin_zerotier',
+						action: 'update_config',
+						param: {
+							server: this.serverInput.trim()
+						}
+					};
+
+					AjaxPost('/Action/call', payload, (response) => {
+						if (response && response.Result % 10000 == 0) {
+							alert('配置已成功更新');
+							this.zerotier_status(); // 重新获取状态，更新显示的zerotier 配置信息
+						} else {
+							alert('配置更新失败');
+						}
+					});
+				},
+               zerotier_start() {
+                    var payload = {
+                        func_name: 'plugin_zerotier',
+                        action: 'start',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+						if(this.statusMessage == "已启动") {
+						this.statusMessage = "已停止";
+						this.statusClass = "status-stopped"; // 设置状态类
+						 alert('zerotier停止成功');
+						 this.statusclick = "启动";
+						} else {
+                            this.statusMessage = "已启动";
+                            this.statusClass = "status-started"; // 设置状态类
+                            alert('zerotier启动成功');
+                            MessageTip("zerotier启动成功", "green");
+							this.statusclick = "停止";
+						  }
+						   
+                    });
+                },
+               zerotier_stop() {
+                    var payload = {
+                        func_name: 'plugin_zerotier',
+                        action: 'stop',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('zerotier停止成功');
+                            MessageTip("zerotier停止成功", "red");
+							 this.zerotier_status();
+                        }
+						 
+                    });
+                },
+               zerotier_disable() {
+                    var payload = {
+                        func_name: 'plugin_zerotier',
+                        action: 'disable',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('zerotier禁用成功');
+                            MessageTip("zerotier禁用成功", "red");
+							 this.zerotier_status();
+                        }
+						 
+                    });
+                },
+               zerotier_status() {
+                    var payload = {
+                        func_name: 'plugin_zerotier',
+                        action: 'show',
+                        param: {
+                            TYPE: 'status,config'
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 == 0 && response.Data) {
+                            const data = response.Data;
+
+                            if (data.status == 1) {
+                                this.statusMessage = "已启动";
+                                this.statusClass = "status-started";
+								this.statusclick = "停止";
+                            } else {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "启动";
+                            }
+
+
+                            this.server = data.server ? data.server : "未配置";
+							this.networks_name = data.networks_name ? data.networks_name : "未获取";
+							this.dev_mac = data.dev_mac ? data.dev_mac : "未获取";
+							this.link_status = data.link_status ? data.link_status : "未获取";
+							this.link_type = data.link_type ? data.link_type : "未获取";
+							this.network_dev = data.network_dev ? data.network_dev : "未获取";
+							this.network_maks = data.network_maks ? data.network_maks : "未获取";
+                            console.log('zerotier 状态信息:', data);
+
+                        } else {
+                            console.error('Status is undefined in the response', response);
+                            this.statusMessage = "状态未知";
+                            this.statusClass = "status-unknown";
+                        }
+                    });
+                },
+							uploadFile() {
+                var fileInput = document.getElementById('fileUpload');
+                var file = fileInput.files[0];
+
+                if (!file) {
+                    alert('请先选择一个文件');
+                    return;
+                }
+
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/Action/upload', true);
+                xhr.onload = function () {
+                    if (xhr.status == 200) {
+                        alert('文件上传成功');
+                        app.zer_config();
+                    } else {
+                        alert('上传失败');
+                    }
+                };
+                xhr.send(formData);
+            },
+		 zer_config() {
+                var payload = {
+                    func_name: 'plugin_zerotier',
+                    action: 'config',
+                    param: {}
+                };
+                AjaxPost('/Action/call', payload, (response) => {
+                    if (response.Result % 10000 == 0) {
+                        alert('配置成功');
+                    } else {
+                        alert('配置失败');
+                    }
+					 this.VNT_status();
+                });
+            }
+            }
+        });
+    </script>
+</body>
+</html>

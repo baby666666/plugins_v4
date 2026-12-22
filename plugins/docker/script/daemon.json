@@ -1,0 +1,8 @@
+{
+    "storage-driver": "overlay2",
+    "features": {
+        "containerd-snapshotter": false
+    },
+    "registry-mirrors": [],
+    "userland-proxy-path": "/tmp/ikpkg/docker-bin/docker-proxy"
+}

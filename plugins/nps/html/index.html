@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../static/js/vue.js"></script>
+<script src="../../static/js/plugin.js"></script>
+<link rel="stylesheet" href="../../static/css/plugin.css">
+<title>NPS 服务端</title>
+</head>
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+  <div class="ik-heading">
+    <h2>服务状态</h2><span role="status" class="ik-state" :class="{'status-started':running}">{{ status }}</span>
+    <a v-if="running && panel" :href="panel" target="_blank" rel="noopener noreferrer">打开面板</a>
+  </div>
+  <p>首次使用请先保存配置，再手动启动。停止服务会保留已有设置。</p>
+  <div class="ik-actions">
+    <button class="ik-primary" :disabled="busy || !ready || running" @click="act('nps_start')">启动</button>
+    <button :disabled="busy || !running" @click="act('stop')">停止</button>
+    <button :disabled="busy" @click="refresh(true)">刷新</button>
+  </div>
+  <div role="status" aria-live="polite">{{ message }}</div>
+</section>
+  <form class="ik-card" @submit.prevent="save">
+  <h2>基本配置</h2>
+  <label class="ik-field">服务端口<input v-model.trim="form.bridge_port" type="number" min="1" max="65535" required></label>
+  <label class="ik-field" v-if="!ready">管理地址<input v-model.trim="form.web_ip" placeholder="本机局域网 IPv4" required></label>
+  <label class="ik-field">网页端口<input v-model.trim="form.web_port" type="number" min="1" max="65535" required></label>
+  <label class="ik-field">管理账号<input v-model.trim="form.web_username" autocomplete="off" required></label>
+  <label class="ik-field">管理密码<input type="password" autocomplete="new-password" v-model="form.web_password" :required="!ready" :placeholder="ready ? '留空保留原密码' : '请设置管理密码'"></label>
+  <p>请为管理页面使用独立密码，限制管理访问来源。修改将在服务下次启动时生效。</p>
+  <div class="ik-actions"><button class="ik-primary" :disabled="busy">保存配置</button></div>
+</form>
+  <section class="ik-card">
+  <h2 class="ik-upload-title">导入配置</h2>
+  <p>选择自己的 nps.conf，文件需小于 512 KiB。导入将替换配置文件，建议先备份。</p>
+  <div class="ik-native-upload"><input type="file" ref="file" accept=".conf,.ini,.txt" aria-label="配置文件">
+  <button :disabled="busy" @click="upload" class="ik-primary">导入配置</button></div>
+</section>
+</main>
+<script>
+new Vue({
+  el:'#app',
+  data:{running:false,ready:false,busy:false,panel:'',status:'正在读取',message:'',
+    form:{web_ip:/^(?:10[.]|192[.]168[.]|172[.](?:1[6-9]|2\d|3[01])[.])/.test(location.hostname)?location.hostname:'',bridge_port:'',web_port:'',web_username:'',web_password:''}},
+  mounted(){this.refresh(true)},
+  methods:{
+    fail(){this.busy=false;this.message='操作失败，请检查配置后重试。'},
+    refresh(sync){
+      this.busy=true;
+      AjaxPost('/Action/call',{func_name:'plugin_nps',action:'show',param:{TYPE:'status'}},res=>{
+        if(!res||res.Result%10000||!res.Data)return this.fail();
+        const d=res.Data;
+        this.busy=false;
+        this.running=Number(d.status)===1;
+        this.ready=Number(d.configured)===1;
+        this.status=this.running?'运行中':this.ready?'已停止':'尚未配置';
+        this.panel=Number(d.npsweb)>0?'http://'+location.hostname+':'+Number(d.npsweb):'';
+        if(sync){
+          for(const k of ['bridge_port','web_port','web_username'])this.form[k]=d[k]||'';
+          this.form.web_password='';
+        }
+      });
+    },
+    act(action,param={}){
+      this.busy=true;
+      this.message='';
+      AjaxPost('/Action/call',{func_name:'plugin_nps',action,param},res=>{
+        if(!res||res.Result%10000)return this.fail();
+        const saved=action==='config'||action==='update_config';
+        this.message=saved?'配置已保存。':'';
+        setTimeout(()=>this.refresh(saved),saved?0:700);
+      });
+    },
+    save(){
+      if(Number(this.form.web_port)===Number(this.form.bridge_port)){
+        this.message='网页与服务端口不能相同。';return;
+      }
+      this.act('update_config',Object.assign({},this.form));
+    },
+    upload(){
+      const file=this.$refs.file.files[0];
+      if(!file||!file.size||file.size>=524288){this.message='请选择小于 512 KiB 的配置文件。';return;}
+      if(!confirm('确认导入并替换 NPS 配置文件？'))return;
+      this.busy=true;
+      const form=new FormData();
+      form.append('file',file);
+      const xhr=new XMLHttpRequest();
+      xhr.open('POST','/Action/upload',true);
+      xhr.timeout=30000;
+      xhr.onerror=xhr.ontimeout=()=>this.fail();
+      xhr.onload=()=>{if(xhr.status!==200)return this.fail();this.act('config')};
+      xhr.send(form);
+    }
+  }
+});
+</script>
+</body>
+</html>

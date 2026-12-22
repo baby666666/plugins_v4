@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="../../static/js/vue.js"></script>
+    <script src="../../static/js/plugin.js"></script>
+    <script src="../../static/js/element.js"></script>
+    <link rel="stylesheet" href="../../static/css/plugin.css" type="text/css">
+    <link rel="stylesheet" href="../../static/css/element.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+</head>
+<body class="ik-tools">
+<main id="app" class="ik-page">
+  <section class="ik-card">
+    <div class="ik-heading"><h2>服务状态</h2><span role="status" class="ik-state" :class="statusClass">{{ statusMessage }}</span></div>
+    <div class="ik-row"><span>服务器地址</span><div>{{ server }}</div></div>
+    <div class="ik-row"><span>密钥</span><div>{{ vkey }}</div></div>
+    <div class="ik-row"><span>密码</span><div>{{ password }}</div></div>
+    <div class="ik-row"><span>目标</span><div>{{ target }}</div></div>
+    <div class="ik-row"><span>本地类型</span><div>{{ local_type }}</div></div>
+    <div class="ik-actions">
+      <button type="button" @click="npc_start" class="ik-primary">{{ statusclick }}</button>
+      <button type="button" @click="npc_disable" class="ik-danger">禁用</button>
+    </div>
+  </section>
+  <section class="ik-card">
+    <h2>基本配置</h2>
+    <p>服务器和密钥为必填项，密码、目标和本地类型可选填。</p>
+    <div class="ik-field"><label for="server">服务器</label><input type="text" id="server" v-model="serverInput" placeholder="输入服务器地址" required></div>
+    <div class="ik-field"><label for="vkey">密钥</label><input type="text" id="vkey" v-model="vkeyInput" placeholder="输入密钥" required></div>
+    <div class="ik-field"><label for="password">密码</label><input type="text" id="password" v-model="passwordInput" placeholder="输入密码"></div>
+    <div class="ik-field"><label for="target">目标</label><input type="text" id="target" v-model="targetInput" placeholder="输入目标"></div>
+    <div class="ik-field"><label for="local_type">本地类型</label><input type="text" id="local_type" v-model="localTypeInput" placeholder="输入本地类型"></div>
+    <div class="ik-actions">
+      <button type="button" @click="submitConfig" class="ik-primary">提交</button>
+    </div>
+  </section>
+</main>
+<script type="module">
+        var app = new Vue({
+            el: '#app',
+            data: { 
+                result: "",
+                statusMessage: "未知",
+                statusClass: "status-unknown",
+                server: "未配置",  
+                vkey: "未配置",    
+                password: "未配置",  
+                target: "未配置",    
+                local_type: "未配置", 
+				statusclick: "启动",
+                serverInput: "",  
+                vkeyInput: "",   
+                passwordInput: "",  
+                targetInput: "",    
+                localTypeInput: ""  
+            },
+            mounted() {
+                this.npc_status();
+            },
+            methods: {
+                validateInput(input, regex) {
+                    return regex.test(input);
+                },
+				submitConfig() {
+					// 过滤正则表达式
+					const serverRegex = /^[a-zA-Z0-9\.]+(:[0-9]+)?$/;  // 允许字母、数字、点，且仅允许服务器中使用冒号
+					const vkeyAndLocalTypeRegex = /^[a-zA-Z0-9\.]+$/; // 仅允许字母、数字、点
+					const targetRegex = /^[a-zA-Z0-9\.\:\s]+$/; // 允许字母、数字、点、冒号和空格，仅目标允许空格
+
+					// 验证服务器
+					if (!this.validateInput(this.serverInput.trim(), serverRegex)) {
+						alert("服务器只能包含字母、数字、点和冒号，且冒号仅用于服务器地址中的端口");
+						return;
+					}
+
+					// 验证密钥和本地类型
+					if (!this.validateInput(this.vkeyInput.trim(), vkeyAndLocalTypeRegex)) {
+						alert("密钥只能包含字母、数字和点");
+						return;
+					}
+					if (this.localTypeInput && !this.validateInput(this.localTypeInput.trim(), vkeyAndLocalTypeRegex)) {
+						alert("本地类型只能包含字母、数字和点");
+						return;
+					}
+
+					// 验证 target 字段
+					if (this.targetInput && !this.validateInput(this.targetInput.trim(), targetRegex)) {
+						alert("目标只能包含字母、数字、点、冒号和空格");
+						return;
+					}
+
+					// 自定义编码逻辑，只编码空格为 %20，冒号保持原样
+					let encodedTarget = this.targetInput.trim().replace(/ /g, '%20');
+
+
+
+					var payload = {
+						func_name: 'plugin_npc',
+						action: 'update_config',
+						param: {
+							server: this.serverInput.trim(),
+							vkey: this.vkeyInput.trim(),
+							password: this.passwordInput.trim(),
+							target: encodedTarget, // 使用自定义编码后的 target
+							local_type: this.localTypeInput.trim()
+						}
+					};
+
+					AjaxPost('/Action/call', payload, (response) => {
+						if (response && response.Result % 10000 == 0) {
+							alert('配置已成功更新');
+							this.npc_status(); // 重新获取状态，更新显示的 NPC 配置信息
+						} else {
+							alert('配置更新失败');
+						}
+					});
+				},
+                npc_start() {
+                    var payload = {
+                        func_name: 'plugin_npc',
+                        action: 'start',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                    	if(this.statusMessage == "已启动") {
+						this.statusMessage = "已停止";
+						this.statusClass = "status-stopped"; // 设置状态类
+						 alert('NPC停止成功');
+						 this.statusclick = "启动";
+						} else {
+                            this.statusMessage = "已启动";
+                            this.statusClass = "status-started"; // 设置状态类
+                            alert('NPC启动成功');
+                            MessageTip("NPC启动成功", "green");
+							this.statusclick = "停止";
+						  }
+                    });
+                },
+                npc_stop() {
+                    var payload = {
+                        func_name: 'plugin_npc',
+                        action: 'stop',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('NPC停止成功');
+                            MessageTip("NPC停止成功", "red");
+                        }
+                    });
+                },
+                npc_disable() {
+                    var payload = {
+                        func_name: 'plugin_npc',
+                        action: 'disable',
+                        param: {}
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if(response.Result % 10000 == 0) {
+                            this.statusMessage = "已停止";
+                            this.statusClass = "status-stopped";
+                            alert('NPC禁用成功');
+                            MessageTip("NPC禁用成功", "red");
+                        }
+                    });
+                },
+                npc_status() {
+                    var payload = {
+                        func_name: 'plugin_npc',
+                        action: 'show',
+                        param: {
+                            TYPE: 'status,config'
+                        }
+                    };
+                    AjaxPost('/Action/call', payload, (response) => {
+                        if (response.Result % 10000 == 0 && response.Data) {
+                            const data = response.Data;
+
+                            if (data.status == 1) {
+                                this.statusMessage = "已启动";
+                                this.statusClass = "status-started";
+								this.statusclick = "停止";
+                            } else {
+                                this.statusMessage = "已停止";
+                                this.statusClass = "status-stopped";
+								this.statusclick = "启动";
+                            }
+
+                            this.server = data.server ? data.server : "未配置";
+                            this.vkey = data.vkey ? data.vkey : "未配置";
+                            this.password = data.password ? data.password : "未配置";
+                            this.target = data.target ? data.target : "未配置";
+                            this.local_type = data.local_type ? data.local_type : "未配置";
+
+                            console.log('NPC 状态信息:', data);
+
+                        } else {
+                            console.error('Status is undefined in the response', response);
+                            this.statusMessage = "状态未知";
+                            this.statusClass = "status-unknown";
+                        }
+                    });
+                },
+            }
+        });
+    </script>
+</body>
+</html>

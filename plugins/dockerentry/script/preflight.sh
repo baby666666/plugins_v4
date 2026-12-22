@@ -1,0 +1,74 @@
+#!/bin/bash /etc/ikcommon
+# Local, read-only installation diagnostics for the administrator UI.
+# Only capacity estimates and fixed state names are returned.
+show()
+{
+    Show __json_result__
+}
+
+__entry_free()
+{
+    local dest=$1
+    while [ ! -d "$dest" ]; do
+        [ -n "$dest" ] && [ "$dest" != / ] || { echo -1; return; }
+        dest=${dest%/*}
+    done
+    df -Pk "$dest" 2>/dev/null | awk 'END {if(NF>=5 && $(NF-2) ~ /^[0-9]+$/) print $(NF-2);else print -1}'
+}
+
+__entry_used()
+{
+    [ ! -L "$1" ] && [ -e "$1" ] || { echo 0; return; }
+    du -sk "$1" 2>/dev/null | awk 'END {if($1 ~ /^[0-9]+$/) print $1;else print 0}'
+}
+
+__show_preflight()
+{
+    local script entry_root state_file ts now age bytes raw packed full old cache_dir old_cache
+    local tmp_free_kb tmp_required_kb ipk_free_kb ipk_required_kb engine_state status_code=none
+    . /etc/mnt/plugins/configs/config.sh || return 1
+    script="$(readlink -f "${BASH_SOURCE[0]}")" || return 1
+    entry_root=${script%/*}
+    . "$entry_root/paths.sh" || return 1
+    read -r bytes raw < "$entry_root/requirements" || return 1
+    [[ "$bytes" =~ ^[1-9][0-9]{0,8}$ && "$raw" =~ ^[1-9][0-9]{0,8}$ ]] || return 1
+    packed=$(( (bytes+1023)/1024 ))
+    full=$(( (raw+1023)/1024 ))
+    engine_state=$(docker_engine_state "$EXT_PLUGIN_INSTALL_DIR/docker") || return 1
+    tmp_free_kb=$(__entry_free /tmp/iktmp/import)
+    old=0
+    case "$EXT_PLUGIN_INSTALL_DIR" in
+        /tmp/*) old=$(__entry_used "$EXT_PLUGIN_INSTALL_DIR/docker") ;;
+        *) full=0 ;;
+    esac
+    # The web server may retain a copy while the plugin manager streams the
+    # uploaded file. The previous install is replaced only after upload.
+    tmp_required_kb=$((full+packed-old))
+    if ((tmp_required_kb < 3*packed-old)); then tmp_required_kb=$((3*packed-old)); fi
+    if ((tmp_required_kb < 2*packed)); then tmp_required_kb=$((2*packed)); fi
+    tmp_required_kb=$((tmp_required_kb+8192))
+    cache_dir=$EXT_PLUGIN_IPK_DIR
+    ipk_free_kb=$(__entry_free "$cache_dir")
+    ipk_required_kb=0
+    if [ "$EXT_PLUGIN_RUN_INMEM" = yes ]; then
+        old_cache=$(__entry_used "$cache_dir/docker.ipk")
+        ipk_required_kb=$((packed-old_cache+1024))
+        if ((ipk_required_kb<0)); then ipk_required_kb=0; fi
+    fi
+    state_file=/tmp/iktmp/plugins/logs/docker-install.state
+    if [ -f "$state_file" ] && [ ! -L "$state_file" ]; then
+        read -r status_code < "$state_file" || status_code=none
+        case "$status_code" in
+            installing)
+                now=$(date +%s)
+                ts=$(stat -c %Y "$state_file" 2>/dev/null)
+                if [[ "$now" =~ ^[0-9]+$ && "$ts" =~ ^[0-9]+$ ]]; then
+                    age=$((now-ts))
+                    if ((age>300)); then status_code=components; fi
+                fi ;;
+            ready|components|space|conflict|active|cache|compose|runtime) ;;
+            *) status_code=none ;;
+        esac
+    fi
+    json_append __json_result__ tmp_free_kb:int tmp_required_kb:int ipk_free_kb:int ipk_required_kb:int engine_state:str status_code:str
+}
