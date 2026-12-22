@@ -36,7 +36,8 @@ nav>*{display:inline-flex;align-items:center;min-height:34px;font-size:13px}
 #space p{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:baseline;font-size:13px}
 #space span{white-space:nowrap}
 #space strong{color:#203149;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
-#space .short,#space .short strong{color:#a7490a}
+#space .short,#space .short strong,#capacityHint{color:#a7490a}
+#capacityHint{margin:8px 0}
 #space .short strong{font-weight:650}
 progress{display:block;width:100%;margin-top:10px;height:7px;accent-color:#1677dc}
 .actions>*{display:flex;justify-content:center;align-items:center;min-height:36px;flex:1 1 118px;text-align:center;padding:6px 9px;border:1px solid #c8d9ed;border-radius:7px;font-size:13px;line-height:1.4;background:white}
@@ -63,7 +64,7 @@ code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;line-he
 @media(max-width:348px){#space p{display:grid;grid-template-columns:1fr}}
 </style>
 <script defer src="sha256.min.js"></script>
-<script defer src="install.js?v=1.0.4"></script>
+<script defer src="install.js?v=1.0.5"></script>
 </head>
 <body>
 <main>
@@ -72,13 +73,14 @@ code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;line-he
 <header><img alt="" src="logo.png"><div><h1>Docker 容器</h1><small id="version">正在读取安装包信息</small></div></header>
 <div id="state" role="status" aria-live="polite">
 <h2 id="status">检查 Docker 环境</h2><p id="hint"></p>
-<progress id="bar" aria-label="传输进度" max="100" hidden></progress>
+<progress id="bar" aria-label="安装进度" max="100" hidden></progress>
 <button id="cancel" type="button" hidden>取消下载</button>
 </div>
 <div id="space" hidden>
-<p><span>临时空间</span><strong id="tmpSpace"></strong></p>
-<p><span>插件存储</span><strong id="ipkSpace"></strong></p>
+<p><span id="runLabel">临时空间</span><strong id="tmpSpace"></strong></p>
+<p><span id="cacheLabel">插件存储</span><strong id="ipkSpace"></strong></p>
 </div>
+<p id="capacityHint" hidden></p>
 <div class="actions">
 <button id="install" class="main" hidden>安装 Docker</button>
 <button id="choose" hidden>选择本地 IPK</button>
@@ -88,7 +90,7 @@ code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;line-he
 </div>
 <p id="notice" hidden>当前管理页与适配版本不一致，未添加市场入口。仍可从插件管理打开助手。</p>
 <details id="info" hidden><summary>安装包与校验信息</summary>
-<p>由 plugins_v4 提供。浏览器将校验文件后交给本机插件管理器安装。在线下载失败时可先下载同一文件，再选择本地 IPK。</p>
+<p>在线安装时，路由器从 plugins_v4 下载安装包，核对文件大小和 SHA-256 后安装。只有手动选择本地 IPK 时，浏览器才会校验并上传文件。</p>
 <a id="download" rel="noreferrer" target="_blank">下载离线安装包</a>
 <code id="filename"></code><code id="hash"></code>
 </details>

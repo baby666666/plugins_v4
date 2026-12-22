@@ -102,6 +102,11 @@ def verify(out, arch=None):
                     check(cpu == "x86_64" and json.loads(read("html/docker-package.json")) ==
                           dict(file=engine, version=version, bytes=binary.stat().st_size,
                                sha256=digest(binary)), "Mismatched Docker installer")
+                    check(read("script/download").decode().split() ==
+                          [engine, version, str(binary.stat().st_size), digest(binary)],
+                          "Router download does not match the pinned Docker IPK")
+                    check(read("script/online.sh") == (source / name / "script/online.sh").read_bytes()
+                          and members["script/online.sh"].mode == 0o755, "Missing router installer")
                     check(read("script/paths.sh") == (source / "docker/script/paths.sh").read_bytes(),
                           "Different installation and assistant detection rules")
                     check(read("script/requirements").decode().strip() ==

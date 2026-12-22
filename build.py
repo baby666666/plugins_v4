@@ -122,6 +122,9 @@ def package(root,row,arch,ipk,stamp,*,build_override=None):
             package_info=dict(file=engine.name, version=version, bytes=engine.stat().st_size,
                               sha256=engine_sum)
             add('html/docker-package.json',json.dumps(package_info).encode())
+            # The worker reads a private, data-only copy of the binding. It never
+            # receives a URL, path, version or expected digest from a web client.
+            add('script/download', f"{engine.name} {version} {engine.stat().st_size} {engine_sum}\n".encode())
             add('script/paths.sh',root.parent/'docker/script/paths.sh')
             with tarfile.open(engine,'r:gz') as engine_tar:
                 full=sum(int(line.split()[0]) for line in

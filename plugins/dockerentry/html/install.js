@@ -4,7 +4,29 @@
   const embedded = source === 'docker' || source === 'marketsetup';
   const el = id => document.getElementById(id);
   const base = 'https://baby666666.github.io/plugins_v4/ipk/';
-  const offline = '可下载下方的离线安装包，再选择本地 IPK。';
+  const onlineStages = {
+    checking:'路由器正在检查安装条件', downloading:'路由器正在下载',
+    verifying:'路由器正在校验 SHA-256', installing:'路由器正在安装 Docker'
+  };
+  const onlineErrors = {
+    network:'路由器无法下载安装包。请检查联网状态，或手动选择本地 IPK。',
+    dns:'路由器无法解析软件源域名。请检查 DNS 设置和外网连接。',
+    source:'软件源未提供安装包。请刷新软件源并检查助手更新。',
+    timeout:'下载超时。请检查路由器到软件源的网络连接，再重试。',
+    tls:'路由器无法与软件源建立 HTTPS 连接。请检查下载线路。',
+    certificate:'软件源证书校验失败，已停止下载。请检查路由器的系统时间和受信任证书。',
+    size:'下载的安装包大小不符，已停止安装。请检查下载线路。',
+    hash:'SHA-256 校验失败，已停止安装。请更新助手或重试。',
+    space:'空间不足。请检查临时空间和插件存储。',
+    active:'请先停止容器并停用 Docker 服务，再重试。',
+    conflict:'检测到其他 Docker 组件，已停止安装。请检查现有服务。',
+    busy:'另一项安装正在进行。请稍后刷新状态。',
+    install:'安装未通过检查。请查看插件日志，再刷新状态。',
+    interrupted:'路由器任务中断。请刷新状态后再试。',
+    unsupported:'当前系统不支持在线安装，请检查助手版本。',
+    cache:'无法保存安装包。请检查插件存储后重试。',
+    changed:'安装环境发生变化。请刷新状态并重新确认。'
+  };
   const stages = {
     none: '', ready: '',
     installing: '安装程序尚未完成。请稍后刷新状态，期间不要重复上传。',
@@ -32,11 +54,14 @@
   }
   function lock(value) {
     busy = value;
-    for (const id of ['install','refresh','choose','file']) el(id).disabled = value;
+    el('refresh').disabled = value;
+    el('install').disabled = value || !!previous?.onlineShort;
+    el('choose').disabled = el('file').disabled = value || !!previous?.localShort;
     for (const id of ['back','manage','system']) el(id).setAttribute('aria-disabled', String(value));
   }
   function clearActions() {
     previous = null;
+    el('capacityHint').hidden = true;
     for (const id of ['choose','install','manage','system']) el(id).hidden = true;
   }
   function httpReason(status) {
@@ -47,20 +72,15 @@
     return '请检查网络并重试。';
   }
   function request(path, body, label) {
-    const download = path.startsWith(base);
     const upload = body instanceof FormData;
     const installing = body?.action === 'install';
-    const action = label || (download ? '下载安装包' : upload ? '上传安装包' : installing ? '安装插件' : '读取清单');
-    const retry = download ? offline : '请检查管理连接并刷新状态。';
+    const action = label || (upload ? '上传本地安装包' : installing ? '安装插件' : '读取清单');
+    const retry = '请检查管理连接并刷新状态。';
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest();
       let timer, last = Date.now(), loaded = 0;
       const finish = (fn, value) => {
         clearInterval(timer);
-        if (download) {
-          el('cancel').onclick = null;
-          el('cancel').hidden = true;
-        }
         fn(value);
       };
       const fail = msg => finish(reject, new Error(msg));
@@ -70,9 +90,9 @@
         x.abort();
       }
       x.open(body ? 'POST' : 'GET', path);
-      x.timeout = download || upload ? 1800000 : installing ? 300000 : 20000;
-      x.responseType = download ? 'blob' : 'json';
-      if (download || upload) {
+      x.timeout = upload ? 1800000 : installing ? 300000 : 20000;
+      x.responseType = 'json';
+      if (upload) {
         const started = Date.now();
         let size = pkg.bytes;
         function update() {
@@ -80,17 +100,11 @@
           if (idle >= 90 && loaded < size) return halt(action + '已连续 90 秒没有进度。' + retry);
           const elapsed = Math.floor((Date.now() - started) / 1000);
           const note = loaded >= size ? '正在等待响应，请勿重复操作。' :
-            idle >= 10 ? '等待数据 ' + idle + ' 秒。' + (download ? '可取消后改用本地 IPK。' : '') : '请保持本页打开。';
+            idle >= 10 ? '等待数据 ' + idle + ' 秒。' : '请保持本页打开。';
           progress(action, loaded, size, mib(loaded) + ' / ' + mib(size) + '，已用 ' + elapsed + ' 秒。' + note);
         }
-        if (download) {
-          x.withCredentials = false;
-          el('cancel').hidden = false;
-          el('cancel').onclick = () => halt('下载已取消。' + offline);
-        }
-        (download ? x : x.upload).onprogress = event => {
-          if (download && event.loaded > pkg.bytes) return halt('下载文件超出清单大小，已停止下载。请更新助手或选择匹配的离线安装包。');
-          if (upload && event.total) size = event.total;
+        x.upload.onprogress = event => {
+          if (event.total) size = event.total;
           if (event.loaded > loaded) last = Date.now();
           loaded = event.loaded;
           update();
@@ -102,7 +116,7 @@
       x.ontimeout = () => fail(action + '超时。' + retry);
       x.onload = () => {
         const o = x.response;
-        if (x.status !== 200) return fail(action + '失败（HTTP ' + x.status + '）。' + (download ? offline : httpReason(x.status)));
+        if (x.status !== 200) return fail(action + '失败（HTTP ' + x.status + '）。' + httpReason(x.status));
         if (!o || typeof o !== 'object') return fail(action + '未返回有效数据。' + retry);
         if (body) {
           const ok = o.code !== undefined ? o.code === 0 :
@@ -122,6 +136,9 @@
   }
   const call = (func_name, TYPE, label) =>
     request('/Action/call', {func_name, action:'show', param:{TYPE}}, label);
+  const task = action => request('/Action/call', {
+    func_name:'plugin_dockerentry', action, param:{}
+  }, action === 'start' ? '启动路由器安装' : '取消下载');
   async function metadata() {
     const q = '?v=' + Date.now();
     const p = await request('./docker-package.json' + q);
@@ -141,25 +158,47 @@
   async function preflight() {
     const d = await call('plugin_dockerentry', 'preflight', '安装环境检查');
     const sizes = ['tmp_free_kb','tmp_required_kb','ipk_free_kb','ipk_required_kb'];
+    const directSizes = ['online_free_kb','online_required_kb','online_cache_free_kb','online_cache_required_kb'];
+    const separate = directSizes.some(key => d[key] !== undefined);
+    if (separate) sizes.push(...directSizes);
+    const {online_status:stage, online_bytes:bytes, online_error:error} = d;
+    const active = Object.prototype.hasOwnProperty.call(onlineStages, stage);
     if (!['free','empty','owned','running','conflict'].includes(d.engine_state) ||
         !Object.prototype.hasOwnProperty.call(stages, d.status_code) ||
+        (!active && !['idle','done','error','cancelled'].includes(stage)) ||
+        !Number.isSafeInteger(bytes) || bytes < 0 || typeof error !== 'string' ||
         !sizes.every(key => Number.isSafeInteger(d[key]) && d[key] >= -1)) {
       throw new Error('安装环境状态不完整。请刷新，或重新安装匹配版本的 Docker 安装助手。');
     }
-    const missing = [];
-    const format = n => n < 0 ? '未知' : mib(n * 1024);
-    for (const [part, label] of [['tmp','临时空间'],['ipk','插件存储']]) {
+    const row = (part, label) => {
       const free = d[part + '_free_kb'], need = d[part + '_required_kb'];
-      const low = free >= 0 && need >= 0 && free < need;
-      const output = el(part + 'Space');
-      output.textContent = '剩余 ' + format(free) + '，预计需要 ' + format(need);
-      output.parentElement.classList.toggle('short', low);
-      if (low) missing.push(label);
+      return {label, free, need, low:free >= 0 && need >= 0 && free < need};
+    };
+    const local = [row('tmp', '临时空间'), row('ipk', '插件存储')];
+    const direct = separate ? [row('online', '安装目录'), row('online_cache', '安装包缓存')] : local;
+    const shortage = list => list.filter(item => item.low).map(item => item.label).join('、');
+    // During a job the staged bytes are already included in df's used space.
+    // Initial capacity requirements cannot be applied a second time.
+    const onlineShort = active ? '' : shortage(direct);
+    const localShort = active ? '' : shortage(local);
+    let missing = '';
+    if (onlineShort && localShort) {
+      missing = separate ? '在线安装的' + onlineShort + '和本地安装的' + localShort : localShort;
     }
+    const format = n => n < 0 ? '未知' : mib(n * 1024);
+    direct.forEach(({label, free, need, low}, i) => {
+      el(i ? 'cacheLabel' : 'runLabel').textContent = label;
+      const output = el(i ? 'ipkSpace' : 'tmpSpace');
+      output.textContent = '剩余 ' + format(free) + (active ? '' : '，预计需要 ' + format(need));
+      output.parentElement.classList.toggle('short', !active && low);
+    });
     el('space').hidden = false;
-    return {engine:d.engine_state, code:d.status_code, missing:missing.join('、')};
+    return {engine:d.engine_state, code:d.status_code, missing, onlineShort, localShort, active, stage, bytes, error};
   }
-  async function inspect() {
+  async function inspect(state) {
+    state = state || await preflight();
+    // The engine can briefly disappear while the router swaps the plugin.
+    if (state.active) return state;
     const plugins = (await call('plugins', 'data', '读取插件列表')).data;
     const sys = await call('docker', 'docker_status', '读取系统 Docker 状态');
     const market = await call('appmarket', 'containterd_status', '读取应用市场状态');
@@ -171,7 +210,6 @@
     if (sys.docker_status !== 0 || found.length > 1 || found.some(p => p.type !== 'external')) {
       return {system:true};
     }
-    const state = await preflight();
     const {engine, code} = state;
     const claimed = engine === 'owned' || engine === 'empty';
     if (engine === 'conflict' || (market.is_installed && !claimed && engine !== 'running') ||
@@ -226,11 +264,21 @@
     el('system').hidden = !s.system;
     el('choose').hidden = el('install').hidden = !s.allowed;
     el('install').textContent = s.mode === 'repair' ? '修复 Docker' : s.version ? '更新 Docker' : '安装 Docker';
+    const hint = el('capacityHint');
+    hint.hidden = !s.allowed || !(s.onlineShort || s.localShort);
+    if (!hint.hidden) hint.textContent = s.onlineShort ?
+      '在线安装的' + s.onlineShort + '不足。可选择本地 IPK。' :
+      '本地上传的' + s.localShort + '不足。仍可由路由器在线安装。';
     const note = diagnosis(s);
     if (s.system) show('检测到系统 Docker', note);
     else if (s.code === 'installing') show('正在安装 Docker', note, 'warn');
+    else if (s.stage === 'error' && !s.verified && !s.ready) {
+      const error = Object.prototype.hasOwnProperty.call(onlineErrors, s.error) ? onlineErrors[s.error] : '';
+      show('路由器安装未完成', error || note || onlineErrors.install, 'warn');
+    }
     else if (s.mode && s.missing) show('安装空间不足', note, 'warn');
-    else if (s.allowed && !s.version) show('尚未安装 Docker', note || '在线安装或选择下方指定版本的 IPK。安装后，打开插件设置工作盘。', note ? 'warn' : '');
+    else if (s.allowed && !s.version) show('尚未安装 Docker', note || (s.onlineShort ?
+      '请释放空间或选择本地安装包。' : '路由器会自行下载、校验并安装。重新打开助手即可查看进度。'), note ? 'warn' : '');
     else if (s.allowed && s.mode === 'repair') show('可修复 Docker v' + s.version, (note || '当前版本未通过完整性检查。') + '请先备份，再手动修复。', 'warn');
     else if (s.allowed) show('可更新 Docker v' + s.version, '请先备份配置和容器数据，更新后再启用服务。');
     else if (s.mode) show(s.mode === 'upgrade' ? '请先停用旧版 Docker' : '请先停用 Docker', '备份后手动停止容器并关闭 Docker 服务，再返回此页刷新。助手不会自动停用服务。', 'warn');
@@ -240,6 +288,83 @@
     else show('已安装 Docker v' + s.version, s.startup ? '请打开插件，选择工作盘并启用 Docker。' :
       '请打开插件启用服务。启动完成后，可从插件返回应用市场。','ok');
   }
+  // Only poll the router. Reopening this page never starts or repeats a task.
+  const pause = () => new Promise(resolve => setTimeout(resolve, 1200));
+  async function monitor(state, startProblem = '') {
+    clearActions();
+    const cancel = el('cancel');
+    let stopping = false, retries = 0, idle = 0;
+    cancel.disabled = false;
+    cancel.onclick = async () => {
+      if (cancel.hidden || stopping) return;
+      stopping = true;
+      cancel.disabled = true;
+      try {
+        await task('stop');
+      } catch (_) {
+        // A lost reply cannot tell us whether the download was cancelled.
+        stopping = false;
+        if (!cancel.hidden) cancel.disabled = false;
+      }
+    };
+    try {
+      for (;;) {
+        if (!state) {
+          try {
+            state = await preflight();
+            retries = 0;
+          } catch (err) {
+            cancel.hidden = true;
+            if (++retries >= 3) {
+              show('无法读取安装进度', '任务可能仍在运行，请恢复连接后刷新状态，勿重复安装。', 'warn');
+              return;
+            }
+            show('正在重新连接路由器', '恢复连接后会继续显示进度。');
+            await pause();
+            continue;
+          }
+        }
+        if (state.active) {
+          const title = onlineStages[state.stage];
+          cancel.hidden = state.stage !== 'downloading';
+          if (cancel.hidden) {
+            show(title, '路由器正在后台处理，请勿重启设备。');
+          } else if (stopping) {
+            show('正在取消下载', '等待路由器确认。');
+          } else {
+            progress(title, state.bytes, pkg.bytes, mib(state.bytes) + ' / ' + mib(pkg.bytes) + '，可稍后返回查看进度。');
+          }
+          await pause();
+          state = null;
+          continue;
+        }
+        cancel.hidden = true;
+        if (state.stage === 'idle' && ++idle < 3) {
+          await pause();
+          state = null;
+          continue;
+        }
+        if (state.stage === 'idle') {
+          show('未确认路由器任务', startProblem || '请先刷新状态，确认任务是否已开始。', 'warn');
+          return;
+        }
+        show('正在复核安装结果', '正在确认插件版本、组件归属和 Docker Compose。');
+        const result = await inspect(state);
+        if (state.stage === 'done') {
+          if (!result.verified && !result.system) {
+            show('安装未完成', diagnosis(result) || '未确认目标版本或组件状态，请刷新状态并检查插件日志。', 'warn');
+          } else render(result);
+          return;
+        }
+        render(result);
+        if (state.stage === 'cancelled' && result.allowed) show('下载已取消', '可重新安装或选择本地 IPK。');
+        return;
+      }
+    } finally {
+      cancel.hidden = true;
+      cancel.onclick = null;
+    }
+  }
   async function refresh() {
     if (busy) return;
     lock(true);
@@ -248,7 +373,9 @@
     show('正在检查 Docker 环境');
     try {
       await metadata();
-      render(await inspect());
+      const state = await inspect();
+      if (state.active) await monitor(state);
+      else render(state);
     } catch (e) { show('检查未完成', e.message + ' 请刷新状态重试。', 'warn'); }
     finally { lock(false); }
   }
@@ -265,24 +392,40 @@
     if (hash.hex() !== pkg.sha256) throw new Error('SHA-256 校验失败，文件未上传。请重新下载对应版本。');
   }
   async function install(localFile) {
-    if (busy || !previous?.allowed) return;
+    const shortage = localFile ? 'localShort' : 'onlineShort';
+    if (busy || !previous?.allowed || previous[shortage]) return;
     if (previous.version && !confirm('确认已备份配置和容器数据，并停用容器和 Docker 服务？将重新安装 Docker v' + pkg.version + '。')) return;
     lock(true);
     const before = previous;
-    let phase = '下载';
+    let phase = '检查';
     try {
-      const file = localFile || await request(base + pkg.file);
-      phase = '校验';
-      await verify(file);
-      phase = '检查';
+      if (localFile) {
+        phase = '校验';
+        await verify(localFile);
+        phase = '检查';
+      }
       show('复核服务与可用空间', '安装期间请勿启动 Docker 或进行其他上传。');
       const latest = await inspect();
-      if (!latest.allowed || latest.version !== before.version || latest.mode !== before.mode) {
+      if (latest.active) {
+        await monitor(latest);
+        return;
+      }
+      if (!latest.allowed || latest[shortage] || latest.version !== before.version || latest.mode !== before.mode) {
         render(latest);
         return;
       }
+      if (!localFile) {
+        phase = '安装';
+        show('正在启动路由器安装', '请稍候。');
+        let problem;
+        try { await task('start'); }
+        catch (err) { problem = err.message; }
+        // The task may have started even if the response was lost.
+        await monitor(null, problem);
+        return;
+      }
       const form = new FormData();
-      form.append('file', file, pkg.file);
+      form.append('file', localFile, pkg.file);
       phase = '上传';
       await request('/Action/upload', form);
 

@@ -1,6 +1,20 @@
 #!/bin/bash /etc/ikcommon
-# Local, read-only installation diagnostics for the administrator UI.
-# Only capacity estimates and fixed state names are returned.
+# The normal administrator action endpoint takes no download parameters.
+# The worker lives outside the web directory and accepts only fixed commands.
+start()
+{
+    local script
+    script=$(readlink -f "${BASH_SOURCE[0]}") || return 1
+    bash "${script%/*}/online.sh" start
+}
+
+stop()
+{
+    local script
+    script=$(readlink -f "${BASH_SOURCE[0]}") || return 1
+    bash "${script%/*}/online.sh" stop
+}
+
 show()
 {
     Show __json_result__
@@ -70,5 +84,42 @@ __show_preflight()
             *) status_code=none ;;
         esac
     fi
-    json_append __json_result__ tmp_free_kb:int tmp_required_kb:int ipk_free_kb:int ipk_required_kb:int engine_state:str status_code:str
+    # Online installation keeps the previous package and plugin until the
+    # replacement succeeds. No HTTP upload file is needed in this mode.
+    local online_free_kb online_required_kb online_cache_free_kb online_cache_required_kb
+    online_free_kb=$(__entry_free "$EXT_PLUGIN_INSTALL_DIR")
+    online_required_kb=$(( (raw+1023)/1024 + packed + 8192 ))
+    online_cache_free_kb=$ipk_free_kb
+    online_cache_required_kb=0
+    if [ "$EXT_PLUGIN_RUN_INMEM" != yes ]; then
+        online_required_kb=$((online_required_kb+packed))
+    elif [ "$(stat -c %d "$EXT_PLUGIN_INSTALL_DIR")" = "$(stat -c %d "$cache_dir")" ]; then
+        online_required_kb=$((online_required_kb+packed+1024))
+    else
+        online_cache_required_kb=$((packed+1024))
+    fi
+    local job=/tmp/ikplugin-dockerentry-job online_status=idle online_bytes=0 online_error=none
+    if [ -d "$job" ] && [ -O "$job" ] && [ ! -L "$job" ] && [ -f "$job/state" ]; then
+        # Snapshot status while holding the job lock if the worker has left.
+        # Active workers always publish via rename, so readers never block.
+        local snapshot
+        snapshot=$(
+            exec 9>"$job/lock" || exit 1
+            if flock -x -n 9; then
+                read -r online_status online_bytes online_error < "$job/state" || exit 1
+                case "$online_status" in
+                    checking|downloading|verifying|installing)
+                        online_status=error; online_error=interrupted ;;
+                esac
+                printf '%s %s %s\n' "$online_status" "$online_bytes" "$online_error"
+            else
+                cat "$job/state"
+            fi
+        ) || return 1
+        read -r online_status online_bytes online_error <<< "$snapshot"
+        [[ "$online_status" =~ ^[a-z]+$ && "$online_bytes" =~ ^[0-9]{1,9}$ && "$online_error" =~ ^[a-z]+$ ]] || return 1
+    fi
+    json_append __json_result__ tmp_free_kb:int tmp_required_kb:int ipk_free_kb:int ipk_required_kb:int \
+        engine_state:str status_code:str online_status:str online_bytes:int online_error:str \
+        online_free_kb:int online_required_kb:int online_cache_free_kb:int online_cache_required_kb:int
 }

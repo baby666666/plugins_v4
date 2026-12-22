@@ -12,7 +12,7 @@
 |[clash](../plugins/clash)|2.1.1 → 2.1.3|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|
 |[ddnstod](../plugins/ddnsgo)|2.0.0 → 2.0.2|更新至 [DDNSTO 4.2.9](https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz)|目录名为 ddnsgo。保留原独立 WebDAV 辅助程序，修正安装路径。未绑定账号。|
 |[docker](../plugins/docker)|1.1.22 → 1.1.27|[Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/) 和 [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1)|支持应用市场检查和本地安装。需要普通存储分区，不能与原生 Docker 共用。|
-|[dockerentry](../plugins/dockerentry)|1.0.3 → 1.0.4|本仓库提供，文件校验使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 4.0.318 x86_64 两版菜单修订版。先更新助手并刷新页面，再用助手更新容器插件到 1.1.27。|
+|[dockerentry](../plugins/dockerentry)|1.0.4 → 1.0.5|本仓库提供，在线使用路由器 SHA-256，本地文件使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 4.0.318 x86_64 两版菜单修订版。路由器后台下载、校验并安装 1.1.27，手机可重新打开页面查看进度。|
 |[frpc](../plugins/frpc)|1.2.0 → 1.2.2|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|保留 INI 兼容模式。更新前请备份配置。|
 |[frps](../plugins/frps)|1.2.0 → 1.2.2|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|新装需上传自己的配置。取消通用管理口令和回显，启停保留已有配置。|
 |[gecoos](../plugins/gecoos)|2.0.1 → 2.0.3|集客 AC V2.2 · 202509121818|未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。|
@@ -38,7 +38,15 @@
 |[vremote](../plugins/vremote)|1.2.5 → 1.2.7|原插件脚本|沿用原插件逻辑，新装默认不开启代理，未绑定手机账号。|
 |[zerotier](../plugins/zerotier)|1.1.9 → 1.16.3|更新至 [1.16.2](https://github.com/zerotier/ZeroTierOne/releases/tag/1.16.2)|1.16.2 源码交叉编译，静态客户端，无附加控制器或 Rust SSO。见[重建脚本](../plugins/zerotier/build_zero.py)。|
 
-## Docker 容器 1.1.27 和安装助手 1.0.4
+## Docker 安装助手 1.0.5
+
+适用于 10001 和 10002。只升级助手即可启用路由器直下，无需重新安装已可用的 Docker 容器 1.1.27。助手一次只执行一个在线任务。下载失败、大小或 SHA-256 不符时会停止安装，页面不会自动改为手机中转。[使用和排查](../plugins/dockerentry/README.md)
+
+两版均在隔离虚拟机中测试了首次安装。手机页面发出一次启动请求，在下载约 10 MiB 后关闭。两台路由器各自从本地 HTTPS 测试源下载一次完整的 62,769,851 字节安装包，校验并安装成功。浏览器没有请求 IPK 或上传文件。重新打开后，应用市场识别到 Docker 1.1.27，Compose 检查通过。首次使用仍需选择工作盘并启用服务。
+
+虚拟机测试使用专用的测试地址和证书。发布包内的下载函数另在构建机上直连公开软件源验证，所得 IPK 与测试文件逐字节一致。未在实体路由器上测试公网线路。
+
+## 历史验证记录 · Docker 容器 1.1.27 和安装助手 1.0.4
 
 构建 202612221940 修复了「前往设置」指向旧磁盘分区地址的问题，同时更新文件管理和云服务绑定的页面链接。助手支持从容器 1.1.26 更新，仍会核对安装包和服务状态。[更新步骤](../plugins/dockerentry/README.md)
 

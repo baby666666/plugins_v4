@@ -86,6 +86,25 @@ jobs:
           cp pinned-126/ipk/plugin-docker-x86_64-v1.1.26-Build202612162030.ipk build/ipk/
           cp pinned-126/ipk/plugin-dockerentry-x86_64-v1.0.3-Build202612221625.ipk build/ipk/
 
+      - name: Read the helper recipe linked from existing firmware releases
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v4
+        with:
+          ref: a7891a083329a4ef272d9fc6a57331abd9ca47ff
+          path: helper-104
+          persist-credentials: false
+          sparse-checkout: |
+            plugins/docker
+            plugins/dockerentry
+            ui
+
+      - name: Retain the pinned helper 1.0.4 URL outside the current feed
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          python helper-104/build.py helper-104/plugins pinned-104 --arch x86_64
+          echo "18c158b0ea44b69b0b17d6a9aa802bbc9067a2b6d8ef4e3938aae25ad9fa02ae  pinned-104/ipk/plugin-dockerentry-x86_64-v1.0.4-Build202612221940.ipk" | sha256sum -c -
+          cp pinned-104/ipk/plugin-dockerentry-x86_64-v1.0.4-Build202612221940.ipk build/ipk/
+
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

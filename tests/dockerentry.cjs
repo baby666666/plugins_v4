@@ -25,10 +25,10 @@ assert.equal(sha256(fs.readFileSync(engine)), manifest.sha256, 'Engine IPK does 
 const origin = 'http://dockerentry.invalid';
 const root = '/plugins/dockerentry/';
 const entry = origin + root + 'index.html';
-const download = 'https://baby666666.github.io/plugins_v4/ipk/' + manifest.file;
 const web = new Map([
   ['index.html', 'text/html; charset=utf-8'],
   ['install.js', 'text/javascript'],
+  ['direct.js', 'text/javascript'],
   ['sha256.min.js', 'text/javascript'],
   ['logo.png', 'image/png']
 ].map(([name, contentType]) => [root + name, { contentType, body: readMember(name) }]));
@@ -48,9 +48,14 @@ const update = { version: '1.1.23', actions: ['install', 'choose', 'manage'], in
 const upgrade = { ...update, version: '1.1.24', initial: '可更新 Docker v1.1.24', installed: 1 };
 const repair = { version: current, actions: update.actions, initial: '可修复 Docker v' + current };
 const unknown = { actions: [], initial: '检查未完成' };
-const online = { op: 'online', downloads: 1 };
+const online = { op: 'online', starts: 1 };
+const taskFailure = { ...online, end: '路由器安装未完成' };
 const local = { op: 'local' };
 const send = { uploads: 1, installs: 1 };
+const capacity = {
+  online_free_kb: 320000, online_required_kb: 260000,
+  online_cache_free_kb: 180000, online_cache_required_kb: 78000
+};
 
 const cases = [
   ['small screen', { width: 320 }],
@@ -74,6 +79,32 @@ const cases = [
     tmpFree: 1024, initial: '安装空间不足', actions: [], hint: '临时空间', spaceLabel: '1.0 MiB', width: 320
   }],
   ['insufficient plugin storage', { cacheFree: 12, initial: '安装空间不足', actions: [], hint: '插件存储' }],
+  ['distinct router estimates at exact threshold', {
+    sizes:{ ...capacity, online_free_kb:260000, online_cache_free_kb:78000 }, spaceLabel:'253.9 MiB', width:320
+  }],
+  ['incomplete router estimate', { ...unknown, sizes:{online_free_kb: 1000} }],
+  ['only router download fits', {
+    ...online, sizes:capacity, tmpFree:1024, blocked:'choose', capacityHint:'本地上传的临时空间不足',
+    end:installed, width:320
+  }],
+  ['only local IPK fits', {
+    ...local, ...send, sizes:{...capacity, online_cache_free_kb:2048}, blocked:'install',
+    capacityHint:'在线安装的安装包缓存不足', end:installed
+  }],
+  ['neither fits', {
+    sizes:{...capacity, online_free_kb:1}, cacheFree:1, initial:'安装空间不足',
+    hint:'在线安装的安装目录和本地安装的插件存储不足', actions:[]
+  }],
+  ['router space changed before start', {
+    op:'online', sizes:capacity, laterSizes:{...capacity, online_free_kb:8}, end:'尚未安装 Docker',
+    finalHint:'请释放空间'
+  }],
+  ['local upload space changed before start', {
+    ...local, sizes:capacity, laterSizes:{tmp_free_kb:8}, end:'尚未安装 Docker'
+  }],
+  ['staged bytes do not count against a running task', {
+    ...online, sizes:capacity, reload:true, staged:true, end:installed
+  }],
   ['install still running', { diagnostic: 'installing', initial: '正在安装 Docker', actions: [] }],
   ['preflight failed', { ...unknown, fail: 'plugin_dockerentry', hint: '安装环境检查' }],
   ['previous version enabled', { ...previous, enabled: 'yes', status: 1 }],
@@ -126,16 +157,45 @@ const cases = [
   ['runtime flag is string zero', { ...managed, running: 1, installed: 1, ready: '0' }],
   ['runtime flag is numeric zero', { ...managed, running: 1, installed: 1, ready: 0 }],
   ['unknown older version protected', { ...managed, version: '1.1.22', initial: '已安装 Docker v1.1.22' }],
-  ['HTTP failure', { ...online, download: 'http-error', end: '下载未完成', finalHint: 'HTTP 503' }],
-  ['cancel download', { ...online, download: 'cancel', end: '下载未完成', finalHint: '取消' }],
-  ['network failure', { ...online, download: 'abort', end: '下载未完成' }],
-  ['download exceeds manifest by one byte', { ...online, download: 'oversized', end: '下载未完成' }],
-  ['corrupt download', { ...online, download: 'corrupt', end: '校验未完成', finalHint: 'SHA-256' }],
+  ['router downloads in background', {
+    ...online, steps: ['checking','downloading','verifying','installing','done'], end: installed, width:320
+  }],
+  ['refresh during router download', { ...online, reload:true, doubleClick:true, end:installed }],
+  ['application market close and reopen', { ...online, marketReopen:true, width:320 }],
+  ['reattach on page open without start', { reattach:true, initial:installed, actions:['manage'] }],
+  ['job started in another window', { op:'online', race:true, end:installed }],
+  ['cancel router download', { ...online, stops:1, end:'下载已取消' }],
+  ['cancel not available while installing', { ...online, checkInstall:true, steps:['installing','done'], end:installed }],
+  ['download failure', { ...taskFailure, error:'network', finalHint:'联网' }],
+  ['router DNS failure', { ...taskFailure, error:'dns', finalHint:'DNS' }],
+  ['router IPK unavailable', { ...taskFailure, error:'source', finalHint:'软件源' }],
+  ['router timeout', { ...taskFailure, error:'timeout', finalHint:'下载超时' }],
+  ['router TLS error', { ...taskFailure, error:'tls', finalHint:'HTTPS' }],
+  ['router certificate error', { ...taskFailure, error:'certificate', finalHint:'系统时间', width:320 }],
+  ['interrupted job', { ...taskFailure, error:'interrupted', finalHint:'中断' }],
+  ['router hash mismatch', { ...taskFailure, error:'hash', finalHint:'SHA-256' }],
+  ['failed job visible after reopening', { historical:'hash', initial:'路由器安装未完成', hint:'SHA-256' }],
+  ['stale failure hidden after repair', { ...managed, historical:'hash' }],
+  ['router size mismatch', { ...taskFailure, error:'size', finalHint:'大小' }],
+  ['router storage check', { ...taskFailure, error:'space', finalHint:'空间' }],
+  ['router stopped upgrade', { ...taskFailure, error:'active', finalHint:'停用' }],
+  ['another installer is busy', { ...taskFailure, error:'busy', finalHint:'正在进行' }],
+  ['conditions changed before commit', { ...taskFailure, error:'changed', finalHint:'重新确认' }],
+  ['router command timeout but job started', { ...online, lostStart:true, end:installed }],
+  ['router rejects start', { ...online, deny:true, end:'未确认路由器任务', finalHint:'HTTP 403' }],
+  ['one poll lost', { ...online, loss:1, end:installed }],
+  ['connection lost while polling', { ...online, loss:3, end:'无法读取安装进度', finalHint:'任务可能仍在运行' }],
+  ['online task old-version upgrade', { ...online, ...upgrade, end:installed }],
+  ['router task legacy API', { ...online, legacy:true, end:installed }],
+  ['stale version after router install', { ...online, stale:true, end:'安装未完成' }],
+  ['bad Compose after router install', { ...online, afterCompose:0, end:'安装未完成' }],
+  ['bad ownership after router install', { ...online, afterEngine:'free', end:'安装未完成' }],
+  ['unsupported router task state', { ...unknown, badTask:true }],
   ['corrupt local file', { ...local, download: 'corrupt', end: '校验未完成', finalHint: 'SHA-256' }],
   ['truncated local file', { ...local, download: 'short', end: '校验未完成', finalHint: '大小' }],
-  ['native component appears during download', { ...online, change: 'native', end: '检测到系统 Docker' }],
-  ['newer version appears during download', { ...online, change: 'newer', end: '已安装 Docker v1.1.99' }],
-  ['status unavailable after download', { ...online, change: 'error', end: '检查未完成' }],
+  ['native component appears before start', { op:'online', change: 'native', end: '检测到系统 Docker' }],
+  ['newer version appears before start', { op:'online', change: 'newer', end: '已安装 Docker v1.1.99' }],
+  ['status unavailable before start', { op:'online', change: 'error', end: '检查未完成' }],
   ['upload failed', { ...local, uploads: 1, uploadFail: true, end: '上传未完成', finalHint: '37' }],
   ['upload rejected by HTTP server', { ...local, uploads: 1, uploadHTTP: 413, end: '上传未完成', finalHint: 'HTTP 413' }],
   ['invalid upload response', { ...local, uploads: 1, malformedUpload: true, end: '上传未完成' }],
@@ -147,7 +207,7 @@ const cases = [
   ['cache check after successful reply', { ...local, ...send, after: 'cache', end: '安装未完成', finalHint: '插件存储' }],
   ['failed call but installation confirmed', { ...local, ...send, installHTTP: 504, end: installed }],
   ['version alone is not proof after timeout', { ...local, ...send, installHTTP: 504, after: 'runtime', end: '安装未完成' }],
-  ['online simulation', { ...online, ...send, end: installed }],
+  ['online simulation', { ...online, end: installed }],
   ['confirmed upgrade simulation', { ...local, ...update, ...send, end: installed }],
   ['full package SHA-256 in browser', { ...local, ...send, real: true, end: installed }]
 ];
@@ -155,9 +215,12 @@ const cases = [
 async function test(browser, options) {
   const c = { width: 390, op: 'none', initial: '尚未安装 Docker', actions: ['install', 'choose'], ...options };
   const context = await browser.newContext({ viewport: { width: c.width, height: 830 }, serviceWorkers: 'block' });
-  const counters = { downloads: 0, uploads: 0, installs: 0 };
+  const counters = { starts: 0, stops: 0, uploads: 0, installs: 0 };
   const problems = [];
   let version = c.version;
+  let preflights = 0, losses = c.loss || 0, release = !c.reload && !c.marketReopen;
+  let step = c.historical ? 'error' : 'idle';
+  const steps = [...(c.steps || (c.reattach || c.race ? ['downloading','done'] : ['done']))];
   let dialogs = 0;
   const meta = c.real || c.op === 'none' ? manifest : sampleManifest;
   const bytes = c.download === 'corrupt' ? corrupt : c.download === 'short' ? sample.subarray(1) : sample;
@@ -173,19 +236,30 @@ async function test(browser, options) {
       return route.abort();
     };
 
-    if (req.url() === download && req.method() === 'GET') {
-      counters.downloads++;
-      if (c.download === 'abort') return route.abort();
-      if (c.download === 'cancel') return;
-      return route.fulfill({
-        status: c.download === 'http-error' ? 503 : 200,
-        body: c.download === 'oversized' ? Buffer.concat([sample, Buffer.of(0)]) : bytes,
-        contentType: 'application/octet-stream',
-        headers: { 'Access-Control-Allow-Origin': origin }
-      });
-    }
+    // Any request to an Internet host, even the package's published URL, fails.
     if (url.origin !== origin) return reject();
     if (req.method() === 'GET') {
+      if (c.marketReopen && p === '/') {
+        return route.fulfill({contentType:'text/html', body:`
+          <button id="open">Open</button>
+          <script type="module">
+          import {prepareDocker} from '/plugins/dockerentry/direct.js';
+          const first = {code:0,results:{is_installed:0,is_running:0}};
+          document.getElementById('open').onclick = () => {
+            window.pending = prepareDocker(async () => first, first);
+          };
+          </script>`});
+      }
+      if (c.marketReopen && p === '/static/js/index-DlW6M3iE.js') {
+        return route.fulfill({contentType:'text/javascript', body:`
+          export async function b(url, data) {
+            const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+            return r.json();
+          }`});
+      }
+      if (c.marketReopen && p === '/plugins/docker/index.html' && url.search === '?from=marketsetup') {
+        return route.fulfill({contentType:'text/html; charset=utf-8', body:'<h1>Docker 容器管理</h1>'});
+      }
       if (web.has(p)) return route.fulfill(web.get(p));
       if (p === '/favicon.ico') return route.fulfill({ status: 204 });
       if (p === root + 'docker-package.json') return json(c.badManifest ? { ...meta, sha256: 'bad' } : meta);
@@ -197,23 +271,39 @@ async function test(browser, options) {
 
     if (req.method() !== 'POST') return reject();
     if (p === '/Action/upload') {
+      if (c.op !== 'local') return reject();
       counters.uploads++;
       if (c.uploadHTTP) return route.fulfill({ status: c.uploadHTTP });
       if (c.malformedUpload) return route.fulfill({ contentType: 'text/plain', body: 'invalid' });
       return c.uploadFail ? json({ code: 37 }) : reply({});
     }
     if (p !== '/Action/call') return reject();
+    if (req.postDataBuffer().length > 512) return reject();
     const { func_name, action, param } = req.postDataJSON();
     if (func_name === 'plugin_pgstore' && action === 'install') {
+      if (c.op !== 'local') return reject();
       counters.installs++;
       if (c.installFail) return json({ code: 32 });
       if (!c.stale) version = current;
       if (c.installHTTP) return route.fulfill({ status: c.installHTTP });
       return reply({});
     }
+    if (func_name === 'plugin_dockerentry' && ['start','stop'].includes(action)) {
+      if (c.op !== 'online' || JSON.stringify(param) !== '{}') return reject();
+      if (action === 'start') {
+        counters.starts++;
+        if (c.deny) return route.fulfill({ status:403 });
+        if (c.lostStart) return route.abort();
+      } else {
+        if (step !== 'downloading') return reject();
+        counters.stops++;
+      }
+      return reply({});
+    }
     if (action !== 'show') return reject();
-    const change = counters.downloads ? c.change : null;
+    const change = preflights > 1 ? c.change : null;
     if (c.fail === func_name || change === 'error') return json({ code: 2 });
+    const committed = () => counters.installs > 0 || step === 'done';
     switch (func_name + '/' + param.TYPE) {
       case 'plugins/data': {
         const v = change === 'newer' ? '1.1.99' : version;
@@ -225,19 +315,34 @@ async function test(browser, options) {
         return reply({ docker_status: change === 'native' ? 1 : c.system || 0 });
       case 'appmarket/containterd_status':
         return reply({ is_installed: c.installed ?? 0, is_running: c.running ?? 0 });
-      case 'plugin_dockerentry/preflight':
+      case 'plugin_dockerentry/preflight': {
+        preflights++;
+        if ((counters.starts && !c.deny) || c.reattach || (preflights > 1 && c.race)) {
+          if (losses > 0) { losses--; return route.abort(); }
+          if (counters.stops) step = 'cancelled';
+          else if (c.error) step = 'error';
+          else if (!release || c.stops) step = 'downloading';
+          else step = steps.shift() || 'done';
+          if (step === 'done' && !c.stale) version = current;
+        }
         return reply({
           tmp_free_kb: c.tmpFree ?? 512000, tmp_required_kb: 330000,
           ipk_free_kb: c.cacheFree ?? 524288, ipk_required_kb: 86000,
-          engine_state: counters.installs ? c.afterEngine ?? 'owned' : c.engine ?? (version ? 'owned' : 'free'),
-          status_code: counters.installs ? c.after ?? 'ready' : c.diagnostic ?? (version === current ? 'ready' : 'none')
+          ...c.sizes,
+          ...(preflights > 1 ? c.laterSizes : {}),
+          ...(c.staged && step === 'downloading' ? { online_cache_free_kb:8, tmp_free_kb:8 } : {}),
+          online_status:c.badTask ? 'unexpected' : step, online_error:c.error || c.historical || 'none',
+          online_bytes:step === 'downloading' ? Math.floor(meta.bytes / 2) : 0,
+          engine_state: committed() ? c.afterEngine ?? 'owned' : c.engine ?? (version ? 'owned' : 'free'),
+          status_code: committed() ? c.after ?? 'ready' : c.diagnostic ?? (version === current ? 'ready' : 'none')
         });
+      }
       case 'docker_server/status,data,disks':
         return reply({ status: c.status || 0, data: [{ enabled: c.enabled || 'no' }], disks: [] });
       case 'docker_server/runtime':
         if (c.runtimeFail) return json({ code: 2 });
         return reply({
-          market_ready: c.ready ?? 0, compose_ready: counters.installs ? c.afterCompose ?? 1 : c.compose ?? 1,
+          market_ready: c.ready ?? 0, compose_ready: committed() ? c.afterCompose ?? 1 : c.compose ?? 1,
           storage_ready: c.ready ?? 0,
           engine_ready: c.engineReady ?? c.ready ?? 0, network_ready: c.networkReady ?? c.ready ?? 0
         });
@@ -260,15 +365,58 @@ async function test(browser, options) {
       !document.querySelector('#status').textContent.startsWith('正在检查'));
     const text = id => page.locator('#' + id).innerText();
     const actions = () => page.locator('.actions > :visible').evaluateAll(els => els.map(el => el.id));
+    if (c.marketReopen) {
+      await page.goto(origin + '/#/applicationMarket');
+      const frame = page.frameLocator('dialog iframe');
+      await page.click('#open');
+      await frame.locator('#install').click();
+      await frame.locator('#cancel').waitFor();
+      await page.locator('dialog button').click();
+      assert.equal(await page.evaluate(() => window.pending), null);
+      await page.click('#open');
+      await frame.locator('#cancel').waitFor();
+      assert((await frame.locator('#status').innerText()).includes('路由器正在下载'));
+      assert(await frame.locator('#install').isHidden());
+      release = true;
+      await frame.getByText('Docker 容器管理').waitFor();
+      assert.deepEqual(counters, { starts:1, stops:0, uploads:0, installs:0 });
+      assert.deepEqual(problems, []);
+      return;
+    }
     await page.goto(entry);
     await settled();
     assert.equal(await text('status'), c.initial);
     assert.deepEqual(await actions(), c.actions);
     if (c.hint) assert((await text('hint')).includes(c.hint));
     if (c.spaceLabel) assert((await text('space')).includes(c.spaceLabel));
+    if (c.blocked) {
+      assert(await page.locator('#' + c.blocked).isDisabled());
+      assert(await page.locator('#' + (c.blocked === 'choose' ? 'install' : 'choose')).isEnabled());
+      assert((await text('capacityHint')).includes(c.capacityHint));
+    }
     if (c.linked !== undefined) assert(await page.locator('#notice').isVisible());
     if (c.op === 'online' || c.op === 'cancel') await page.locator('#install').click();
-    if (c.download === 'cancel') await page.locator('#cancel').click();
+    if (c.doubleClick) await page.evaluate(() => document.querySelector('#install').click());
+    if (c.reload || c.stops) {
+      await page.locator('#cancel').waitFor();
+      assert((await text('status')).includes('路由器正在下载'));
+      assert.equal(await page.locator('#bar').evaluate(e => e.value), 49);
+      if (c.staged) {
+        assert(await page.locator('#capacityHint').isHidden());
+        assert.equal(await page.locator('#space .short').count(), 0);
+        assert(!(await text('space')).includes('预计需要'));
+      }
+      if (c.reload) {
+        await page.reload();
+        await page.locator('#cancel').waitFor();
+        assert.equal(counters.starts, 1);
+        release = true;
+      } else await page.locator('#cancel').click();
+    }
+    if (c.checkInstall) {
+      await page.getByText('路由器正在安装 Docker').waitFor();
+      assert(await page.locator('#cancel').isHidden());
+    }
     if (c.op === 'local') {
       await page.locator('#file').setInputFiles(c.real ? engine : {
         name: meta.file, mimeType: 'application/octet-stream', buffer: bytes
@@ -278,7 +426,7 @@ async function test(browser, options) {
     if (c.end) assert.equal(await text('status'), c.end);
     if (c.finalHint) assert((await text('hint')).includes(c.finalHint));
     if (c.uploadFail || c.installFail || c.stale) assert(!(await actions()).includes('install'));
-    if (c.download === 'oversized') assert(await page.locator('#choose').isEnabled());
+    if (c.error === 'network') assert(await page.locator('#choose').isEnabled());
     assert.equal(dialogs, c.version && c.op !== 'none' ? 1 : 0);
     for (const k of Object.keys(counters)) assert.equal(counters[k], c[k] || 0, 'Unexpected ' + k);
     assert.equal(page.url(), entry);
