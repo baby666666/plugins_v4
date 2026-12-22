@@ -118,6 +118,11 @@ def verify(out, arch=None):
                     check(("install.js?v=" + row["version"]).encode() in read("html/index.html"),
                           "Refresh the installation script version")
                 if name == "docker":
+                    page = read("html/index.html")
+                    check(b"/#/diskManagementDiskPartition" in page and
+                          b"window.top.location.assign(url)" in page and
+                          page.count(b"/#/diskManagementFileManagement") == 2 and
+                          b"/#/system-setting/" not in page, "Stale Docker links for 4.0.318")
                     expected_parts = {"docker", "containerd", "dockerd", "docker-compose", "docker-init",
                                       "docker-proxy", "containerd-shim-runc-v2", "runc"}
                     check({"script/storage_guard.sh", "script/prepare_engine.sh", "script/paths.sh",

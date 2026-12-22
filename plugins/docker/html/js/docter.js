@@ -550,7 +550,7 @@ Language = {
     "tip7":["之间","之間",""],
     "tip8":["如需管理接口，请前往容器列表“接口管理”编辑","如需管理接口，請前往容器列表“接口管理”編輯","If you need to manage the interface, please go to the container list 'interface management' to edit"],
     "tip9":["不能包含特殊字符","不能包含特殊字符","Cannot contain special characters"],
-    "tip10":["请前往“磁盘管理-磁盘分区”页面，新建“普通存储”分区，才能添加容器！","請前往“磁盤管理-磁盤分區”頁面，新建“普通存儲”分區，才能添加容器！","Please go to the 'Disk Management-Disk Partition' page and create a new 'General Storage' partition to add a container!"],
+    "tip10":["请在「系统管理 → 磁盘管理 → 磁盘分区」绑定普通存储。已有普通存储分区时，请点取消，在「服务设置」中选择工作盘。","請在「系統管理 → 磁碟管理 → 磁碟分割區」綁定普通儲存。已有普通儲存分割區時，請點取消，在「服務設定」中選擇工作碟。","Set up General Storage under System Management → Disk Management → Disk Partition. If you already have a storage partition, cancel and select it in Service Settings."],
     "tip11":["提示：提交镜像后，请前往“镜像管理”页面查看","提示：提交鏡像後，請前往“鏡像管理”頁面查看","Tip: After submitting the image, please go to the 'Image Management' page to view"],
     "tip12":["最多支持存放20个镜像文件","最多支持存放20個鏡像文件","Supports storing up to 20 image files"],
     "tip13":["本地 Docker 无需绑定账号。如需使用云端统一管理，可","本地 Docker 無需綁定帳號。如需使用雲端統一管理，可","Local Docker needs no cloud account. For optional cloud management,"],

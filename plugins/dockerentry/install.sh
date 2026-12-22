@@ -54,18 +54,22 @@ store_page() {
     local www="$www/plugins/02.pgstore" saved="${saved%/*}/pgstore.html.gz"
     local before after current
     # Keep the existing backup when moving from the previous market buttons.
-    local previous=774f63d8a99efd9ecd876650f9c40f10c26d1e60fa9435b401d1c4b5706cf627
+    local restore_mode=""
     read -r before after < "$part/store-page" || return 1
     current=$(sha "$www/index.html")
-    if [ "$1" = restore ] && [ "$current" != "$after" ] && [ "$current" != "$previous" ]; then
+    case "$current" in
+        774f63d8a99efd9ecd876650f9c40f10c26d1e60fa9435b401d1c4b5706cf627) restore_mode=legacy-restore ;;
+        e2b173a9253b536ea5bdcaab751260da841c445c08bac5aacea85ef86953d2e5) restore_mode=store-126-restore ;;
+    esac
+    if [ "$1" = restore ] && [ "$current" != "$after" ] && [ -z "$restore_mode" ]; then
         if grep -q 'dockerentry/index.html?from=pluginmarket' "$www/index.html" ||
             gzip -dc "$www/index.html.gz" 2>/dev/null | grep -q 'dockerentry/index.html?from=pluginmarket'; then return 1; fi
         return 0
     fi
     valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
     [ -d "${saved%/*}" ] && [ ! -L "${saved%/*}" ] && [ -O "${saved%/*}" ] || return 1
-    if [ "$current" = "$previous" ]; then
-        stage_page legacy-restore "$before" || return 1
+    if [ -n "$restore_mode" ]; then
+        stage_page "$restore_mode" "$before" || return 1
         if [ "$1" = restore ]; then
             publish_page || return 1
             if checkgz "$saved" "$before"; then rm -f "$saved"; fi

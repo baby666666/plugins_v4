@@ -1,7 +1,7 @@
 <html>
     <head>
         <script src="../../static/js/vue.js"></script>
-        <script src="js/docter.js"></script>
+        <script src="js/docter.js?v=1.1.27"></script>
         <link rel="stylesheet" href="css/docker.css?v=318-ui2" type="text/css">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1437,7 +1437,7 @@
                 var initstyle = document.getElementsByClassName('initstyle')
                 initstyle[0].style.display = 'block';
 
-                this.bindYunUrl = window.location.origin + "/#/system-setting/service-account";
+                this.bindYunUrl = window.location.origin + "/#/cloudServiceBinding";
             },
             methods:{
                 async returnToMarket() {
@@ -1746,8 +1746,16 @@
                     this.postMessage('docker')
                 },
                 addMirrorConfirm() {
-                    this.addmirrorstatus = false;
-                    window.open('/#/system-setting/diskpartition', '_parent');
+                    // The plugin can be inside both the marketplace and its setup dialog.
+                    const url = '/#/diskManagementDiskPartition';
+                    try {
+                        if (window.top.location.origin !== location.origin) throw new Error();
+                        window.top.location.assign(url);
+                        this.addmirrorstatus = false;
+                    } catch (_) {
+                        // Leave the manual path visible if navigation is blocked.
+                        window.open(url, '_blank', 'noopener');
+                    }
                 },
                 dockerSubmit(data) {
                     this.mirrornamespecial = false;
@@ -1788,7 +1796,7 @@
                     this.tag = ''; 
                 },
                 fileManagement () {
-                    window.open('/#/system-setting/filemanagement', '_blank');
+                    window.open('/#/diskManagementFileManagement', '_blank', 'noopener');
                 },
                 deleteRowinterface(data) {
                     this.DirectoryList = this.DirectoryList.filter((element) => {
@@ -2288,7 +2296,7 @@
                         })
                 },
                 JumpFilemanagement(){
-                    window.open('/#/system-setting/filemanagement', '_blank');
+                    window.open('/#/diskManagementFileManagement', '_blank', 'noopener');
                 },
                 uploadFile() {
                     var that = this;

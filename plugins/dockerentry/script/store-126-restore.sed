@@ -1,0 +1,2 @@
+s@installOnline(repo_id, item){if(item\.name==='docker'&&item\.manufacturer==='plugins_v4'&&item\.version==='1\.1\.26'&&item\.onlyOfflineInstall!=='true'){return window\.location\.assign('/plugins/dockerentry/index\.html?from=pluginmarket');}@installOnline(repo_id, item){@
+s@upgradePlugin(item){if(item\.name==='docker'&&item\.manufacturer==='plugins_v4'&&item\.type==='external'&&item\.newversion==='1\.1\.26'){return window\.location\.assign('/plugins/dockerentry/index\.html?from=pluginmarket');}@upgradePlugin(item){@

@@ -63,6 +63,29 @@ jobs:
           cp legacy/ipk/plugin-docker-x86_64-v1.1.25-Build202612161900.ipk build/ipk/
           cp legacy/ipk/plugin-dockerentry-x86_64-v1.0.1-Build202612161900.ipk build/ipk/
 
+      # Existing 4.0.318 images pin the previous x86_64 package by digest.
+      # Keep old links functional without adding duplicates to plugins.json.
+      - name: Read the Docker recipe shipped with 4.0.318
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v4
+        with:
+          ref: a845b92f57e244bdf967e93cfabd5540daed9211
+          path: docker-126
+          persist-credentials: false
+          sparse-checkout: |
+            plugins/docker
+            plugins/dockerentry
+            ui
+
+      - name: Keep pinned downloads for assistants 1.0.2 and 1.0.3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          python docker-126/build.py docker-126/plugins pinned-126 --arch x86_64
+          echo "54fef5019944d0544f4fb628c1c89a24867f72677ef392593bec8fbf7a76dc39  pinned-126/ipk/plugin-docker-x86_64-v1.1.26-Build202612162030.ipk" | sha256sum -c -
+          echo "bcc4afeec61e1d3b3de5822e51e0f76937cb5dd86b5f93b012fcf1020828b9fd  pinned-126/ipk/plugin-dockerentry-x86_64-v1.0.3-Build202612221625.ipk" | sha256sum -c -
+          cp pinned-126/ipk/plugin-docker-x86_64-v1.1.26-Build202612162030.ipk build/ipk/
+          cp pinned-126/ipk/plugin-dockerentry-x86_64-v1.0.3-Build202612221625.ipk build/ipk/
+
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

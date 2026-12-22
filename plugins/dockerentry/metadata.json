@@ -2,14 +2,14 @@
     "name": "dockerentry",
     "alias": "Docker 安装助手",
     "manufacturer": "plugins_v4",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "type": "external",
     "arch": [
         "x86_64"
     ],
     "upgradetype": "upgrade",
     "description": "扩展服务直接进入 Docker 容器管理。缺少插件时显示安装助手，应用市场在依赖就绪后继续原操作。",
-    "releasenotes": "适配 4.0.318 的 10001 和 10002。保留应用安装选择，避免重复跳转。支持从 1.0.2 更新，沿用 Docker 容器 1.1.26。",
-    "build": "202612221625",
-    "engineBuild": "202612162030"
+    "releasenotes": "配套 Docker 容器 1.1.27。可从助手 1.0.3 升级，更新助手后再更新容器插件，修复「前往设置」跳转。",
+    "build": "202612221940",
+    "engineBuild": "202612221940"
 }

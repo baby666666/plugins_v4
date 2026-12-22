@@ -2,7 +2,7 @@
     "name": "docker",
     "alias": "Docker容器",
     "manufacturer": "plugins_v4",
-    "version": "1.1.26",
+    "version": "1.1.27",
     "type": "external",
     "description": "Docker 容器插件，提供容器、镜像、网络和 Compose 工具。需要普通存储分区，不能与系统 Docker 同时安装。",
     "scripts": [
@@ -37,7 +37,7 @@
             "bins/x86_64/docker-compose.xz": "bin/docker-compose.xz"
         }
     },
-    "releasenotes": "优化手机输入、控件对齐和窄屏显示。降低 x86_64 安装临时空间占用，校验 8 个组件和安装包，兼容空目录残留。已有插件请先备份、停用服务，再从新版助手安装。",
-    "build": "202612162030",
+    "releasenotes": "修复 4.0.318 打开磁盘分区和文件管理时的 404。应用市场内点「前往设置」会打开系统磁盘分区页。更新前请备份并停用 Docker，使用安装助手 1.0.4。",
+    "build": "202612221940",
     "upgradetype": "upgrade"
 }

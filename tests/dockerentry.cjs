@@ -82,6 +82,8 @@ const cases = [
   ['previous version disabled but path occupied', { ...native, version: '1.1.23', engine: 'conflict' }],
   ['previous version stopped with owned engine', { ...upgrade }],
   ['previous 1.1.25 stopped', { ...upgrade, version:'1.1.25', initial:'可更新 Docker v1.1.25' }],
+  ['previous 1.1.26 stopped', { ...upgrade, version:'1.1.26', initial:'可更新 Docker v1.1.26' }],
+  ['previous 1.1.26 running', { ...previous, version:'1.1.26', engine:'running' }],
   ['previous version stopped with empty directory', { ...upgrade, engine: 'empty' }],
   ['previous version still enabled', { ...previous, version: '1.1.24', enabled: 'yes' }],
   ['previous version still active', { ...previous, version: '1.1.24', engine: 'running' }],

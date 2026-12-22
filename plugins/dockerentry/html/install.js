@@ -183,7 +183,7 @@
     } else {
       state.version = found[0].version;
       if (typeof state.version !== 'string' || !state.version) throw new Error('插件版本未知，无法安全更新。');
-      const old = ['1.1.23','1.1.24','1.1.25'].includes(state.version) && state.version !== pkg.version;
+      const old = ['1.1.23','1.1.24','1.1.25','1.1.26'].includes(state.version) && state.version !== pkg.version;
       const same = state.version === pkg.version;
       // A disabled toggle alone is insufficient. Also check the service and the market.
       if (old || same) {
