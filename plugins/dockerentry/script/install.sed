@@ -1,6 +1,3 @@
-s@onOk:()=>{n("/advancedService/docker")}@onOk:()=>{window.location.assign("/plugins/dockerentry/index.html?from=market")}@g
-s@okText:a(`\${pa}\.toInstall`)@okText:"去插件安装"@g
-s@okText:a(`\${pa}\.toStart`)@okText:"打开 Docker"@g
-s@onOk:()=>{v("/docker")}@onOk:()=>{window.location.assign("/plugins/dockerentry/index.html?from=market")}@g
-s@okText:e(`\${pa}\.toInstall`)@okText:"去插件安装"@g
-s@okText:e(`\${pa}\.toStart`)@okText:"打开 Docker"@g
+s@const K={card:@import{prepareDocker as ikPrepare}from"/plugins/dockerentry/direct.js?v=d823f724c21d";const K={card:@g
+s@const t=yield ae(),{is_installed:s,is_running:i}=t\.results||{};@let t;try{t=yield ikPrepare(ae,yield ae())}catch(err){l.error({title:"Docker",content:err.message});return false}if(!t)return false;const{is_installed:s,is_running:i}=t.results||{};@g
+s@onSuccess:l=>{if(1===(null==a?void 0:a\.type)){if(0===l\.results\.is_installed)@onSuccess:async l=>{if(1===(null==a?void 0:a.type)){try{l=await ikPrepare(ae,l);if(!l){n?.();return}}catch(err){d.error(err.message);n?.();return}if(0===l.results.is_installed)@g

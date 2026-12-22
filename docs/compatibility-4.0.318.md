@@ -12,7 +12,7 @@
 |[clash](../plugins/clash)|2.1.1 → 2.1.3|更新至 [mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35)|保留适配爱快的 ShellCrash 1.9.2beta3，1.9.4 的目录和接口不同。移除免认证终端和修改系统账号的模式。|
 |[ddnstod](../plugins/ddnsgo)|2.0.0 → 2.0.2|更新至 [DDNSTO 4.2.9](https://fw.koolcenter.com/binary/ddnsto/linux-binary/ddnsto-standard-4.2.9.tar.gz)|目录名为 ddnsgo。保留原独立 WebDAV 辅助程序，修正安装路径。未绑定账号。|
 |[docker](../plugins/docker)|1.1.22 → 1.1.26|[Docker Engine 29.10.2](https://download.docker.com/linux/static/stable/x86_64/) 和 [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1)|支持应用市场检查和本地安装。需要普通存储分区，不能与原生 Docker 共用。|
-|[dockerentry](../plugins/dockerentry)|新增 1.0.2|本仓库提供，文件校验使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 x86_64 的 4.0.318 双版菜单修订版，安装一次后刷新管理页。|
+|[dockerentry](../plugins/dockerentry)|1.0.2 → 1.0.3|本仓库提供，文件校验使用 [js-sha256 0.11.1](https://www.npmjs.com/package/js-sha256/v/0.11.1)|适配 4.0.318 x86_64 两版菜单修订版。更新助手后整页刷新，已有 Docker 1.1.26 无需重装。|
 |[frpc](../plugins/frpc)|1.2.0 → 1.2.2|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|保留 INI 兼容模式。更新前请备份配置。|
 |[frps](../plugins/frps)|1.2.0 → 1.2.2|更新至 [0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)|新装需上传自己的配置。取消通用管理口令和回显，启停保留已有配置。|
 |[gecoos](../plugins/gecoos)|2.0.1 → 2.0.3|集客 AC V2.2 · 202509121818|未找到可确认更高版本的厂商 Linux 独立包。未接入真实 AP。|
@@ -37,6 +37,14 @@
 |[vnts](../plugins/vnts)|1.0.2 → 1.2.13|[1.2.12](https://github.com/vnt-dev/vnts/releases/tag/v1.2.12)|核对 1.x 原程序，2.0.9 与 1.x 不互通。新装需自行设置账户和口令。|
 |[vremote](../plugins/vremote)|1.2.5 → 1.2.7|原插件脚本|沿用原插件逻辑，新装默认不开启代理，未绑定手机账号。|
 |[zerotier](../plugins/zerotier)|1.1.9 → 1.16.3|更新至 [1.16.2](https://github.com/zerotier/ZeroTierOne/releases/tag/1.16.2)|1.16.2 源码交叉编译，静态客户端，无附加控制器或 Rust SSO。见[重建脚本](../plugins/zerotier/build_zero.py)。|
+
+## Docker 安装助手 1.0.3
+
+助手构建号为 202612221625，配套 Docker 容器 1.1.26 构建号为 202612162030。助手在安装前验证容器插件的文件名、大小和 SHA-256。
+
+10001 和 10002 的隔离虚拟机均通过侧栏「扩展服务 → Docker」和应用市场的 Docker 按钮进入容器管理。10001 在移除预装容器插件的测试副本上也验证了安装助手自动打开、选择本地 IPK 及安装后进入管理页。
+
+测试保持断网并关闭云端远控，使用已导入的容器镜像。应用市场在 Docker 服务启动后恢复本地安装流程，两版均用本地 .ipkg 安装了测试应用并从容器日志确认运行。未测试在线应用下载、公网镜像拉取或实体设备。
 
 ## IKBind 1.0.19 安装和升级
 

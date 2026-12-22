@@ -97,7 +97,7 @@ def verify(out, arch=None):
                     check(read("bin/ikbind").startswith(b"\x7fELF"), "Missing IKBind ELF")
                 if name == "dockerentry":
                     version = catalog["docker"]["version"]
-                    engine = f"plugin-docker-{cpu}-v{version}-Build{row['build']}.ipk"
+                    engine = f"plugin-docker-{cpu}-v{version}-Build{catalog['docker']['build']}.ipk"
                     binary = out / "ipk" / engine
                     check(cpu == "x86_64" and json.loads(read("html/docker-package.json")) ==
                           dict(file=engine, version=version, bytes=binary.stat().st_size,
@@ -110,6 +110,13 @@ def verify(out, arch=None):
                           "script/store-restore.sed" in members and "script/store-page" in members,
                           "Regenerate Docker plugin-market links with make_store.py")
                     check(members["script/preflight.sh"].mode == 0o755, "Preflight not executable")
+                    check({"html/direct.js", "script/previous-page", "script/previous-modules",
+                           "script/previous-restore.sed"} <= members.keys(), "Missing Docker routing or upgrade files")
+                    module = b'/plugins/dockerentry/direct.js?v=' + hashlib.sha256(read("html/direct.js")).hexdigest()[:12].encode()
+                    for page in ("market", "install", "engine"):
+                        check(module in read("script/" + page + ".sed"), "Run dockerentry/make_ui.py to update " + page)
+                    check(("install.js?v=" + row["version"]).encode() in read("html/index.html"),
+                          "Refresh the installation script version")
                 if name == "docker":
                     expected_parts = {"docker", "containerd", "dockerd", "docker-compose", "docker-init",
                                       "docker-proxy", "containerd-shim-runc-v2", "runc"}

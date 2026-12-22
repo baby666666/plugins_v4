@@ -92,7 +92,7 @@ def catalog(out,rows,build_id):
     page=template.replace("<!--STAMP-->",build_id).replace("<!--PACKAGES-->",'\n'.join(articles))
     (out/'index.html').write_text(page)
 
-def package(root,row,arch,ipk,stamp):
+def package(root,row,arch,ipk,stamp,*,build_override=None):
     p=ipk/filename(row,arch)
     meta=json.loads((root/'metadata.json').read_text())
     public={k:row[k] for k in ('name','alias','manufacturer','version','type','description','releasenotes','upgradetype')}
@@ -111,7 +111,9 @@ def package(root,row,arch,ipk,stamp):
         add('html/metadata.json',json.dumps(public,ensure_ascii=False).encode())
         if row['name']=='dockerentry':
             # Bind this helper to the one matching, locally built engine package.
-            candidates=list(ipk.glob(f"plugin-docker-{arch}-v*-Build{row['build']}.ipk"))
+            engine_build = build_override or meta.get('engineBuild',row['build'])
+            if not re.fullmatch(r'[0-9]{12}',engine_build):raise ValueError("Invalid Docker build")
+            candidates=list(ipk.glob(f"plugin-docker-{arch}-v*-Build{engine_build}.ipk"))
             if len(candidates)!=1: raise ValueError("Build docker before dockerentry")
             engine=candidates[0]
             version=engine.name.split('-v')[1].split('-Build')[0]
@@ -177,7 +179,7 @@ def build(src,out,build_id,arch):
     ipk=out/'ipk';ipk.mkdir()
     for root,row in rows:
         package_stamp=stamp(row['build'])
-        for cpu in row['compatibility']:package(root,row,cpu,ipk,package_stamp)
+        for cpu in row['compatibility']:package(root,row,cpu,ipk,package_stamp,build_override=build_id)
     build_id=max(row['build'] for _,row in rows)
     with archive(out/'img.tar.gz',stamp(build_id)) as add:
         for root,row in rows:add(row['name']+'.png',root/'logo.png')

@@ -58,7 +58,8 @@ store_page() {
     read -r before after < "$part/store-page" || return 1
     current=$(sha "$www/index.html")
     if [ "$1" = restore ] && [ "$current" != "$after" ] && [ "$current" != "$previous" ]; then
-        if grep -q 'dockerentry/index.html?from=pluginmarket' "$www/index.html"; then return 1; fi
+        if grep -q 'dockerentry/index.html?from=pluginmarket' "$www/index.html" ||
+            gzip -dc "$www/index.html.gz" 2>/dev/null | grep -q 'dockerentry/index.html?from=pluginmarket'; then return 1; fi
         return 0
     fi
     valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
@@ -83,10 +84,12 @@ store_page() {
     return 0
 }
 ui_install() {
-    local current k orig old name fresh
+    local current k orig old name fresh previous baseline
     [ -d "$js" ] && [ -w "$js" ] || return 1
     current=$(sha "$www/index.html")
-    [ "$current" = "$original" ] || [ "$current" = "$modified" ] || return 1
+    read -r baseline previous < "$part/previous-page" || return 1
+    [ "$baseline" = "$original" ] || return 1
+    [ "$current" = "$original" ] || [ "$current" = "$modified" ] || [ "$current" = "$previous" ] || return 1
     valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
     while read -r k orig old name fresh; do
         checkgz "$js/$orig.gz" "$old" || return 1
@@ -101,26 +104,44 @@ ui_install() {
             [ -d "${saved%/*}" ] && [ ! -L "${saved%/*}" ] && [ -O "${saved%/*}" ] || return 1
         fi
         atomic "$www/index.html.gz" "$saved" || return 1
+    elif [ "$current" = "$previous" ]; then
+        # Upgrade the previous helper in memory. Keep the original compressed
+        # backup and publish only once all new UI files are present.
+        stage_page previous-restore "$original" || return 1
+        mv "$stage/page" "$stage/base.html" || return 1
+        stage_page map "$modified" "$stage/base.html" || return 1
     fi
     while read -r k orig old name fresh; do
         atomic "$stage/$name" "$js/$name" || return 1
     done < "$part/modules"
-    if [ "$current" = "$original" ]; then publish_page || return 1; fi
+    if [ "$current" != "$modified" ]; then publish_page || return 1; fi
     return 0
 }
 ui_remove() {
-    local k orig old name fresh
+    local k orig old name fresh baseline previous mode=
+    read -r baseline previous < "$part/previous-page" || return 1
+    [ "$baseline" = "$original" ] || return 1
     if valid "$www/index.html" "$modified"; then
         checkgz "$www/index.html.gz" "$modified" || return 1
-        stage_page restore "$original" || return 1
-        publish_page || return 1
-    elif grep -q 'ik-docker-' "$www/index.html"; then
+        mode=restore
+    elif valid "$www/index.html" "$previous"; then
+        checkgz "$www/index.html.gz" "$previous" || return 1
+        mode=previous-restore
+    elif grep -q 'ik-docker-' "$www/index.html" || gzip -dc "$www/index.html.gz" 2>/dev/null | grep -q 'ik-docker-'; then
         echo '管理页发生变化，请保留现有配置并重新核对版本。' >&2
         return 1
+    fi
+    store_page restore || return 1
+    if [ -n "$mode" ]; then
+        stage_page "$mode" "$original" || return 1
+        publish_page || return 1
     fi
     while read -r k orig old name fresh; do
         if valid "$js/$name" "$fresh"; then rm -f "$js/$name"; fi
     done < "$part/modules"
+    while read -r k orig old name fresh; do
+        if valid "$js/$name" "$fresh"; then rm -f "$js/$name"; fi
+    done < "$part/previous-modules"
     if [ ! -L "${saved%/*}" ] && checkgz "$saved" "$original"; then
         rm -f "$saved"
         rmdir "${saved%/*}" 2>/dev/null || :
@@ -130,7 +151,6 @@ if [ "${0##*/}" = uninstall.sh ]; then
     . /etc/mnt/plugins/configs/config.sh
     [ -n "${EXT_PLUGIN_INSTALL_DIR:-}" ] && [ ! -L "$EXT_PLUGIN_INSTALL_DIR/dockerentry" ] &&
         [ "$base" = "$(cd -P "$EXT_PLUGIN_INSTALL_DIR/dockerentry" && pwd)" ] || exit 1
-    store_page restore
     ui_remove
     if [ "$(readlink "$api" || :)" = "$part/preflight.sh" ]; then rm -f "$api"; fi
     if [ "$(readlink "$web" || :)" = "$base/html" ]; then rm -f "$web"; fi

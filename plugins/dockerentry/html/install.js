@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const source = new URLSearchParams(location.search).get('from');
+  const embedded = source === 'docker' || source === 'marketsetup';
   const el = id => document.getElementById(id);
   const base = 'https://baby666666.github.io/plugins_v4/ipk/';
   const offline = '可下载下方的离线安装包，再选择本地 IPK。';
@@ -215,6 +217,10 @@
     return stages[s.code] || '';
   }
   function render(s) {
+    if (embedded && s.verified && s.version && !s.system) {
+      location.replace('/plugins/docker/index.html?from=' + source);
+      return;
+    }
     previous = s;
     el('manage').hidden = !s.version;
     el('system').hidden = !s.system;
@@ -306,7 +312,8 @@
       show(phase + '未完成', e.message + (recheck ? ' 请先刷新状态再重试。' : ''), 'warn');
     } finally { lock(false); }
   }
-  if (new URLSearchParams(location.search).get('from') === 'pluginmarket') {
+  if (source === 'marketsetup') el('back').hidden = true;
+  if (source === 'pluginmarket') {
     el('back').textContent = '‹ 返回插件市场';
     el('back').href = '/plugins/02.pgstore/index.html';
     el('back').target = '_self';
