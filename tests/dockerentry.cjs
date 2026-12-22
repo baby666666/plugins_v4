@@ -258,7 +258,7 @@ async function test(browser, options) {
           }`});
       }
       if (c.marketReopen && p === '/plugins/docker/index.html' && url.search === '?from=marketsetup') {
-        return route.fulfill({contentType:'text/html; charset=utf-8', body:'<h1>Docker 容器管理</h1>'});
+        return route.fulfill({contentType:'text/html; charset=utf-8', body:'<html data-ik-plugin="docker"><body><h1>Docker 容器管理</h1></body></html>'});
       }
       if (web.has(p)) return route.fulfill(web.get(p));
       if (p === '/favicon.ico') return route.fulfill({ status: 204 });
@@ -309,6 +309,7 @@ async function test(browser, options) {
         const v = change === 'newer' ? '1.1.99' : version;
         const data = v ? [{ name: 'docker', version: v, type: c.kind ?? 'external' }] : [];
         if (c.duplicate) data.push({ ...data[0] });
+        if (c.marketReopen) data.push({ name:'dockerentry', type:'external' });
         return reply({ data });
       }
       case 'docker/docker_status':

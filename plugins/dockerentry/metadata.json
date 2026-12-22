@@ -2,14 +2,14 @@
     "name": "dockerentry",
     "alias": "Docker 安装助手",
     "manufacturer": "plugins_v4",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "type": "external",
     "arch": [
         "x86_64"
     ],
     "upgradetype": "upgrade",
     "description": "从扩展服务或应用市场安装 Docker。路由器直接下载并校验安装包，可重新打开助手查看进度。",
-    "releasenotes": "10001 和 10002 在线安装由路由器后台执行，手机只查询进度。保留手动选择本地 IPK。已安装的 Docker 容器 1.1.27 无需重装。",
-    "build": "202612222015",
+    "releasenotes": "修复应用市场在助手缺失、卸载或页面未加载时显示 404 的问题。可在弹窗中打开插件市场，装好后重新检查并继续。",
+    "build": "202612222130",
     "engineBuild": "202612221940"
 }

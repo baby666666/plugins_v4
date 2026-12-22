@@ -116,7 +116,8 @@ def verify(out, arch=None):
                           "Regenerate Docker plugin-market links with make_store.py")
                     check(members["script/preflight.sh"].mode == 0o755, "Preflight not executable")
                     check({"html/direct.js", "script/previous-page", "script/previous-modules",
-                           "script/previous-restore.sed"} <= members.keys(), "Missing Docker routing or upgrade files")
+                           "script/previous-restore.sed", "script/legacy-103-page",
+                           "script/legacy-103-modules", "script/legacy-103-restore.sed"} <= members.keys(), "Missing Docker routing or upgrade files")
                     module = b'/plugins/dockerentry/direct.js?v=' + hashlib.sha256(read("html/direct.js")).hexdigest()[:12].encode()
                     for page in ("market", "install", "engine"):
                         check(module in read("script/" + page + ".sed"), "Run dockerentry/make_ui.py to update " + page)

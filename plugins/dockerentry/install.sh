@@ -87,13 +87,27 @@ store_page() {
     fi
     return 0
 }
+# Match the exact import map published by 1.0.0–2 or 1.0.3–5. Both
+# generations must restore to this build's unmodified management page.
+legacy_restore() {
+    local family baseline previous
+    for family in previous legacy-103; do
+        read -r baseline previous < "$part/$family-page" || return 1
+        [ "$baseline" = "$original" ] || return 1
+        if [ "$1" = "$previous" ]; then
+            printf '%s-restore\n' "$family"
+            return 0
+        fi
+    done
+    return 1
+}
 ui_install() {
-    local current k orig old name fresh previous baseline
+    local current k orig old name fresh mode=
     [ -d "$js" ] && [ -w "$js" ] || return 1
     current=$(sha "$www/index.html")
-    read -r baseline previous < "$part/previous-page" || return 1
-    [ "$baseline" = "$original" ] || return 1
-    [ "$current" = "$original" ] || [ "$current" = "$modified" ] || [ "$current" = "$previous" ] || return 1
+    if [ "$current" != "$original" ] && [ "$current" != "$modified" ]; then
+        mode=$(legacy_restore "$current") || return 1
+    fi
     valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
     while read -r k orig old name fresh; do
         checkgz "$js/$orig.gz" "$old" || return 1
@@ -108,10 +122,10 @@ ui_install() {
             [ -d "${saved%/*}" ] && [ ! -L "${saved%/*}" ] && [ -O "${saved%/*}" ] || return 1
         fi
         atomic "$www/index.html.gz" "$saved" || return 1
-    elif [ "$current" = "$previous" ]; then
+    elif [ -n "$mode" ]; then
         # Upgrade the previous helper in memory. Keep the original compressed
         # backup and publish only once all new UI files are present.
-        stage_page previous-restore "$original" || return 1
+        stage_page "$mode" "$original" || return 1
         mv "$stage/page" "$stage/base.html" || return 1
         stage_page map "$modified" "$stage/base.html" || return 1
     fi
@@ -122,15 +136,13 @@ ui_install() {
     return 0
 }
 ui_remove() {
-    local k orig old name fresh baseline previous mode=
-    read -r baseline previous < "$part/previous-page" || return 1
-    [ "$baseline" = "$original" ] || return 1
+    local k orig old name fresh current list mode=
+    current=$(sha "$www/index.html")
     if valid "$www/index.html" "$modified"; then
         checkgz "$www/index.html.gz" "$modified" || return 1
         mode=restore
-    elif valid "$www/index.html" "$previous"; then
-        checkgz "$www/index.html.gz" "$previous" || return 1
-        mode=previous-restore
+    elif mode=$(legacy_restore "$current"); then
+        valid "$www/index.html" "$current" && checkgz "$www/index.html.gz" "$current" || return 1
     elif grep -q 'ik-docker-' "$www/index.html" || gzip -dc "$www/index.html.gz" 2>/dev/null | grep -q 'ik-docker-'; then
         echo '管理页发生变化，请保留现有配置并重新核对版本。' >&2
         return 1
@@ -140,12 +152,11 @@ ui_remove() {
         stage_page "$mode" "$original" || return 1
         publish_page || return 1
     fi
-    while read -r k orig old name fresh; do
-        if valid "$js/$name" "$fresh"; then rm -f "$js/$name"; fi
-    done < "$part/modules"
-    while read -r k orig old name fresh; do
-        if valid "$js/$name" "$fresh"; then rm -f "$js/$name"; fi
-    done < "$part/previous-modules"
+    for list in modules legacy-103-modules previous-modules; do
+        while read -r k orig old name fresh; do
+            if valid "$js/$name" "$fresh"; then rm -f "$js/$name"; fi
+        done < "$part/$list"
+    done
     if [ ! -L "${saved%/*}" ] && checkgz "$saved" "$original"; then
         rm -f "$saved"
         rmdir "${saved%/*}" 2>/dev/null || :

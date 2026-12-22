@@ -54,6 +54,7 @@ patch(vendor/'static/js/index-2yfFesDs.js','market','6f7ca56ef9231c4ae89cc453e66
 patch(vendor/'static/js/index-CbzABIpD.js','install','14e0073903b401b41e1fe6071e0b2fca71191e7791f1262f3c291218211999c9',
  [
  ('const K={card:',prepare+'const K={card:',1),
+ ('n("/advancedService/docker")','n("/docker")',2),
  ('const t=yield ae(),{is_installed:s,is_running:i}=t.results||{};',
   'let t;try{t=yield ikPrepare(ae,yield ae())}catch(err){l.error({title:"Docker",content:err.message});return false}if(!t)return false;const{is_installed:s,is_running:i}=t.results||{};',1),
  ('onSuccess:l=>{if(1===(null==a?void 0:a.type)){if(0===l.results.is_installed)',
