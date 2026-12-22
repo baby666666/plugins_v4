@@ -15,7 +15,7 @@ const startUI = source.lastIndexOf('\nrun(load)');
 assert(startUI > 0, 'Missing plugin startup');
 const client = new vm.Script(source.slice(0, startUI) + `
   render = () => {};
-  ({call, load, uploadConfig, config: () => cfg});
+  ({call, load, uploadConfig, syncBound, config: () => cfg});
 `, {filename: file});
 const generic = {code: 0, message: 'Success'};
 const success = results => ({...generic, results});
@@ -131,4 +131,36 @@ test('direct business response does not require a second request', async () => {
   const c = setup(() => ({Data: {ok: true, rev: 4}}));
   assert.equal((await c.call('rebind')).rev, 4);
   assert.deepEqual(c.actions(), ['rebind']);
+});
+
+test('first IP enables bound mode and deleting the last IP releases it', async () => {
+  const c = setup(() => success({ok: true, on: false, lan: 'bound', guard: '',
+    rev: 0, nodeCount: 0, ruleCount: 0}));
+  await c.load();
+  const cfg = c.config();
+  cfg.nodes.push({id: 'nodeA'});
+  c.syncBound();
+  assert.equal(cfg.on, false);
+  cfg.rules.push({ip: '10.44.0.10', node: 'nodeA'});
+  c.syncBound();
+  assert.equal(cfg.on, true);
+  cfg.rules[0].paused = true;
+  c.syncBound();
+  assert.equal(cfg.on, true);
+  cfg.rules.pop();
+  c.syncBound();
+  assert.equal(cfg.on, false);
+});
+
+test('editing a disabled profile does not silently enable saved rules or switch LAN mode', async () => {
+  for (const lan of ['bound', 'lan1']) {
+    const c = setup((op, p) => success(p.ikbview === 'page'
+      ? {ok: true, nodes: [{id: 'nodeA'}], rules: [{ip: '10.44.0.10', node: 'nodeA'}]}
+      : {ok: true, on: false, lan, guard: '', rev: 3, nodeCount: 1, ruleCount: 1}));
+    await c.load();
+    c.config().rules.push({ip: '10.44.0.11', node: 'nodeA'});
+    c.syncBound();
+    assert.equal(c.config().lan, lan);
+    assert.equal(c.config().on, false);
+  }
 });

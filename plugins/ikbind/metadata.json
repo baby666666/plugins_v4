@@ -2,14 +2,14 @@
   "name": "ikbind",
   "alias": "独立出口 · SOCKS5",
   "manufacturer": "IKBind 社区版",
-  "version": "1.0.16",
-  "build": "202612221020",
+  "version": "1.0.19",
+  "build": "202612221142",
   "type": "external",
   "arch": [
     "x86_64"
   ],
-  "description": "爱快 4.0.318 x64 外部插件版。按内网 IPv4 热切换 SOCKS5 出口，DNS 由同一节点转发。仅限专用 LAN，另用独立接口管理。",
-  "releasenotes": "修复爱快 4.0.318 管理页批量导入和切换时只收到通用成功码的问题。分页读取、状态和写入回执分别核对。升级后请重新打开管理页并检查绑定，启用前确认已有独立管理口和禁止直连策略。",
+  "description": "爱快 4.0.318 x64 外部插件版。按私网 IPv4 绑定 SOCKS5，绑定地址的流量和 DNS 经同一代理，未绑定地址保留原有路由。",
+  "releasenotes": "新增仅代理已绑定 IP 模式，支持跨 LAN、VPN，增删地址和切换节点无需重启。旧版专用接口配置继续保留。请单独限制客户端 IPv6。",
   "upgradetype": "upgrade",
   "include": [
     "uninstall.sh",

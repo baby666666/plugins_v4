@@ -1,4 +1,4 @@
-IKBind 1.0.16, 2026-12-22. Independent, modified program. No upstream endorsement.
+IKBind 1.0.19, 2026-12-22. Independent, modified program. No upstream endorsement.
 Core built from SagerNet/sing-box v1.14.10 with a dedicated command, routing engine, guarded SOCKS5 constructor, and iKuai integration. GPL v3 or later. See LICENSE and COPYING.
 Packaging references baby666666/plugins_v4, licensed under WTFPL v2.
 See accompanying source archive for all modifications, source modules and build scripts.

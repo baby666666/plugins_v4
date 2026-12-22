@@ -1,6 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-let cfg,meta,dirty=false,tab='rules',page=0,search='',busy=false,handler,stats={},tests={},timer,selected=new Set(),visible=[]
+let boundChoice,activeIPs=[]
+let cfg,meta,scopeDraft,dirty=false,tab='rules',page=0,search='',busy=false,handler,stats={},tests={},timer,selected=new Set(),visible=[]
 const text=(id,v)=>$(id).textContent=v
 const set=(id,v)=>$(id).innerHTML=v
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -61,20 +62,27 @@ async function load(){
   nodes.push(...p.nodes);rules.push(...p.rules)
  }
  if(nodes.length!==m.nodeCount||rules.length!==m.ruleCount)throw Error('读取内容不完整，请重试。')
- cfg={on,lan,udp,dns,rev,nodes,rules};meta=m;dirty=false;selected.clear();stats={};tests={}
+ cfg={on,lan,udp,dns,rev,nodes,rules};meta=m;scopeDraft=readScope(lan);dirty=false;selected.clear();stats={};tests={}
+ boundChoice=undefined;activeIPs=on&&lan==='bound'?rules.map(r=>r.ip):[]
  $('panel').hidden=false;render()
 }
 function header(){
  const suspended=cfg.rules.filter(x=>x.paused).length, w=meta.warning||meta.daemon?.warning
  const live=meta.on&&meta.daemon&&!w
  const m=(name,v,foot)=>`<div class="metric"><small>${name}</small><strong>${v}</strong><small>${esc(foot)}</small></div>`
- set('summary',m('接管状态',`<i class="led ${live?'on':'off'}"></i>${w?'需检查':live?'运行中':'未启用'}`,meta.guard?'接口 '+meta.guard:'未修改现有线路')+m('终端绑定',cfg.rules.length,suspended+' 台暂停')+m('SOCKS5 节点',cfg.nodes.length,'仅固定出口')+m('DNS 路径','随代理',cfg.udp?'UDP 关联已配置':'普通 UDP 阻断'))
+ set('summary',m('接管状态',`<i class="led ${live?'on':'off'}"></i>${w?'需检查':live?'运行中':'未启用'}`,meta.guard==='bound'?'仅绑定的 IPv4':meta.guard?'接口 '+scopeLabel(meta.guard):cfg.lan==='bound'?'未绑定走原线路':'未修改现有线路')+m('终端绑定',cfg.rules.length,suspended+' 台暂停')+m('SOCKS5 节点',cfg.nodes.length,'仅固定出口')+m('DNS 路径',cfg.lan==='bound'&&!meta.on?'原线路':'随代理',cfg.lan==='bound'&&!meta.on?'未启用绑定代理':cfg.udp?'UDP 关联已配置':'普通 UDP 阻断'))
  $('save').disabled=!dirty;text('save',dirty?'应用更改 •':'应用更改')
  text('revision','配置版本 '+meta.rev+(dirty?'　含未保存修改':''))
  if(w)note(w+'　请从独立管理口核查，保持受管终端离线。','error')
+ else if(dirty&&cfg.lan==='bound')note(cfg.on?'应用后仅代理已绑定的 IPv4。暂停会阻断，删除会恢复原线路。请勿绑定管理设备。':meta.on?'应用后将解除管控，原受管地址可能直连。只想断网请使用暂停。':'应用后仅保存配置。未启用管控，终端仍走原线路。','draft')
  else if(dirty)note('草稿尚未应用。快速切换与检测仅在保存后可用。','error')
+ else if(cfg.lan==='bound'){
+  if(live)note('仅代理绑定的私网 IPv4。暂停或代理失效时阻断，未绑定走原线路。请另行禁用 IPv6。','good')
+  else if(cfg.rules.length)note('管控未启用。请在接管设置中启用后应用，当前绑定不会代理。','draft')
+  else note('添加代理节点，绑定私网 IPv4，再点「应用更改」即可启用。未绑定走原线路。请勿绑定管理设备，并另行禁用 IPv6。')
+ }
  else if(live)note('受管接口禁止直接转发。未绑定、暂停和 IPv6 流量阻断。节点状态以实际检测为准。','good')
- else note('先添加代理节点与终端绑定，再到接管设置选择专用 LAN。请使用其他接口管理路由器。')
+ else note('先添加代理节点与终端绑定，再到接管设置选择专用 LAN 或 VPN 入口。请使用其他接口管理路由器。')
 }
 function render(){
  if(!cfg)return
@@ -115,15 +123,85 @@ function list(){
  if(r){$('all').checked=visible.every(({v})=>selected.has(v.ip));$('all').onchange=e=>{for(const {v} of visible)e.target.checked?selected.add(v.ip):selected.delete(v.ip);list()}}
  set('pager',`<span>共 ${items.length} 条　每页 30 条</span><div class="tools"><button data-do="prev" ${page?'':'disabled'}>上一页</button>${page+1} / ${Math.ceil(items.length/30)}<button data-do="next" ${(page+1)*30>=items.length?'disabled':''}>下一页</button></div>`)
 }
+const lanName=/^lan[0-9]{1,4}([.][0-9]{1,4})?$/
+const vpnName=/^(ppp|l2tp|pptp|tun|tap|ovpn|sovpn|wg|wireguard|ikec|ipsec|vpn)[0-9]{0,5}([.][0-9]{1,4})?[+]?$/
+function validVPNName(name){return typeof name==='string'&&name.length<=15&&vpnName.test(name)}
+function readScope(raw=''){
+ if(raw==='bound')return {mode:'bound',lan:'',vpnInterface:'',vpnCIDR:''}
+ if(!raw.startsWith('vpn:'))return {mode:'lan',lan:raw,vpnInterface:'',vpnCIDR:''}
+ const [,vpnInterface,...tail]=raw.split(':')
+ return {mode:'vpn',lan:'',vpnInterface,vpnCIDR:tail.join(':')}
+}
+function scopeLabel(raw){
+ if(raw==='bound')return '仅绑定的 IPv4'
+ const s=readScope(raw)
+ return s.mode==='vpn'?'VPN · '+s.vpnInterface+' · '+s.vpnCIDR:raw
+}
+function ipv4Number(ip){
+ const octets=String(ip).split('.')
+ if(octets.length!==4||octets.some(o=>!/^(0|[1-9][0-9]{0,2})$/.test(o)||Number(o)>255))return NaN
+ return octets.reduce((n,o)=>n*256+Number(o),0)
+}
+function vpnProblem({vpnInterface,vpnCIDR}){
+ if(!validVPNName(vpnInterface))return '请填写有效的 VPN 接口名或前缀，含末尾的 + 最多 15 个字符。'
+ const [ip,bits,...rest]=vpnCIDR.split('/'),start=ipv4Number(ip),size=2**(32-Number(bits))
+ const [a,b]=ip.split('.').map(Number)
+ const minBits=a===10?8:a===172&&b>=16&&b<=31?12:a===192&&b===168?16:Infinity
+ if(rest.length||!/^(?:[89]|[12][0-9]|3[0-2])$/.test(bits)||Number(bits)<minBits||start%size!==0)
+  return '请填写规范的私网 IPv4 网段，如 10.44.0.0/24。仅允许 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 及其子网。'
+ const contains=ip=>{const n=ipv4Number(ip);return n>=start&&n<start+size}
+ const node=cfg.nodes.find(n=>contains(n.host))
+ if(node)return '代理节点 '+node.host+' 与 VPN 地址池重叠，请使用独立网段。'
+ const rule=cfg.rules.find(r=>!contains(r.ip))
+ if(rule)return '绑定地址 '+rule.ip+' 不在 VPN 接管网段 '+vpnCIDR+' 内，请核对所有绑定，包括暂停的终端。'
+ return ''
+}
+function showVPNStatus(){
+ const s=scopeDraft,problem=vpnProblem(s)
+ const target=s.vpnInterface.endsWith('+')?'所有以 '+s.vpnInterface.slice(0,-1)+' 开头的接口':'接口 '+s.vpnInterface
+ $('vpnStatus').classList.toggle('bad',!!problem)
+ text('vpnStatus',problem||'匹配'+target+'，共 '+cfg.rules.length+' 条绑定。')
+}
+function syncBound(){
+ if(cfg.lan==='bound')cfg.on=!!cfg.rules.length&&(boundChoice??(meta.on||(!meta.guard&&(!meta.ruleCount||meta.lan!=='bound'))))
+}
 function settings(){
- const opts=[...new Set([...(meta.interfaces||[]),cfg.lan].filter(Boolean))]
- set('work',`<section class="box"><h2>接管范围</h2><div class="caution">启用后整个选定接口都将受管，包含未登记设备。除 DHCP 请求和本插件的代理入口外，终端无法从该接口访问路由器管理页。请从另一接口操作，先关闭该 LAN 的流量加速，设置常驻禁止直连策略。启用时将修改 /etc/mnt/ikuai_firstboot.sh，在开机时临时封锁选定 LAN，直到防火墙和内核就绪。解除管控时移除此片段。请先备份配置。</div>
- <div class="grid"><label>专用 LAN 接口<select id="lan" ${meta.on?'disabled':''}><option value="">请选择，禁止使用当前管理口</option>${opts.map(x=>`<option ${cfg.lan===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label>默认上游 DNS（IPv4:TCP 端口）<input id="dns" value="${esc(cfg.dns)}"></label></div>
- <div class="row"><label><input type="checkbox" id="udp" ${cfg.udp?'checked':''} ${meta.on?'disabled':''}>代理普通 UDP</label><span>需 TPROXY 和节点支持 UDP ASSOCIATE。关闭后仅保留 DNS。开启普通 UDP 时，路由器在所有非 lan 前缀的接口上阻断本机发出的 IPv4 ICMP 主机不可达（3/1），会影响其他线路的同类错误通知。</span></div>
- <div class="row"><label><input type="checkbox" id="on" ${cfg.on?'checked':''}>启用专用 LAN 管控</label><span>解除后恢复系统路由。修改接口或 UDP 模式前需隔离终端并解除管控。</span></div>
- <p>IPv6 禁止转发。TCP / UDP 53 统一通过绑定代理连接上游 DNS 的 TCP 端口，UDP 查询按内网 IP 和当前绑定独立复用连接，空闲 10 秒关闭，不共享缓存。加密 DNS 作为普通业务流量走同一出口。</p>
+ const s=scopeDraft,vpn=s.mode==='vpn',bound=s.mode==='bound',lock=meta.on?'disabled':''
+ const opts=[...new Set([...(Array.isArray(meta.interfaces)?meta.interfaces:[]),s.lan].filter(x=>lanName.test(x)))]
+ const found=[...new Set((Array.isArray(meta.vpnInterfaces)?meta.vpnInterfaces:[]).filter(x=>validVPNName(x)&&!x.endsWith('+')))]
+ const boundHelp=`<div class="caution"><strong>只代理手动绑定的私网 IPv4。</strong>未绑定的地址沿用爱快原线路。暂停会阻断该地址，删除绑定会恢复原线路。增删绑定、换节点无需解除管控。
+ <p>按爱快实际收到的源地址识别。请固定终端地址，避免地址复用或上游 NAT，并确保爱快有到终端的回程路由。请用未绑定的地址管理路由器。</p>
+ 本模式不处理 IPv6 或隧道外流量。请另行禁用 IPv6，VPN 客户端需将默认路由和 DNS 都送入隧道。</div>`
+ const lanField=`<label>专用 LAN 接口<select id="lan" ${lock}><option value="">请选择，禁止使用当前管理口</option>${opts.map(x=>`<option ${s.lan===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
+ const vpnFields=`<label>VPN 接口或动态前缀<input id="vpnInterface" value="${esc(s.vpnInterface)}" list="vpnInterfaces" autocomplete="off" spellcheck="false" placeholder="如 tun0 或 ppp+" aria-describedby="vpnHelp" ${lock}></label>
+ <datalist id="vpnInterfaces">${found.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>
+ <label>VPN 专用 IPv4 网段（CIDR）<input id="vpnCIDR" value="${esc(s.vpnCIDR)}" autocomplete="off" spellcheck="false" placeholder="如 10.44.0.0/24" aria-describedby="vpnStatus" ${lock}></label>`
+ const vpnHelp=`<p id="vpnHelp">${found.length?'可选择检测到的接口或手填。':'尚未检测到 VPN 接口，可手填。'}tun0 仅匹配该接口，ppp+ 匹配所有以 ppp 开头的接口，包括将来创建的接口。切换模式会保留绑定。</p>
+ <div id="vpnStatus" role="status"></div>
+ <div class="caution"><strong>请只选择专用 VPN 入口。</strong>匹配的整个接口或接口组都会受管，网段外、未绑定、暂停和 IPv6 流量均阻断。禁止与 WAN 拨号或管理口共用，包括使用相同前缀的接口。请从其他接口管理。
+ <p>为每位用户固定分配唯一的 VPN 地址，避免地址复用导致串线。客户端应使用全隧道，将默认路由与 DNS 都指向 VPN，并阻断隧道断开后的直连。路由器无法管控绕过隧道的流量。</p>
+ 启用前请备份并关闭受管流量加速，设置常驻禁止直连策略。插件会在 /etc/mnt/ikuai_firstboot.sh 写入开机阻断规则，解除管控时移除。</div>`
+ set('work',`<section class="box scope"><h2>接管范围</h2>
+ <div class="grid"><label>接管模式<select id="scopeMode" ${lock}><option value="bound" ${bound?'selected':''}>仅绑定的 IPv4</option><option value="lan" ${s.mode==='lan'?'selected':''}>专用 LAN 接口</option><option value="vpn" ${vpn?'selected':''}>VPN 客户端</option></select></label>
+ ${bound?'':vpn?vpnFields:lanField}
+ <label>默认上游 DNS（IPv4:TCP 端口）<input id="dns" value="${esc(cfg.dns)}"></label></div>
+ ${bound?boundHelp:vpn?vpnHelp:'<div class="caution">启用后整个选定接口都将受管，包含未登记设备。除 DHCP 请求和本插件的代理入口外，终端无法从该接口访问路由器管理页。请从另一接口操作，先关闭该 LAN 的流量加速，设置常驻禁止直连策略。启用时将修改 /etc/mnt/ikuai_firstboot.sh，在开机时临时封锁选定 LAN，直到防火墙和内核就绪。解除管控时移除此片段。请先备份配置。</div>'}
+ <div class="row"><label><input type="checkbox" id="udp" ${cfg.udp?'checked':''} ${meta.on?'disabled':''}>代理普通 UDP</label><span>需 TPROXY 和节点支持 UDP ASSOCIATE。关闭后 UDP 仅允许 DNS。${bound?'':'开启普通 UDP 时，路由器在所有非 lan 前缀的接口上阻断本机发出的 IPv4 ICMP 主机不可达（3/1），会影响其他线路的同类错误通知。'}</span></div>
+ <div class="row"><label><input type="checkbox" id="on" ${cfg.on?'checked':''}>${bound?'启用绑定代理':vpn?'启用专用 VPN 管控':'启用专用 LAN 管控'}</label><span>${bound?'首次添加绑定后自动勾选。取消并应用将让全部绑定恢复原线路。':'解除后恢复系统路由。修改模式、接口、网段或 UDP 设置前需隔离终端并解除管控。'}</span></div>
+ <p>${bound?'已绑定的 IPv4 流量中，':'IPv6 禁止转发。'}TCP / UDP 53 统一通过绑定代理连接上游 DNS 的 TCP 端口，UDP 查询按内网 IP 和当前绑定独立复用连接，空闲 10 秒关闭，不共享缓存。加密 DNS 作为普通业务流量走同一出口。</p>
  </section><section class="box"><h2>配置维护</h2><p>导出的 JSON 不含密码，导入至新设备需重新填写。节点密码在路由器私有配置文件中明文保存，请使用可信管理网络和 HTTPS。</p><div class="tools"><button data-do="backup">导出脱敏配置</button><button data-do="restore">导入配置</button></div></section>`)
- for(const key of ['lan','dns','udp','on'])$(key).oninput=e=>{cfg[key]=e.target.type==='checkbox'?e.target.checked:e.target.value.trim();dirty=true;header()}
+ if(vpn&&(s.vpnInterface||s.vpnCIDR))showVPNStatus()
+ const sync=()=>{
+  cfg.lan=s.mode==='bound'?'bound':s.mode==='vpn'?'vpn:'+s.vpnInterface+':'+s.vpnCIDR:s.lan
+  dirty=true;header()
+ }
+ if(!meta.on){
+  $('scopeMode').onchange=e=>{s.mode=e.target.value;sync();if(s.mode==='bound')syncBound();else cfg.on=false;header();settings();$('scopeMode').focus()}
+  for(const key of bound?[]:vpn?['vpnInterface','vpnCIDR']:['lan'])$(key).oninput=e=>{
+   s[key]=e.target.value.trim();sync();if(vpn)showVPNStatus()
+  }
+ }
+ for(const key of ['dns','udp','on'])$(key).oninput=e=>{cfg[key]=e.target.type==='checkbox'?e.target.checked:e.target.value.trim();if(bound&&key==='on')boundChoice=cfg.on;dirty=true;header()}
 }
 function checks(){
  const pk=meta.daemon?.packets
@@ -145,7 +223,7 @@ function checks(){
  ['高负载 DNS 错峰次数 / 平均计划等待',pk?.dnsSpaced?pk.dnsSpaced+' / '+(pk.dnsHoldUs/1000/pk.dnsSpaced).toFixed(2)+' ms':'—'],
  ['DNS 首次 TCP 超时后重拨',stat('dnsConnectRetry')],
  ['DNS 错误应答 / 池满',stat('dnsInvalid','dnsPoolFull')],
- ['UDP 关联失败 / 队列拒绝',meta.daemon?.packets?[meta.daemon.packets.openFail,meta.daemon.packets.queueFull].join(' / '):'—'],['UDP 发包 / 回包错误',meta.daemon?.packets?[meta.daemon.packets.sendFail,meta.daemon.packets.replyFail].join(' / '):'—'],['UDP 监听数 / 分路收包',meta.daemon?.packets?.readers?meta.daemon.packets.readers+' 路 · '+Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['rx'+i]).join(' / '):'—'],['UDP 绑定线程 / CPU 编号',meta.daemon?.packets?.readers?(meta.daemon.packets.pinned||0)+' 路 · '+Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['cpu'+i]??'自动').join(' / '):'—'],['CPU 提示 / 事件循环关联 / 回包',meta.daemon?.packets?.readers?[meta.daemon.packets.hints??0,meta.daemon.packets.registrations??0,meta.daemon.packets.polled??0].join(' / '):'—'],['UDP 回包暂时阻塞丢弃',meta.daemon?.packets?.replyBusy??'—'],['UDP 分路溢出',meta.daemon?.packets?.readers&&meta.daemon.packets.overflow0!=null?Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['overflow'+i]).join(' / '):'—'],['UDP 分路满批次数',meta.daemon?.packets?.readers&&meta.daemon.packets.full0!=null?Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['full'+i]).join(' / '):'—'],['UDP / DNS 总接收缓冲 (MiB)',meta.daemon?.packets?[(meta.daemon.packets.rcvbuf/1048576).toFixed(meta.daemon.packets.rcvbuf<1048576?4:1),(meta.daemon.packets.dnsRcvbuf/1048576).toFixed(1)].join(' / '):'—'],['UDP / DNS 监听溢出',meta.daemon?.packets?[meta.daemon.packets.overflow,meta.daemon.packets.dnsOverflow].join(' / '):'—'],['防火墙管控记录',meta.guard||'未启用'],['内核配置版本',meta.daemon?.rev??'—'],['系统检查',meta.warning||meta.daemon?.warning||(meta.on?'挂钩检查通过':'未接管')]]
+ ['UDP 关联失败 / 队列拒绝',meta.daemon?.packets?[meta.daemon.packets.openFail,meta.daemon.packets.queueFull].join(' / '):'—'],['UDP 发包 / 回包错误',meta.daemon?.packets?[meta.daemon.packets.sendFail,meta.daemon.packets.replyFail].join(' / '):'—'],['UDP 监听数 / 分路收包',meta.daemon?.packets?.readers?meta.daemon.packets.readers+' 路 · '+Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['rx'+i]).join(' / '):'—'],['UDP 绑定线程 / CPU 编号',meta.daemon?.packets?.readers?(meta.daemon.packets.pinned||0)+' 路 · '+Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['cpu'+i]??'自动').join(' / '):'—'],['CPU 提示 / 事件循环关联 / 回包',meta.daemon?.packets?.readers?[meta.daemon.packets.hints??0,meta.daemon.packets.registrations??0,meta.daemon.packets.polled??0].join(' / '):'—'],['UDP 回包暂时阻塞丢弃',meta.daemon?.packets?.replyBusy??'—'],['UDP 分路溢出',meta.daemon?.packets?.readers&&meta.daemon.packets.overflow0!=null?Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['overflow'+i]).join(' / '):'—'],['UDP 分路满批次数',meta.daemon?.packets?.readers&&meta.daemon.packets.full0!=null?Array.from({length:Math.min(8,meta.daemon.packets.readers)},(_,i)=>meta.daemon.packets['full'+i]).join(' / '):'—'],['UDP / DNS 总接收缓冲 (MiB)',meta.daemon?.packets?[(meta.daemon.packets.rcvbuf/1048576).toFixed(meta.daemon.packets.rcvbuf<1048576?4:1),(meta.daemon.packets.dnsRcvbuf/1048576).toFixed(1)].join(' / '):'—'],['UDP / DNS 监听溢出',meta.daemon?.packets?[meta.daemon.packets.overflow,meta.daemon.packets.dnsOverflow].join(' / '):'—'],['防火墙管控记录',meta.guard?scopeLabel(meta.guard):'未启用'],['内核配置版本',meta.daemon?.rev??'—'],['系统检查',meta.warning||meta.daemon?.warning||(meta.on?'挂钩检查通过':'未接管')]]
  set('work',`<section class="box"><div class="paneltitle"><h2>内核与防火墙</h2><button data-do="repair">检查并修复</button></div>${rows.map(([k,v])=>`<div class="row"><b>${k}</b><span>${esc(v)}</span></div>`).join('')}${meta.guard&&!meta.on?'<button data-do="clear" class="warn">清理残留管控</button>':''}</section><section class="box"><h2>VirtIO 队列设置</h2><p>${meta.virtio?.active?(meta.virtio.mode==='rt'?'已启用 · 本地处理与短接收队列':meta.virtio.mode==='short'?'已启用 · 队列本地处理与短轮询预算':'已启用 · 队列本地处理'):meta.virtio?.mode&&meta.virtio.mode!=='off'?'配置未完全生效，请先恢复并核对网卡。':meta.virtio?.available?'当前使用系统设置。':'需要 2、4 或 8 核、两张队列数等于核心数的 VirtIO 网卡和 lan1 普通 UDP 管控。'}</p><p>本地处理关闭 eth0 和 eth1 的 RPS 软件分发。${meta.virtio?.cpus===2?'双核仅支持本地处理。先记录丢包、延迟和 CPU，效果变差时恢复系统设置。':'短预算还会把全机网络轮询上限调整为 300 包和 2000 微秒。八路监听时可选短接收队列，将每路接收缓冲请求调到 4 KiB，减少积压但可能增加丢包。约一秒后刷新检查缓冲总量。'}调优会影响其他业务，重启后重新应用。</p>${meta.virtio?.cpus===4?'<p>四核调优仅在默认端口范围且保留列表为空时，排除 2500、2502、2504、2506、2508、2510、15602、32016，避免系统自动选作本地端口。已有保留列表保持原样。</p>':''}${(meta.virtio?.owned||meta.virtio?.mode&&meta.virtio.mode!=='off')?'<button data-do="qoff">恢复系统设置</button>':meta.virtio?.available?'<button data-do="qlocal">仅本地处理</button>'+(meta.virtio.cpus>=4?' <button data-do="qshort">本地处理与短预算</button>':'')+(meta.virtio.cpus===8&&meta.daemon?.packets?.readers===8?'<button data-do="qrt">本地处理与短接收队列</button>':''):''}</section><section class="box"><h2>上线检查</h2><p>先用一台非管理终端测试。切换前后核对出口与 DNS，在节点离线、内核停止、系统重启时检查 WAN 抓包。此页仅检查本地规则与进程，不能验证真实出口。</p><p>若启用失败，保持受管终端离线，检查 iptables、ip6tables、REDIRECT、TPROXY、策略路由表 2431、优先级 12431 与端口 47660、47662–47666。关闭其他接管同一接口的插件。</p></section>`)
 }
 function modal(title,html,fn,label='保存草稿'){
@@ -155,11 +233,17 @@ function close(){handler=null;$('dlg').close();set('fields','')}
 $('close').onclick=close
 $('dlg').oncancel=e=>{e.preventDefault();if(!busy)close()}
 $('form').onsubmit=e=>{e.preventDefault();run(async()=>{text('error','');if(await handler()!==false)close()})}
-function draft(){dirty=true;selected.clear();stats={};render()}
+function draft(){syncBound();dirty=true;selected.clear();stats={};render()}
 function field(title,id,val='',type='text',help=''){return `<label>${title}<input id="f_${id}" type="${type}" value="${esc(val)}" autocomplete="off" placeholder="${esc(help)}"></label>`}
 const val=k=>$('f_'+k).value.trim()
 function options(id){return `<label class="field">目标代理<select id="f_node">${cfg.nodes.map(n=>`<option value="${esc(n.id)}" ${n.id===id?'selected':''}>${esc(n.name+'　'+n.host+':'+n.port)}</option>`).join('')}</select></label>`}
 function validate(){
+ if(meta.on&&(cfg.lan!==meta.lan||cfg.udp!==meta.udp))throw Error('请先隔离受管终端并解除管控，再修改接管范围或 UDP 模式。')
+ const s=scopeDraft
+ if(s.mode==='vpn'){
+  const problem=vpnProblem(s)
+  if(problem)throw Error(problem)
+ }else if(s.lan&&!lanName.test(s.lan))throw Error('请选择有效的专用 LAN 接口。')
  const ips=new Set(),ns=new Set(cfg.nodes.map(n=>n.id))
  for(const r of cfg.rules){if(ips.has(r.ip)||!ns.has(r.node))throw Error('绑定重复或找不到节点 '+r.ip);ips.add(r.ip)}
 }
@@ -177,7 +261,7 @@ function edit(i){
  }else{
  if(!cfg.nodes.length)throw Error('请先添加代理节点。')
  const v=cfg.rules[i]||{}
- modal(i<0?'添加终端绑定':'编辑终端绑定',options(v.node)+`<div class="grid">${field('内网 IPv4','ip',v.ip,'text','192.168.20.10') }${field('备注','label',v.label)}</div><p class="hint">建议在 DHCP 中固定终端 IP。未绑定地址会被阻断。</p>`,()=>{
+ modal(i<0?'添加终端绑定':'编辑终端绑定',options(v.node)+`<div class="grid">${field('内网 IPv4','ip',v.ip,'text','192.168.20.10') }${field('备注','label',v.label)}</div><p class="hint">${cfg.lan==='bound'?'请填爱快实际收到的私网源 IPv4，勿绑定管理地址。改 IP 后旧地址恢复原线路。':scopeDraft.mode==='vpn'?'请在 VPN 服务端固定分配地址，避免重复使用。未绑定地址会被阻断。':'建议在 DHCP 中固定终端 IP。未绑定地址会被阻断。'}</p>`,()=>{
  const r={ip:val('ip'),label:val('label'),node:val('node'),paused:!!v.paused}
  if(!r.ip||cfg.rules.some((x,j)=>j!==i&&x.ip===r.ip))throw Error('IP 为空或已存在。')
  if(i<0)cfg.rules.push(r);else cfg.rules[i]=r;draft()
@@ -284,12 +368,31 @@ function csv(){
  const quote=x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"'
  download('ikbind-'+tab+'.csv','\ufeff'+data.map(a=>a.map(quote).join(',')).join('\r\n'))
 }
+function confirmBound(){
+ if(cfg.on&&!cfg.rules.length)throw Error('请先添加终端绑定，或取消启用以仅保存节点。')
+ const current=new Set(cfg.rules.map(r=>r.ip))
+ const removed=activeIPs.filter(ip=>!current.has(ip))
+ const summary='确认提交 '+cfg.nodes.length+' 个节点、'+cfg.rules.length+' 条绑定？'
+ if(!cfg.on&&(meta.on||meta.guard==='bound')){
+  return prompt('所有受管 IPv4 将恢复爱快原线路，流量和 DNS 可能直连。若要保持阻断，请取消并改用暂停。\n输入「解除」确认。')==='解除'
+ }
+ if(!cfg.on)return confirm(summary+'仅保存配置，终端仍走原线路。')
+ if(removed.length)return confirm(summary+'\n'+removed.slice(0,5).join('、')+' 等 '+removed.length+' 个地址将恢复爱快原线路，流量和 DNS 可能直连。若要阻断，请保留绑定并暂停。')
+ if(!meta.on)return confirm(summary+'\n仅代理已绑定的私网 IPv4，暂停的地址会被阻断。未绑定保持原线路。请确认未绑定管理地址，已另行禁用 IPv6，并配置好回程路由。')
+ return confirm(summary+'发生变化的终端会断开原连接。')
+}
 async function save(){
  validate()
  if(cfg.on&&!cfg.lan)throw Error('请指定独立的 LAN，不能使用当前管理入口。')
- if(cfg.on!==meta.on||(!cfg.on&&meta.guard)){
- const name=cfg.on?cfg.lan:meta.guard
- if(prompt((cfg.on?'整个接口将禁止直接转发和访问管理页。将向 /etc/mnt/ikuai_firstboot.sh 写入开机阻断规则，解除管控时移除。请确认已备份并从另一接口管理。':'解除管控后将恢复系统路由，终端可能直连。请先断开受管设备。')+'\n输入接口名 '+name+' 确认。')!==name)return
+ if(cfg.lan==='bound'&&(!meta.guard||meta.guard==='bound')){
+  if(!confirmBound())return
+ }else if(cfg.on!==meta.on||(!cfg.on&&meta.guard)){
+ const name=cfg.on?cfg.lan:(meta.guard||meta.lan)
+ const scope=readScope(name)
+ if(scope.mode==='vpn'){
+  const warning=cfg.on?'匹配的整个接口或接口组都将受管。请确认不与 WAN 或管理口共用，已备份并从其他接口管理。将向 /etc/mnt/ikuai_firstboot.sh 写入开机阻断规则。':'解除管控将恢复系统路由，终端可能直连。请先断开受管设备。'
+  if(!scope.vpnCIDR||prompt(warning+'\n'+scopeLabel(name)+'\n输入网段 '+scope.vpnCIDR+' 确认。')!==scope.vpnCIDR)return
+ }else if(prompt((cfg.on?'整个接口将禁止直接转发和访问管理页。将向 /etc/mnt/ikuai_firstboot.sh 写入开机阻断规则，解除管控时移除。请确认已备份并从另一接口管理。':'解除管控后将恢复系统路由，终端可能直连。请先断开受管设备。')+'\n输入接口名 '+name+' 确认。')!==name)return
  }else if(!confirm('确认提交 '+cfg.nodes.length+' 个节点、'+cfg.rules.length+' 条绑定？发生变化的终端会断开原连接。'))return
  await uploadConfig(cfg,note);toast('已应用配置')
 }
@@ -332,7 +435,7 @@ async function action(op,i){
  case 'export':return csv()
  case 'del':
  if(tab==='nodes'&&cfg.rules.some(x=>x.node===v.id))throw Error('请先迁移或删除该节点的绑定。')
- if(confirm('删除 '+(v.ip||v.name)+'？受管接口内未绑定的设备将被阻断。')){cfg[tab].splice(i,1);draft()}return
+ if(confirm('删除 '+(v.ip||v.name)+'？'+(tab==='nodes'?'':cfg.lan==='bound'?'应用后该地址恢复爱快原线路，流量和 DNS 可能直连。要阻断请改用暂停。':'受管接口内未绑定的设备将被阻断。'))){cfg[tab].splice(i,1);draft()}return
  case 'deselect':selected.clear();return list()
  case 'pause':case 'pauseAll':case 'resumeAll':{
  const ips=v?[v.ip]:[...selected],resume=op==='resumeAll'||v?.paused
@@ -360,11 +463,12 @@ async function action(op,i){
  case 'repair':if(dirty)throw Error('请先保存或撤销草稿。');await call('repair');return load()
  case 'clear':cfg.on=false;dirty=true;return save()
  case 'backup':return download('ikbind-public.json',JSON.stringify({...cfg,nodes:cfg.nodes.map(n=>({...n,pass:''}))},null,2))
- case 'restore':return modal('导入脱敏配置','<input type="file" id="restore" accept=".json"><p class="hint">替换当前草稿。不会自动启用接管，新设备请重新填写密码。</p>',async()=>{
+ case 'restore':return modal('导入脱敏配置','<input type="file" id="restore" accept=".json"><p class="hint">替换当前草稿。不会自动启用接管。管控开启时保留当前模式、接口、网段和 UDP 设置。新设备请重新填写密码。</p>',async()=>{
  if(!$('restore').files[0])throw Error('请选择文件。')
  const c=JSON.parse(await $('restore').files[0].text())
- if(!Array.isArray(c.nodes)||!Array.isArray(c.rules)||!c.nodes.every(n=>typeof n.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(n.id))||!c.rules.every(r=>typeof r.ip==='string'))throw Error('文件格式不正确。')
- cfg={...c,rev:meta.rev,on:meta.on,lan:meta.on?meta.lan:c.lan,udp:meta.on?meta.udp:c.udp}
+ if(!c||(!meta.on&&typeof c.lan!=='string')||!Array.isArray(c.nodes)||!Array.isArray(c.rules)||!c.nodes.every(n=>typeof n.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(n.id))||!c.rules.every(r=>typeof r.ip==='string'))throw Error('文件格式不正确。')
+ cfg={rev:meta.rev,on:meta.on,lan:meta.on?meta.lan:c.lan,udp:meta.on?meta.udp:c.udp,dns:c.dns,nodes:c.nodes,rules:c.rules}
+ scopeDraft=readScope(cfg.lan);boundChoice=meta.on
  draft()})
  }
 }
