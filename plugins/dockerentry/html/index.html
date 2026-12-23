@@ -36,18 +36,18 @@ nav>*{display:inline-flex;align-items:center;min-height:34px;font-size:13px}
 #space p{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:baseline;font-size:13px}
 #space span{white-space:nowrap}
 #space strong{color:#203149;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
-#space .short,#space .short strong,#capacityHint{color:#a7490a}
+#space .short,#space .short strong,#capacityHint,#localHint{color:#a7490a}
 #capacityHint{margin:8px 0}
 #space .short strong{font-weight:650}
 progress{display:block;width:100%;margin-top:10px;height:7px;accent-color:#1677dc}
-.actions>*{display:flex;justify-content:center;align-items:center;min-height:36px;flex:1 1 118px;text-align:center;padding:6px 9px;border:1px solid #c8d9ed;border-radius:7px;font-size:13px;line-height:1.4;background:white}
+.actions>*{display:flex;justify-content:center;align-items:center;min-height:42px;flex:1 1 152px;text-align:center;padding:6px 9px;border:1px solid #c8d9ed;border-radius:7px;font-size:14px;line-height:1.4;background:white}
 .actions .main{background:#1677dc;color:white;border-color:#1677dc}
 .actions>*:hover,#refresh:hover{filter:brightness(.95)}
 :disabled,[aria-disabled="true"]{opacity:.6;pointer-events:none}
 #notice{padding:10px;margin:10px 0;border-radius:6px}
 footer{padding:12px 2px 0;font-size:13px}
 details{margin-top:16px;border-top:1px solid #e6ebf2;padding-top:8px}
-summary{cursor:pointer;font-size:13px;line-height:32px;color:#435b75}
+summary{cursor:pointer;font-size:13px;line-height:40px;color:#435b75}
 details p{margin:6px 0}
 #download{display:inline-flex;align-items:center;min-height:34px;font-size:13px}
 code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;line-height:1.6;color:#425a76;background:#f4f7fb;border-radius:5px;margin-top:6px;padding:7px}
@@ -64,7 +64,7 @@ code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;line-he
 @media(max-width:348px){#space p{display:grid;grid-template-columns:1fr}}
 </style>
 <script defer src="sha256.min.js"></script>
-<script defer src="install.js?v=1.0.6"></script>
+<script defer src="install.js?v=1.0.7"></script>
 </head>
 <body>
 <main>
@@ -82,16 +82,19 @@ code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;line-he
 </div>
 <p id="capacityHint" hidden></p>
 <div class="actions">
-<button id="install" class="main" hidden>安装 Docker</button>
-<button id="choose" hidden>选择本地 IPK</button>
-<input id="file" type="file" accept=".ipk,application/octet-stream" hidden>
+<button id="install" class="main" hidden>由路由器安装 Docker</button>
 <a id="manage" class="main" href="/plugins/docker/index.html" hidden>打开 Docker 插件</a>
 <a id="system" class="main" href="/#/docker" target="_top" hidden>打开系统 Docker</a>
 </div>
 <p id="notice" hidden>当前管理页与适配版本不一致，未添加市场入口。仍可从插件管理打开助手。</p>
-<details id="info" hidden><summary>安装包与校验信息</summary>
-<p>在线安装时，路由器从 plugins_v4 下载安装包，核对文件大小和 SHA-256 后安装。只有手动选择本地 IPK 时，浏览器才会校验并上传文件。</p>
+<details id="info" hidden><summary>手动离线安装</summary>
+<p>仅在路由器无法联网时使用。选择本地 IPK 后，浏览器会先校验文件，再上传到路由器安装。请保持本页打开。</p>
+<p id="localHint" hidden></p>
+<div class="actions">
+<button id="choose" type="button" hidden>选择本地 IPK</button>
+<input id="file" type="file" accept=".ipk,application/octet-stream" hidden>
 <a id="download" rel="noreferrer" target="_blank">下载离线安装包</a>
+</div>
 <code id="filename"></code><code id="hash"></code>
 </details>
 </section>

@@ -124,6 +124,25 @@ jobs:
           echo "b126a999a5b52c05b8a50b8fea8fe5bff647496c8ab866a526284c2d98c114c6  pinned-105/ipk/plugin-dockerentry-x86_64-v1.0.5-Build202612222015.ipk" | sha256sum -c -
           cp pinned-105/ipk/plugin-dockerentry-x86_64-v1.0.5-Build202612222015.ipk build/ipk/
 
+      - name: Read the helper 1.0.6 recipe for earlier download links
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v4
+        with:
+          ref: 742aa55183f98542a9c5928adb2fe4a12b313c1d
+          path: helper-106
+          persist-credentials: false
+          sparse-checkout: |
+            plugins/docker
+            plugins/dockerentry
+            ui
+
+      - name: Retain the pinned helper 1.0.6 URL outside the current feed
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          python helper-106/build.py helper-106/plugins pinned-106 --arch x86_64
+          echo "3b50e520964a471f8583e6218533070bc133c6eb15520500d43ccded51d2e17b  pinned-106/ipk/plugin-dockerentry-x86_64-v1.0.6-Build202612222130.ipk" | sha256sum -c -
+          cp pinned-106/ipk/plugin-dockerentry-x86_64-v1.0.6-Build202612222130.ipk build/ipk/
+
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

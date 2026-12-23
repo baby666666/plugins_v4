@@ -13,6 +13,7 @@ loaded=0
 reason=interrupted
 stage='' stash='' child='' committed=no
 old_dir=no new_dir=no old_cache=no new_cache=no ran_install=no
+verified=no use_installed=no retry='' part=''
 state() {
     printf '%s %s %s\n' "$1" "$loaded" "${2:-none}" > "$job/next" &&
         mv -f "$job/next" "$job/state"
@@ -32,10 +33,10 @@ finish() {
             mv "$stage/previous" "$target" || keep_dir=yes
         fi
         if [ "$new_cache" = yes ]; then
+            # Keep the verified file for a retry without disturbing rollback.
+            mv "$cache" "$part" || keep_cache=yes
             if [ "$old_cache" = yes ]; then
                 mv -f "$stash/previous" "$cache" || keep_cache=yes
-            else
-                mv "$cache" "$stash/failed" || keep_cache=yes
             fi
         fi
         if [ "$ran_install" = yes ] && [ "$keep_dir$keep_cache" = nono ]; then
@@ -45,6 +46,16 @@ finish() {
                 rm -f "$engine_log"
             fi
         fi
+    fi
+    # Only retain a completed, verified download after a recoverable failure.
+    # The hidden retry file is not an IPK discovered by the plugin loader.
+    if [ "$committed" = no ] && [ "$verified" = yes ] && [ "$use_installed" = no ] &&
+       [ "$keep_cache" = no ] && [ -f "$part" ] && [ ! -L "$part" ] &&
+       [ -n "$retry" ] && [ ! -L "$retry" ] && [ ! -e "$retry" ]; then
+        case "$reason" in
+            install|space|cache|active|busy|interrupted)
+                chmod 600 "$part" && mv "$part" "$retry" || : ;;
+        esac
     fi
     if [ -n "$stage" ] && [ "$keep_dir" = no ]; then rm -rf -- "$stage"; fi
     if [ -n "$stash" ] && [ "$keep_cache" = no ]; then rm -rf -- "$stash"; fi
@@ -87,7 +98,16 @@ check_target() {
 }
 identity() {
     local f
-    for f in "$config" "$manifest" "$target/html/metadata.json" "$cache"; do
+    # Initialisation can rewrite identical configuration files. Compare
+    # content and storage/ownership, independent of inode or timestamp churn.
+    # A same-size edit in the same second must also stop activation.
+    for f in "$config" "$manifest" "$here/online.sh"; do
+        [ -f "$f" ] && [ ! -L "$f" ] || return 1
+        stat -c '%d:%a:%u:%g' "$f" || return 1
+        sha256sum "$f" || return 1
+    done
+    # Keep the stricter replacement check for the live installation.
+    for f in "$target/html/metadata.json" "$cache"; do
         if [ -f "$f" ]; then stat -c '%d:%i:%s:%Y' "$f" || return 1; else echo none; fi
     done
 }
@@ -107,6 +127,7 @@ download_file() {
 }
 download() {
     local rc=0 n
+    [ -x "$client" ] || client=$(command -v curl) || fail unsupported
     state downloading || fail space
     download_file 9>&- &
     child=$!
@@ -137,9 +158,47 @@ download() {
     [ "$loaded" = "$bytes" ] || fail size
     state verifying || fail space
     [ ! -e "$job/cancel" ] || fail cancelled
+    valid_package || fail hash
+    verified=yes
+}
+valid_package() {
     local actual
-    actual=$(sha256sum "$part") || fail hash
-    [ "${actual%% *}" = "$expected" ] || fail hash
+    [ -f "$part" ] && [ ! -L "$part" ] && [ "$(stat -c %s "$part")" = "$bytes" ] || return 1
+    actual=$(sha256sum "$part") || return 1
+    [ "${actual%% *}" = "$expected" ]
+}
+
+obtain_package() {
+    # A retry file is private to the helper. Move it into the private staging
+    # area before reading. Never accept paths or hashes supplied by a browser.
+    if [ -f "$retry" ] && [ ! -L "$retry" ]; then
+        state rechecking || fail space
+        mv "$retry" "$part" || fail cache
+        if valid_package; then
+            verified=yes
+            loaded=$bytes
+            return
+        fi
+        rm -f "$part" || fail cache
+    fi
+    # On in-memory installations a verified persistent IPK is sufficient for
+    # repair. Preserve the original at its boot location throughout the job.
+    if [ "$inmem" = yes ]; then
+        capacity "$store" "$((packed+1024))"
+        if [ -f "$cache" ] && [ ! -L "$cache" ] && [ "$(stat -c %s "$cache")" = "$bytes" ]; then
+            state rechecking || fail space
+            cp "$cache" "$part" || fail space
+            if valid_package; then
+                use_installed=yes
+                verified=yes
+                loaded=$bytes
+                return
+            fi
+            rm -f "$part" || fail cache
+        fi
+    fi
+    capacity "$root" "$full_need"
+    download
 }
 
 activate() {
@@ -161,7 +220,7 @@ activate() {
     # Cancellation is restricted to the transfer. Preserve a valid boot package
     # until publication even on a volume without hard-link support.
     trap '' INT TERM
-    if [ "$inmem" = yes ]; then
+    if [ "$inmem" = yes ] && [ "$use_installed" = no ]; then
         if [ -f "$cache" ]; then
             ln "$cache" "$stash/previous" 2>/dev/null ||
                 cp "$cache" "$stash/previous" || fail cache
@@ -196,7 +255,6 @@ run() {
     target=$root/docker
     cache=$store/docker.ipk
     client=/usr/sbin/native-curl
-    [ -x "$client" ] || client=$(command -v curl) || fail unsupported
     read -r bytes raw < "$here/requirements" || fail unsupported
     [[ "$bytes" =~ ^[1-9][0-9]{0,8}$ && "$raw" =~ ^[1-9][0-9]{0,8}$ ]] || fail unsupported
     local recorded
@@ -212,17 +270,21 @@ run() {
     elif [ "$(stat -c %d "$root")" = "$(stat -c %d "$store")" ]; then
         need=$((need+packed+1024))
     fi
+    local full_need=$need
+    if [ "$inmem" = yes ]; then retry=$store/.dockerentry-ready; else retry=$here/.dockerentry-ready; fi
+    if [ -f "$retry" ] && [ ! -L "$retry" ] && [ "$(stat -c %s "$retry")" = "$bytes" ]; then
+        need=$((full+packed+8192))
+    fi
     capacity "$root" "$need"
     stage=$(mktemp -d "$root/.docker-stage.XXXXXX") || fail space
     (umask 022; mkdir "$stage/docker") || fail space
     if [ "$inmem" = yes ]; then
-        capacity "$store" "$((packed+1024))"
         stash=$(mktemp -d "$store/.docker-download.XXXXXX") || fail cache
         part=$stash/package.part
     else
         part=$stage/package.part
     fi
-    download
+    obtain_package
     check_target
     activate
 }

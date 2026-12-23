@@ -44,7 +44,7 @@ const installed = '已安装 Docker v' + current;
 const managed = { version: current, actions: ['manage'], initial: installed };
 const native = { actions: ['system'], initial: '检测到系统 Docker' };
 const previous = { version: '1.1.23', actions: ['manage'], initial: '请先停用旧版 Docker' };
-const update = { version: '1.1.23', actions: ['install', 'choose', 'manage'], initial: '可更新 Docker v1.1.23' };
+const update = { version: '1.1.23', actions: ['install', 'manage'], initial: '可更新 Docker v1.1.23' };
 const upgrade = { ...update, version: '1.1.24', initial: '可更新 Docker v1.1.24', installed: 1 };
 const repair = { version: current, actions: update.actions, initial: '可修复 Docker v' + current };
 const unknown = { actions: [], initial: '检查未完成' };
@@ -84,7 +84,7 @@ const cases = [
   }],
   ['incomplete router estimate', { ...unknown, sizes:{online_free_kb: 1000} }],
   ['only router download fits', {
-    ...online, sizes:capacity, tmpFree:1024, blocked:'choose', capacityHint:'本地上传的临时空间不足',
+    ...online, sizes:capacity, tmpFree:1024, blocked:'choose', capacityHint:'手动离线安装的临时空间不足',
     end:installed, width:320
   }],
   ['only local IPK fits', {
@@ -93,7 +93,7 @@ const cases = [
   }],
   ['neither fits', {
     sizes:{...capacity, online_free_kb:1}, cacheFree:1, initial:'安装空间不足',
-    hint:'在线安装的安装目录和本地安装的插件存储不足', actions:[]
+    hint:'安装目录不足', actions:[]
   }],
   ['router space changed before start', {
     op:'online', sizes:capacity, laterSizes:{...capacity, online_free_kb:8}, end:'尚未安装 Docker',
@@ -157,8 +157,17 @@ const cases = [
   ['runtime flag is string zero', { ...managed, running: 1, installed: 1, ready: '0' }],
   ['runtime flag is numeric zero', { ...managed, running: 1, installed: 1, ready: 0 }],
   ['unknown older version protected', { ...managed, version: '1.1.22', initial: '已安装 Docker v1.1.22' }],
-  ['router downloads in background', {
-    ...online, steps: ['checking','downloading','verifying','installing','done'], end: installed, width:320
+  ...[320, 1280].flatMap(width => [
+    ['router downloads in background at ' + width, {
+      ...online, width, checkStages:true, steps:['checking','downloading','verifying','installing','done'], end:installed
+    }],
+    ['retry from router cache at ' + width, {
+      ...online, width, retry:true, starts:2, checkStages:true, steps:['rechecking','installing','done'], end:installed
+    }],
+    ['manual offline file selection at ' + width, { ...local, ...send, width, end:installed }]
+  ]),
+  ['router downloads after cache recheck', {
+    ...online, checkStages:true, steps:['rechecking','downloading','verifying','installing','done'], end:installed
   }],
   ['refresh during router download', { ...online, reload:true, doubleClick:true, end:installed }],
   ['application market close and reopen', { ...online, marketReopen:true, width:320 }],
@@ -213,15 +222,18 @@ const cases = [
 ];
 
 async function test(browser, options) {
-  const c = { width: 390, op: 'none', initial: '尚未安装 Docker', actions: ['install', 'choose'], ...options };
-  const context = await browser.newContext({ viewport: { width: c.width, height: 830 }, serviceWorkers: 'block' });
+  const c = { width: 390, op: 'none', initial: '尚未安装 Docker', actions: ['install'], ...options };
+  const context = await browser.newContext({
+    viewport: { width: c.width, height: 830 }, serviceWorkers: 'block',
+    isMobile: c.width < 700, hasTouch: c.width < 700, acceptDownloads: false
+  });
   const counters = { starts: 0, stops: 0, uploads: 0, installs: 0 };
   const problems = [];
   let version = c.version;
   let preflights = 0, losses = c.loss || 0, release = !c.reload && !c.marketReopen;
   let step = c.historical ? 'error' : 'idle';
   const steps = [...(c.steps || (c.reattach || c.race ? ['downloading','done'] : ['done']))];
-  let dialogs = 0;
+  let dialogs = 0, choosers = 0, fileSelected = false;
   const meta = c.real || c.op === 'none' ? manifest : sampleManifest;
   const bytes = c.download === 'corrupt' ? corrupt : c.download === 'short' ? sample.subarray(1) : sample;
 
@@ -260,6 +272,7 @@ async function test(browser, options) {
       if (c.marketReopen && p === '/plugins/docker/index.html' && url.search === '?from=marketsetup') {
         return route.fulfill({contentType:'text/html; charset=utf-8', body:'<html data-ik-plugin="docker"><body><h1>Docker 容器管理</h1></body></html>'});
       }
+      if (p === root + 'install.js' && url.search !== '?v=1.0.7') return reject();
       if (web.has(p)) return route.fulfill(web.get(p));
       if (p === '/favicon.ico') return route.fulfill({ status: 204 });
       if (p === root + 'docker-package.json') return json(c.badManifest ? { ...meta, sha256: 'bad' } : meta);
@@ -271,7 +284,7 @@ async function test(browser, options) {
 
     if (req.method() !== 'POST') return reject();
     if (p === '/Action/upload') {
-      if (c.op !== 'local') return reject();
+      if (c.op !== 'local' || !fileSelected) return reject();
       counters.uploads++;
       if (c.uploadHTTP) return route.fulfill({ status: c.uploadHTTP });
       if (c.malformedUpload) return route.fulfill({ contentType: 'text/plain', body: 'invalid' });
@@ -281,7 +294,7 @@ async function test(browser, options) {
     if (req.postDataBuffer().length > 512) return reject();
     const { func_name, action, param } = req.postDataJSON();
     if (func_name === 'plugin_pgstore' && action === 'install') {
-      if (c.op !== 'local') return reject();
+      if (c.op !== 'local' || !fileSelected || counters.uploads !== 1) return reject();
       counters.installs++;
       if (c.installFail) return json({ code: 32 });
       if (!c.stale) version = current;
@@ -321,7 +334,7 @@ async function test(browser, options) {
         if ((counters.starts && !c.deny) || c.reattach || (preflights > 1 && c.race)) {
           if (losses > 0) { losses--; return route.abort(); }
           if (counters.stops) step = 'cancelled';
-          else if (c.error) step = 'error';
+          else if (c.error || (c.retry && counters.starts === 1)) step = 'error';
           else if (!release || c.stops) step = 'downloading';
           else step = steps.shift() || 'done';
           if (step === 'done' && !c.stale) version = current;
@@ -332,7 +345,8 @@ async function test(browser, options) {
           ...c.sizes,
           ...(preflights > 1 ? c.laterSizes : {}),
           ...(c.staged && step === 'downloading' ? { online_cache_free_kb:8, tmp_free_kb:8 } : {}),
-          online_status:c.badTask ? 'unexpected' : step, online_error:c.error || c.historical || 'none',
+          online_status:c.badTask ? 'unexpected' : step,
+          online_error:c.retry && step === 'error' ? 'install' : c.error || c.historical || 'none',
           online_bytes:step === 'downloading' ? Math.floor(meta.bytes / 2) : 0,
           engine_state: committed() ? c.afterEngine ?? 'owned' : c.engine ?? (version ? 'owned' : 'free'),
           status_code: committed() ? c.after ?? 'ready' : c.diagnostic ?? (version === current ? 'ready' : 'none')
@@ -355,6 +369,9 @@ async function test(browser, options) {
   try {
     await context.route('**/*', intercept);
     const page = await context.newPage();
+    context.on('page', () => problems.push('Unexpected browser window'));
+    page.on('download', () => problems.push('Unexpected browser download'));
+    page.on('filechooser', () => { choosers++; if (c.op !== 'local') problems.push('Unexpected file chooser'); });
     page.setDefaultTimeout(c.real ? 60000 : 8000);
     page.on('pageerror', e => problems.push(e.message));
     page.on('dialog', async dialog => {
@@ -365,7 +382,13 @@ async function test(browser, options) {
     const settled = () => page.waitForFunction(() => !document.querySelector('#refresh').disabled &&
       !document.querySelector('#status').textContent.startsWith('正在检查'));
     const text = id => page.locator('#' + id).innerText();
-    const actions = () => page.locator('.actions > :visible').evaluateAll(els => els.map(el => el.id));
+    const actions = () => page.locator('section > .actions > :visible').evaluateAll(els => els.map(el => el.id));
+    async function assertFolded() {
+      assert.equal(await page.locator('#info').evaluate(el => el.open), false);
+      assert(await page.locator('#choose').isHidden());
+      assert(await page.locator('#download').isHidden());
+      assert.doesNotMatch(await page.locator('body').innerText(), /上传|本地 IPK|下载离线安装包/);
+    }
     if (c.marketReopen) {
       await page.goto(origin + '/#/applicationMarket');
       const frame = page.frameLocator('dialog iframe');
@@ -388,16 +411,44 @@ async function test(browser, options) {
     await settled();
     assert.equal(await text('status'), c.initial);
     assert.deepEqual(await actions(), c.actions);
+    await assertFolded();
+    if (c.actions.includes('install')) {
+      assert.match(await text('install'), /^由路由器(安装|更新|修复) Docker$/);
+      assert.equal(await page.locator('#info summary').innerText(), '手动离线安装');
+    }
     if (c.hint) assert((await text('hint')).includes(c.hint));
     if (c.spaceLabel) assert((await text('space')).includes(c.spaceLabel));
     if (c.blocked) {
       assert(await page.locator('#' + c.blocked).isDisabled());
       assert(await page.locator('#' + (c.blocked === 'choose' ? 'install' : 'choose')).isEnabled());
-      assert((await text('capacityHint')).includes(c.capacityHint));
+      const hint = c.blocked === 'choose' ? '#info #localHint' : '#capacityHint';
+      assert((await page.locator(hint).textContent()).includes(c.capacityHint));
     }
     if (c.linked !== undefined) assert(await page.locator('#notice').isVisible());
     if (c.op === 'online' || c.op === 'cancel') await page.locator('#install').click();
     if (c.doubleClick) await page.evaluate(() => document.querySelector('#install').click());
+    if (c.retry) {
+      await settled();
+      assert.equal(await text('status'), '路由器安装未完成');
+      await assertFolded();
+      assert.deepEqual(counters, { starts:1, stops:0, uploads:0, installs:0 });
+      await page.locator('#install').click();
+    }
+    if (c.checkStages) {
+      const titles = {
+        checking:'检查安装条件', downloading:'下载', rechecking:'校验已有安装包',
+        verifying:'校验 SHA-256', installing:'安装 Docker'
+      };
+      for (const stage of c.steps.slice(0, -1)) {
+        await page.locator('#status').filter({ hasText:'路由器正在' + titles[stage] }).waitFor();
+        assert.match(await text('hint'), /手机可关闭此页/);
+        if (stage === 'rechecking') assert.match(await text('hint'), /直接安装/);
+        if (stage === 'verifying') assert.match(await text('hint'), /自动安装/);
+        assert.equal(await page.locator('#cancel').isVisible(), stage === 'downloading');
+        assert(await page.locator('#info').isHidden());
+        await assertFolded();
+      }
+    }
     if (c.reload || c.stops) {
       await page.locator('#cancel').waitFor();
       assert((await text('status')).includes('路由器正在下载'));
@@ -419,11 +470,20 @@ async function test(browser, options) {
       assert(await page.locator('#cancel').isHidden());
     }
     if (c.op === 'local') {
-      await page.locator('#file').setInputFiles(c.real ? engine : {
+      await page.locator('#info summary').click();
+      assert(await page.locator('#info #choose').isVisible());
+      assert(await page.locator('#info #download').isVisible());
+      assert.equal(await page.locator('#download').getAttribute('href'), 'https://baby666666.github.io/plugins_v4/ipk/' + meta.file);
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#choose').click()]);
+      assert.deepEqual(counters, { starts:0, stops:0, uploads:0, installs:0 });
+      fileSelected = true;
+      await chooser.setFiles(c.real ? engine : {
         name: meta.file, mimeType: 'application/octet-stream', buffer: bytes
       });
     }
     if (c.op !== 'none') await settled();
+    if (c.op === 'online') await assertFolded();
+    assert.equal(choosers, c.op === 'local' ? 1 : 0);
     if (c.end) assert.equal(await text('status'), c.end);
     if (c.finalHint) assert((await text('hint')).includes(c.finalHint));
     if (c.uploadFail || c.installFail || c.stale) assert(!(await actions()).includes('install'));

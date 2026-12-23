@@ -169,7 +169,9 @@ if [ "${0##*/}" = uninstall.sh ]; then
     ui_remove
     if [ "$(readlink "$api" || :)" = "$part/preflight.sh" ]; then rm -f "$api"; fi
     if [ "$(readlink "$web" || :)" = "$base/html" ]; then rm -f "$web"; fi
-    if [ -n "${EXT_PLUGIN_IPK_DIR:-}" ]; then rm -f "$EXT_PLUGIN_IPK_DIR/dockerentry.ipk"; fi
+    if [ -n "${EXT_PLUGIN_IPK_DIR:-}" ]; then
+        rm -f "$EXT_PLUGIN_IPK_DIR/dockerentry.ipk" "$EXT_PLUGIN_IPK_DIR/.dockerentry-ready"
+    fi
     rm -rf -- "$base"
     exit 0
 fi

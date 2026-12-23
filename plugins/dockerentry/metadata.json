@@ -2,14 +2,14 @@
     "name": "dockerentry",
     "alias": "Docker 安装助手",
     "manufacturer": "plugins_v4",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "type": "external",
     "arch": [
         "x86_64"
     ],
     "upgradetype": "upgrade",
-    "description": "从扩展服务或应用市场安装 Docker。路由器直接下载并校验安装包，可重新打开助手查看进度。",
-    "releasenotes": "修复应用市场在助手缺失、卸载或页面未加载时显示 404 的问题。可在弹窗中打开插件市场，装好后重新检查并继续。",
-    "build": "202612222130",
+    "description": "由路由器下载、校验并安装 Docker，手机仅显示进度。可关闭页面，稍后再查看。",
+    "releasenotes": "下载完成后直接安装。安装失败重试时，已保留的完整安装包会重新校验并直接使用。手动离线安装默认收起。",
+    "build": "202612231140",
     "engineBuild": "202612221940"
 }

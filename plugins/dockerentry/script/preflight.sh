@@ -91,7 +91,13 @@ __show_preflight()
     online_required_kb=$(( (raw+1023)/1024 + packed + 8192 ))
     online_cache_free_kb=$ipk_free_kb
     online_cache_required_kb=0
-    if [ "$EXT_PLUGIN_RUN_INMEM" != yes ]; then
+    local retry="$entry_root/.dockerentry-ready"
+    if [ "$EXT_PLUGIN_RUN_INMEM" = yes ]; then retry="$cache_dir/.dockerentry-ready"; fi
+    # Only size is needed for space accounting. The worker verifies the
+    # complete digest inside a private staging directory before using it.
+    if [ -f "$retry" ] && [ ! -L "$retry" ] && [ "$(stat -c %s "$retry")" = "$bytes" ]; then
+        if [ "$EXT_PLUGIN_RUN_INMEM" = yes ]; then online_cache_required_kb=1024; fi
+    elif [ "$EXT_PLUGIN_RUN_INMEM" != yes ]; then
         online_required_kb=$((online_required_kb+packed))
     elif [ "$(stat -c %d "$EXT_PLUGIN_INSTALL_DIR")" = "$(stat -c %d "$cache_dir")" ]; then
         online_required_kb=$((online_required_kb+packed+1024))
@@ -108,7 +114,7 @@ __show_preflight()
             if flock -x -n 9; then
                 read -r online_status online_bytes online_error < "$job/state" || exit 1
                 case "$online_status" in
-                    checking|downloading|verifying|installing)
+                    (checking|rechecking|downloading|verifying|installing)
                         online_status=error; online_error=interrupted ;;
                 esac
                 printf '%s %s %s\n' "$online_status" "$online_bytes" "$online_error"

@@ -39,7 +39,7 @@ def fixture(t,case):
         p.mkdir(parents=True)
     (t/'tmp/iktmp/import').mkdir()
     (t/'tmp/iktmp/import/file').write_bytes(b'unrelated upload')
-    config.write_text(f'EXT_PLUGIN_INSTALL_DIR={root}\nEXT_PLUGIN_IPK_DIR={store}\nEXT_PLUGIN_RUN_INMEM={"no" if case=="external" else "yes"}\n')
+    config.write_text(f'# fixture\nEXT_PLUGIN_INSTALL_DIR={root}\nEXT_PLUGIN_IPK_DIR={store}\nEXT_PLUGIN_RUN_INMEM={"no" if case=="external" else "yes"}\n')
     with sqlite3.connect(db) as con:
         con.execute('CREATE TABLE global(id INTEGER,enabled TEXT)')
         con.execute('INSERT INTO global VALUES (1,?)',('yes' if case=='enabled' else 'no',))
@@ -55,6 +55,7 @@ def fixture(t,case):
 import sys,os
 s=os.stat(sys.argv[3])
 print({{'%a':oct(s.st_mode & 511)[2:],'%Y':int(s.st_mtime),'%d':s.st_dev,'%s':s.st_size,
+'%d:%a:%u:%g':f'{{s.st_dev}}:{{s.st_mode&511:o}}:{{s.st_uid}}:{{s.st_gid}}',
 '%d:%i:%s:%Y':f'{{s.st_dev}}:{{s.st_ino}}:{{s.st_size}}:{{int(s.st_mtime)}}'}}[sys.argv[2]])
 ''')
     if not shutil.which('flock'):
@@ -83,6 +84,20 @@ truststore) exit 77;;
 toobig) exit 63;;
 short) echo unfinished > "$output"; exit 0;;
 changed) echo '#change' >> "$FIXTURE/etc/mnt/plugins/configs/config.sh";;
+refreshed|same-stat)
+  conf="$FIXTURE/etc/mnt/plugins/configs/config.sh"
+  cp -p "$conf" "$conf.duplicate"
+  if [ "$CASE" = refreshed ]; then
+    mv "$conf.duplicate" "$conf"
+  else
+    printf '#' | dd of="$conf" bs=1 seek=1 count=1 conv=notrunc 2>/dev/null
+    touch -r "$conf.duplicate" "$conf"
+  fi;;
+recipe-change) echo "version changed" >> "$FIXTURE/tmp/iktmp/plugins/dockerentry/script/download";;
+recipe-refresh)
+  recipe="$FIXTURE/tmp/iktmp/plugins/dockerentry/script/download"
+  cp -p "$recipe" "$recipe.new"
+  mv "$recipe.new" "$recipe";;
 slow|cancel)
   head -c 200 "$FIXTURE/package" > "$output"
   sleep 1;;
@@ -163,6 +178,59 @@ json_append() { echo "$online_status $online_bytes $online_error $online_require
     assert not list(root.glob('.docker-stage.*')) and not list(store.glob('.docker-download.*'))
     state.write_text('downloading 123 none\n')
     assert action('__show_preflight').startswith('error 123 interrupted ')
+    state.write_text('rechecking 0 none\n')
+    assert action('__show_preflight').startswith('error 0 interrupted ')
+    saved=store/'.dockerentry-ready'
+    if case in ('failed','incomplete','unpack'):
+        assert saved.read_bytes()==(t/'package').read_bytes()
+    else:
+        assert not saved.exists()
+    print('PASS',case,flush=True)
+
+def cached(t,case):
+    external=case=='external-retry'
+    root,store,parts=fixture(t,'external' if external else 'fresh')
+    job=t/'tmp/ikplugin-dockerentry-job'
+    state=job/'state'
+    retry=(parts if external else store)/'.dockerentry-ready'
+    cache=store/'docker.ipk'
+    pkg=(t/'package').read_bytes()
+    env=dict(PATH=str(t/'bin')+':'+str(Path(bash).parent)+':'+os.environ['PATH'],FIXTURE=str(t))
+    def attempt(mode,expected):
+        subprocess.run([bash,str(parts/'online.sh'),'start'],check=True,env=dict(env,CASE=mode),timeout=8)
+        stop=time.monotonic()+15
+        while time.monotonic()<stop:
+            status,downloaded,reason=state.read_text().split()
+            if status in ('done','error','cancelled'):break
+            time.sleep(.03)
+        assert (status if status!='error' else reason)==expected,(case,status,reason)
+        if status=='done':assert int(downloaded)==len(pkg)
+        assert (t/'tmp/iktmp/import/file').read_bytes()==b'unrelated upload'
+    def calls():
+        return len((t/'requests').read_text().splitlines()) if (t/'requests').exists() else 0
+    if case in ('installed-copy','invalid-installed'):
+        cache.write_bytes(pkg if case=='installed-copy' else bytes(len(pkg)))
+        inode=cache.stat().st_ino
+        attempt('network' if case=='installed-copy' else 'fresh','done')
+        assert calls()==(0 if case=='installed-copy' else 1)
+        if case=='installed-copy':assert cache.stat().st_ino==inode
+    else:
+        attempt('unpack' if external else 'failed','space' if external else 'install')
+        assert calls()==1 and retry.read_bytes()==pkg and not cache.exists()
+        if case=='damaged-retry':
+            retry.write_bytes(bytes(len(pkg)))
+            attempt('fresh','done')
+            assert calls()==2
+        else:
+            # Network unavailable on the second click. Only local verification
+            # and activation can succeed, and there is no browser in this test.
+            attempt('network','done')
+            assert calls()==1
+    assert not retry.exists()
+    if external:assert not cache.exists()
+    else:assert cache.read_bytes()==pkg
+    assert (root/'logs/docker-install.state').read_text().strip()=='ready'
+    assert not list(root.glob('.docker-stage.*')) and not list(store.glob('.docker-download.*'))
     print('PASS',case,flush=True)
 
 cases=dict(fresh='done',external='done',upgrade='done',slow='done',cancel='cancelled',
@@ -172,7 +240,11 @@ cases=dict(fresh='done',external='done',upgrade='done',slow='done',cancel='cance
            busy='busy',malformed='unsupported',running='active',enabled='active',
            newer='conflict',foreign='conflict',conflict='conflict',changed='changed',
            unpack='space',failed='install',incomplete='install')
+cases.update({'refreshed':'done','same-stat':'changed','recipe-change':'changed','recipe-refresh':'done'})
 if __name__=='__main__':
     for c,result in cases.items():
         with tempfile.TemporaryDirectory() as td:run(Path(td),c,result)
-    print(len(cases),'offline router tasks passed')
+    retries=('retry','external-retry','damaged-retry','installed-copy','invalid-installed')
+    for c in retries:
+        with tempfile.TemporaryDirectory() as td:cached(Path(td),c)
+    print(len(cases)+len(retries),'offline router tasks passed')
